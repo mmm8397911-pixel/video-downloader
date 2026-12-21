@@ -226,11 +226,112 @@ def _open_image(path):
     return im.convert("RGB")
 
 
+def detect_page(im):
+    """زي السكانر: بيدوّر على الورقة (أكبر جزء فاتح) ويرجّع أركانها الأربعة
+    [فوق-يمين الصورة...] بالترتيب: فوق شمال، فوق يمين، تحت يمين، تحت شمال. أو None."""
+    from PIL import ImageFilter
+    from collections import deque
+    S = 300
+    k = min(1.0, S / max(im.size))
+    w, h = max(8, round(im.width * k)), max(8, round(im.height * k))
+    g = im.convert("L").resize((w, h)).filter(ImageFilter.GaussianBlur(2))
+    hist, n = g.histogram(), w * h
+    total = sum(i * hist[i] for i in range(256))
+    sum_b = w_b = 0
+    best, t = 0, 128
+    for i in range(256):
+        w_b += hist[i]
+        if not w_b:
+            continue
+        w_f = n - w_b
+        if not w_f:
+            break
+        sum_b += i * hist[i]
+        m_b, m_f = sum_b / w_b, (total - sum_b) / w_f
+        v = w_b * w_f * (m_b - m_f) ** 2
+        if v > best:
+            best, t = v, i
+    px = list(g.getdata())
+    lab = [0] * n
+    cur = best_lab = best_cnt = 0
+    for i in range(n):
+        if px[i] <= t or lab[i]:
+            continue
+        cur += 1
+        lab[i] = cur
+        dq, cnt = deque([i]), 0
+        while dq:
+            q = dq.pop()
+            cnt += 1
+            qx = q % w
+            for nb, ok in ((q - 1, qx > 0), (q + 1, qx < w - 1), (q - w, q >= w), (q + w, q < n - w)):
+                if ok and not lab[nb] and px[nb] > t:
+                    lab[nb] = cur
+                    dq.append(nb)
+        if cnt > best_cnt:
+            best_cnt, best_lab = cnt, cur
+    if best_cnt < n * 0.12 or best_cnt > n * 0.97:
+        return None
+    tl = tr = br = bl = None
+    for i in range(n):
+        if lab[i] != best_lab:
+            continue
+        x, y = i % w, i // w
+        a, b = x + y, x - y
+        if tl is None or a < tl[2]:
+            tl = (x, y, a)
+        if br is None or a > br[2]:
+            br = (x, y, a)
+        if tr is None or b > tr[2]:
+            tr = (x, y, b)
+        if bl is None or b < bl[2]:
+            bl = (x, y, b)
+    cx = (tl[0] + tr[0] + br[0] + bl[0]) / 4
+    cy = (tl[1] + tr[1] + br[1] + bl[1]) / 4
+    quad = [((p[0] + (cx - p[0]) * 0.012 + 0.5) / k, (p[1] + (cy - p[1]) * 0.012 + 0.5) / k)
+            for p in (tl, tr, br, bl)]
+    area = abs(sum(quad[i][0] * quad[(i + 1) % 4][1] - quad[(i + 1) % 4][0] * quad[i][1] for i in range(4))) / 2
+    full = im.width * im.height
+    if area < full * 0.12 or area > full * 0.93:
+        return None
+    return quad
+
+
+def crop_page(im):
+    """بيقص الورقة ويعدّلها لو الصورة متصوّرة بزاوية."""
+    from PIL import Image
+    q = detect_page(im)
+    if not q:
+        return im
+    d = lambda a, b: ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5  # noqa
+    W = round(max(d(q[0], q[1]), d(q[3], q[2])))
+    H = round(max(d(q[0], q[3]), d(q[1], q[2])))
+    tl, tr, br, bl = q
+    return im.transform((W, H), Image.QUAD, data=(*tl, *bl, *br, *tr), resample=Image.BICUBIC)
+
+
+def remove_shadow(im):
+    """بيشيل الضل والإضاءة المش متساوية: بيقسم كل حتة على لون الورق حواليها."""
+    from PIL import Image, ImageFilter, ImageMath
+    sw, sh = max(4, im.width // 28), max(4, im.height // 28)
+    bands = []
+    for band in im.split():
+        bg = band.resize((sw, sh), Image.BOX).filter(ImageFilter.MaxFilter(3))
+        bg = bg.resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(max(2, min(im.size) // 60)))
+        bands.append(ImageMath.lambda_eval(
+            lambda a: a["convert"](a["min"](a["x"] * 255 / (a["b"] + 1), 255), "L"), x=band, b=bg))
+    return Image.merge("RGB", bands)
+
+
 def enhance_for_print(im, mode):
     """يبيّض الورق ويغمّق الكتابة عشان الصورة تطلع زي ورقة متصوّرة سكانر.
     mode: "بدون" / "ورق ملوّن" / "أبيض وأسود"."""
     if mode == "بدون":
         return im
+    try:
+        im = remove_shadow(im)
+    except Exception:  # noqa
+        pass
 
     def lut_for(hist):
         total = sum(hist)
@@ -263,7 +364,7 @@ def enhance_for_print(im, mode):
 
 
 def images_to_pdf(items, out_path, size="A4", orient="تلقائي", margin="صغيرة",
-                  enhance="ورق ملوّن", quality="عالية جدًا", progress=None):
+                  enhance="ورق ملوّن", quality="عالية جدًا", progress=None, crop="تلقائي"):
     """items: [(مسار الصورة، درجة اللف)]. بيكتب ملف PDF صفحة لكل صورة."""
     from PIL import Image
     dpi, jpeg_q = PDF_QUALITY[quality]
@@ -273,6 +374,8 @@ def images_to_pdf(items, out_path, size="A4", orient="تلقائي", margin="ص�
     def page(i):
         path, rot = items[i]
         im = _open_image(path)
+        if crop == "تلقائي":
+            im = crop_page(im)
         if rot:
             im = im.rotate(-rot, expand=True)
         if size == "بحجم الصورة":
@@ -405,10 +508,13 @@ def run_gui():
         return outer, inner
 
     def flat_btn(parent, text, cmd, bg=None, fg=None, hover=None, size=10, bold=False, padx=14, pady=6):
-        bg = bg or C["card2"]
-        hover = hover or C["border"]
-        b = tk.Label(parent, text=text, bg=bg, fg=fg or C["text"], cursor="hand2",
-                     font=F(size, "bold" if bold else "normal"), padx=padx, pady=pady)
+        # أزرار بيضا هادية بإطار خفيف
+        bg = "#ffffff"
+        hover = C["card2"]
+        fg = C["accent"]
+        b = tk.Label(parent, text=text, bg=bg, fg=fg, cursor="hand2",
+                     font=F(size, "bold" if bold else "normal"), padx=padx, pady=pady,
+                     highlightthickness=2 if bold else 1, highlightbackground=C["accent"] if bold else C["border"])
         b._enabled = True
         b._bg, b._hover = bg, hover
         b.bind("<Enter>", lambda e: b._enabled and b.configure(bg=b._hover))
@@ -417,7 +523,7 @@ def run_gui():
 
         def set_enabled(on):
             b._enabled = on
-            b.configure(fg=(fg or C["text"]) if on else C["muted"], cursor="hand2" if on else "arrow")
+            b.configure(fg=C["accent"] if on else "#b9aed3", cursor="hand2" if on else "arrow")
         b.set_enabled = set_enabled
         return b
 
@@ -450,7 +556,7 @@ def run_gui():
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
     tabbar = tk.Frame(root, bg=C["bg"], padx=24)
     tabbar.pack(fill="x", pady=(0, 10))
-    tabs_wrap = tk.Frame(tabbar, bg=C["card2"], padx=4, pady=4)
+    tabs_wrap = tk.Frame(tabbar, bg=C["card2"], padx=5, pady=5)
     tabs_wrap.pack(fill="x")
     pages_frames, tab_btns = {}, {}
     sub_lbl = htxt.winfo_children()[1]
@@ -465,9 +571,10 @@ def run_gui():
         pages_frames[name].pack(fill="both", expand=True)
         for k, b in tab_btns.items():
             on = k == name
-            b._bg = C["accent"] if on else C["card2"]
-            b._hover = C["accent_h"] if on else C["border"]
-            b.configure(bg=b._bg, fg="white" if on else C["text"])
+            b._bg = "#ffffff" if on else C["card2"]
+            b._hover = C["card2"]
+            b.configure(bg=b._bg, fg=C["accent"] if on else C["muted"],
+                        highlightbackground=C["accent"] if on else C["card2"])
         sub_lbl.configure(text=SUBTITLES[name])
 
     for key, text in (("video", "⬇   تنزيل فيديو"), ("pdf", "🖼   تحويل صور لـ PDF")):
@@ -524,9 +631,11 @@ def run_gui():
     def paint_chips():
         for name, w in chip_widgets.items():
             sel = quality.get() == name
-            w._bg = C["accent"] if sel else C["card2"]
-            w._hover = C["accent_h"] if sel else C["border"]
-            w.configure(bg=w._bg, fg="white" if sel else C["text"])
+            w._bg = "#ffffff" if sel else C["card2"]
+            w._hover = C["card2"]
+            w.configure(bg=w._bg, fg=C["accent"] if sel else C["muted"],
+                        highlightbackground=C["accent"] if sel else C["card2"],
+                        font=F(10, "bold" if sel else "normal"))
 
     for name in QUALITIES:
         def pick(n=name):
@@ -787,6 +896,9 @@ def run_gui():
         try:
             from PIL import ImageTk
             im = _open_image(pdf_items[i][0])
+            im.thumbnail((900, 900))
+            if p_crop.get() == "تلقائي":
+                im = crop_page(im)
             if pdf_items[i][1]:
                 im = im.rotate(-pdf_items[i][1], expand=True)
             im.thumbnail((110, 110))
@@ -852,9 +964,11 @@ def run_gui():
         def paint():
             for v, w in ws.items():
                 on = var.get() == v
-                w._bg = C["accent"] if on else C["card2"]
-                w._hover = C["accent_h"] if on else C["border"]
-                w.configure(bg=w._bg, fg="white" if on else C["text"])
+                w._bg = "#ffffff" if on else C["card2"]
+                w._hover = C["card2"]
+                w.configure(bg=w._bg, fg=C["accent"] if on else C["muted"],
+                            highlightbackground=C["accent"] if on else C["card2"],
+                            font=F(10, "bold" if on else "normal"))
 
         for v in values:
             def pick(v=v):
@@ -869,6 +983,7 @@ def run_gui():
         paint()
         return var
 
+    p_crop = seg(popts, "قص زي السكانر:", ["تلقائي", "بدون قص"], "تلقائي", lambda: show_preview())
     p_q = seg(popts, "الجودة:", list(PDF_QUALITY), "عالية جدًا")
     p_enh = seg(popts, "تحسين للطباعة:", ["ورق ملوّن", "أبيض وأسود", "بدون"], "ورق ملوّن", show_preview)
     p_size = seg(popts, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة"], "A4")
@@ -911,7 +1026,7 @@ def run_gui():
         pdf_bar["value"] = 0
         items = [tuple(x) for x in pdf_items]
         args = dict(size=p_size.get(), orient=p_or.get(), margin=p_m.get(),
-                    enhance=p_enh.get(), quality=p_q.get())
+                    enhance=p_enh.get(), quality=p_q.get(), crop=p_crop.get())
 
         def prog(i, n):
             msgs.put(("pdf_prog", i, n))
