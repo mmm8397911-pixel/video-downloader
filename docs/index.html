@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محمّل الفيديوهات — نزّل من يوتيوب وأي موقع مجانًا</title>
+<meta name="description" content="برنامج مجاني لتنزيل الفيديوهات وقوائم التشغيل من يوتيوب وفيسبوك وX وإنستجرام وتيك توك وأكثر من 1000 موقع، بأي جودة أو صوت MP3.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c2e; --card2:#20253b; --border:#2a3050;
+    --text:#eef0f8; --muted:#8b91ad; --accent:#ff3d5a; --accent-h:#ff5c75; --ok:#2ecc8f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;line-height:1.7}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+  .brand img{width:36px;height:36px}
+  nav .links a{color:var(--muted);text-decoration:none;margin-inline-start:22px;font-weight:600}
+  nav .links a:hover{color:var(--text)}
+
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:48px 0 72px}
+  .pill{display:inline-block;background:var(--card2);border:1px solid var(--border);color:var(--muted);
+        padding:4px 14px;border-radius:999px;font-size:14px}
+  h1{font-size:clamp(34px,5vw,52px);line-height:1.25;margin:18px 0 14px;font-weight:800}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:18px;margin:0 0 30px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:12px;
+       font-weight:800;font-size:18px;text-decoration:none;transition:.15s}
+  .btn-main{background:var(--accent);color:#fff;box-shadow:0 10px 30px -10px rgba(255,61,90,.7)}
+  .btn-main:hover{background:var(--accent-h);transform:translateY(-2px)}
+  .btn-ghost{background:var(--card2);border:1px solid var(--border);font-size:16px;padding:13px 22px}
+  .btn-ghost:hover{border-color:var(--muted)}
+  .small{color:var(--muted);font-size:14px;margin-top:14px}
+
+  /* نموذج من البرنامج */
+  .app{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;
+       box-shadow:0 30px 80px -30px rgba(0,0,0,.8);transform:rotate(-1deg)}
+  .app-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .app-h .dot{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+  .app-h .dot:after{content:"";border-inline-start:11px solid #fff;border-block:7px solid transparent;margin-inline-start:-3px;transform:scaleX(-1)}
+  .app-h b{font-size:16px}
+  .badge{margin-inline-start:auto;font-size:12px;color:var(--ok);background:var(--card2);padding:2px 10px;border-radius:6px}
+  .field{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;
+         font-size:13px;color:var(--muted);direction:ltr;text-align:left;margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{background:var(--card2);padding:4px 11px;border-radius:6px;font-size:13px}
+  .chip.on{background:var(--accent);color:#fff}
+  .dl{background:var(--accent);color:#fff;text-align:center;border-radius:8px;padding:9px;font-weight:800;margin-bottom:12px}
+  .prog{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .prog b{font-size:22px}
+  .bar{height:10px;background:var(--card2);border-radius:5px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:64%;background:var(--accent);border-radius:5px;animation:grow 3s ease-in-out infinite alternate}
+  @keyframes grow{from{width:18%}to{width:86%}}
+
+  section{padding:64px 0}
+  h2{font-size:32px;margin:0 0 8px;font-weight:800}
+  .sub{color:var(--muted);margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .feat .ic{font-size:28px}
+  .feat h3{margin:8px 0 4px;font-size:18px}
+  .feat p{margin:0;color:var(--muted);font-size:15px}
+
+  .sites{display:flex;flex-wrap:wrap;gap:10px}
+  .sites span{background:var(--card);border:1px solid var(--border);padding:8px 16px;border-radius:999px;font-weight:600}
+
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;position:relative}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;top:-16px;inset-inline-start:20px;
+               width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:800}
+  .step h3{margin:10px 0 4px}
+  .step p{margin:0;color:var(--muted)}
+
+  details{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);margin:10px 0 0}
+  code{background:var(--card2);padding:2px 8px;border-radius:6px;direction:ltr;display:inline-block}
+
+  .final{text-align:center;background:linear-gradient(135deg,#2a1530,#181c2e);border:1px solid var(--border);
+         border-radius:20px;padding:48px 24px}
+  footer{color:var(--muted);text-align:center;padding:40px 0;font-size:14px}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding-top:24px}
+    .grid,.steps{grid-template-columns:1fr}
+    nav .links{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.png" alt="">محمّل الفيديوهات</a>
+    <div class="links">
+      <a href="#features">المميزات</a>
+      <a href="#how">طريقة الاستخدام</a>
+      <a href="#faq">أسئلة شائعة</a>
+      <a class="gh-link" href="#">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="pill">مجاني • بدون إعلانات • مفتوح المصدر</span>
+      <h1>نزّل أي فيديو من <span>يوتيوب</span> وأي موقع بضغطة واحدة</h1>
+      <p class="lead">فيديو واحد، قائمة تشغيل كاملة، أو قناة كاملة. اختار الجودة من 360p لحد أعلى جودة، أو نزّل الصوت بس MP3.</p>
+      <div class="cta">
+        <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+        <a class="btn btn-ghost gh-link" href="#">الكود على GitHub</a>
+      </div>
+      <p class="small">Windows 10 / 11 • ملف واحد مضغوط فيه البرنامج وffmpeg، من غير تثبيت</p>
+    </div>
+
+    <div class="app" aria-hidden="true">
+      <div class="app-h"><span class="dot"></span><b>محمّل الفيديوهات</b><span class="badge">✔ ffmpeg جاهز</span></div>
+      <div class="field">https://www.youtube.com/playlist?list=…</div>
+      <div class="chips">
+        <span class="chip on">أفضل جودة</span><span class="chip">1080p</span><span class="chip">720p</span>
+        <span class="chip">480p</span><span class="chip">360p</span><span class="chip">🎵 صوت MP3</span>
+      </div>
+      <div class="dl">⬇ تنزيل</div>
+      <div class="prog"><span>الدرس 4 من 12 • 8.2 MB/s • متبقي 0:31</span><b>64%</b></div>
+      <div class="bar"><i></i></div>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>كل اللي محتاجه في برنامج واحد</h2>
+    <p class="sub">بسيط وسريع، ومبني على yt-dlp أقوى أداة تنزيل مفتوحة المصدر.</p>
+    <div class="grid">
+      <div class="feat"><div class="ic">📺</div><h3>يوتيوب كامل</h3><p>فيديو، Shorts، قائمة تشغيل، أو قناة كاملة. الملفات بتتحفظ في مجلد باسم القايمة ومترقمة.</p></div>
+      <div class="feat"><div class="ic">🎚</div><h3>اختار الجودة</h3><p>أفضل جودة متاحة، أو 1080p و720p و480p و360p عشان توفر المساحة والباقة.</p></div>
+      <div class="feat"><div class="ic">🎵</div><h3>صوت MP3</h3><p>حوّل أي فيديو أو قايمة لملفات صوت MP3، مناسب للدروس والبودكاست.</p></div>
+      <div class="feat"><div class="ic">🔁</div><h3>مابيكررش</h3><p>بيفتكر اللي نزل قبل كده، ولو النت قطع بيكمّل من نفس المكان.</p></div>
+      <div class="feat"><div class="ic">💬</div><h3>الترجمة</h3><p>تنزيل ملفات الترجمة العربي والإنجليزي مع الفيديو لو موجودة.</p></div>
+      <div class="feat"><div class="ic">📋</div><h3>روابط كتير مرة واحدة</h3><p>الصق كذا رابط، كل رابط في سطر، وسيبه يشتغل لوحده.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>بيشتغل مع أكتر من 1000 موقع</h2>
+    <p class="sub">من ضمنهم:</p>
+    <div class="sites">
+      <span>YouTube</span><span>Facebook</span><span>X / Twitter</span><span>Instagram</span><span>TikTok</span>
+      <span>Vimeo</span><span>Dailymotion</span><span>Reddit</span><span>Twitch</span><span>SoundCloud</span><span>وغيرهم…</span>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>طريقة الاستخدام</h2>
+    <p class="sub">تلات خطوات وخلاص.</p>
+    <div class="steps">
+      <div class="step"><h3>نزّل وفك الضغط</h3><p>نزّل الملف المضغوط، وفكه في أي مكان على جهازك.</p></div>
+      <div class="step"><h3>افتح البرنامج</h3><p>دوس مرتين على VideoDownloader.exe، من غير أي تثبيت.</p></div>
+      <div class="step"><h3>الصق الرابط ونزّل</h3><p>الصق الرابط، اختار الجودة، ودوس تنزيل. الملفات هتلاقيها في Downloads.</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>أسئلة شائعة</h2>
+    <details><summary>ويندوز ظهرلي تحذير «Windows protected your PC»</summary>
+      <p>ده طبيعي مع البرامج الجديدة اللي مش موقّعة بشهادة مدفوعة. دوس <b>More info</b> وبعدين <b>Run anyway</b>. الكود كله مفتوح على GitHub وتقدر تراجعه.</p></details>
+    <details><summary>موقع معين بطّل ينزّل</summary>
+      <p>المواقع بتغيّر طريقتها كل فترة. نزّل آخر إصدار من البرنامج من نفس الصفحة دي، لأن كل إصدار جديد فيه آخر تحديثات yt-dlp.</p></details>
+    <details><summary>بيشتغل على ماك أو لينكس؟</summary>
+      <p>أيوه، من الكود مباشرة: ثبّت Python وffmpeg، وبعدين شغّل <code>pip install -U yt-dlp</code> و<code>python video_downloader.py</code>.</p></details>
+    <details><summary>هل التنزيل قانوني؟</summary>
+      <p>نزّل بس المحتوى اللي من حقك تنزّله: محتواك الشخصي، أو المحتوى المتاح برخصة تسمح بكده، أو اللي صاحبه أذن بتنزيله. والتزم بشروط استخدام كل موقع.</p></details>
+  </section>
+
+  <section>
+    <div class="final">
+      <h2>جاهز تبدأ؟</h2>
+      <p class="sub">مجاني تمامًا، من غير إعلانات ومن غير تسجيل.</p>
+      <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+    </div>
+  </section>
+
+  <footer>محمّل الفيديوهات • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
+</div>
+
+<script>
+  // يحسب رابط المستودع من عنوان GitHub Pages (owner.github.io/repo)
+  (function () {
+    var owner = location.hostname.split(".")[0];
+    var repo = location.pathname.split("/").filter(Boolean)[0] || "";
+    if (!location.hostname.endsWith("github.io") || !repo) return;
+    var gh = "https://github.com/" + owner + "/" + repo;
+    document.querySelectorAll(".gh-link").forEach(function (a) { a.href = gh; });
+    document.querySelectorAll(".dl-link").forEach(function (a) {
+      a.href = gh + "/releases/latest/download/VideoDownloader-Windows.zip";
+    });
+  })();
+</script>
+</body>
+</html>
