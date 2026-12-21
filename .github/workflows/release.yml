@@ -25,15 +25,17 @@ jobs:
       - name: Build exe
         run: pyinstaller --onefile --windowed --name VideoDownloader --icon assets/icon.ico --add-data "assets/icon.ico;assets" --add-data "assets/icon-48.png;assets" video_downloader.py
 
-      - name: Add ffmpeg and zip
+      - name: Get ffmpeg
         shell: pwsh
         run: |
           Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ff.zip
           Expand-Archive ff.zip ff
-          New-Item -ItemType Directory out | Out-Null
-          Copy-Item dist/VideoDownloader.exe out/
-          Copy-Item (Get-ChildItem ff -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName out/
-          Compress-Archive out/* VideoDownloader-Windows.zip
+          Copy-Item (Get-ChildItem ff -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName ffmpeg.exe
+
+      - name: Zip with Arabic file name
+        env:
+          PYTHONUTF8: "1"
+        run: python build_zip.py
 
       - uses: actions/upload-artifact@v4
         with:
@@ -47,8 +49,7 @@ jobs:
           name: مبروك لتنزيل الفيديوهات وتحويل الصور PDF v1.0.${{ github.run_number }}
           make_latest: true
           body: |
-            نزّل **VideoDownloader-Windows.zip**، وفكه، وشغّل `VideoDownloader.exe`. الملف فيه البرنامج وffmpeg ومش محتاج تثبيت.
+            نزّل **VideoDownloader-Windows.zip**، وفكه، وشغّل **مبروك.exe**. الملف فيه البرنامج وffmpeg ومش محتاج تثبيت.
             لو ويندوز ظهّر تحذير، دوس **More info** وبعدين **Run anyway**.
           files: |
             VideoDownloader-Windows.zip
-            dist/VideoDownloader.exe

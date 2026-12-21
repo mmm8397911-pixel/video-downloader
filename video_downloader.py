@@ -28,7 +28,7 @@ except ImportError:
     sys.exit(1)
 
 APP_NAME = "مبروك لتنزيل الفيديوهات وتحويل الصور PDF"
-DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "VideoDownloader")
+DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "مبروك")
 
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
 QUALITIES = {
