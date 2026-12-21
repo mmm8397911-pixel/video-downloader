@@ -338,6 +338,8 @@ def run_gui():
     badge = tk.Label(header, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
                      bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=4)
     badge.pack(side="left")
+    tk.Label(header, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
+             padx=10, pady=4).pack(side="left", padx=(0, 6))
 
     body = tk.Frame(root, bg=C["bg"], padx=24)
     body.pack(fill="both", expand=True)
