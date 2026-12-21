@@ -6,6 +6,11 @@
 <title>تحويل الصور إلى PDF — مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف</title>
 <meta name="description" content="حوّل صور الموبايل لملف PDF جاهز للطباعة في ثواني. مجاني، والصور مابتتبعتش لأي سيرفر.">
 <link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7b3fe4">
+<link rel="apple-touch-icon" href="app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مبروك">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -109,6 +114,11 @@
   .seg button{color:var(--muted)}
   .seg button.on{background:#fff!important;color:var(--accent)!important;box-shadow:0 3px 10px -4px rgba(91,42,158,.45);font-weight:800}
   .pick-big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .install{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:2px solid var(--accent);
+           border-radius:18px;padding:12px 14px;margin:12px 0}
+  .install b{display:block;font-size:16px}
+  .install small{color:var(--muted);font-size:13px}
+  .install .btn{background:var(--accent);color:#fff;border-color:var(--accent);white-space:nowrap}
   .tile{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--border);border-radius:18px;
         padding:22px 10px;cursor:pointer;font:inherit;color:var(--text);box-shadow:0 12px 28px -16px rgba(91,42,158,.45);transition:.15s}
   .tile:hover,.tile.over{transform:translateY(-2px);border-color:#cdb8f5}
@@ -151,7 +161,7 @@
 <div class="freebar"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
 <div class="wrap">
   <nav>
-    <a class="brand" href="../"><img src="../icon.png" alt="">مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف</a>
+    <a class="brand" href="../"><img src="../icon.png" alt="">مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف</a>
     <a class="back" href="../">← تنزيل الفيديوهات</a>
   </nav>
   <div class="switch">
@@ -163,6 +173,10 @@
   <h1>سكانر: صوّر الورقة و<span>حوّلها PDF</span></h1>
   <p class="lead">صوّر بالموبايل، والبرنامج يلاقي حدود الورقة ويقصّها ويعدّلها لوحده زي السكانر بالظبط. وبعدها ابعتها أو اطبعها على طول.</p>
   <div class="privacy">🔒 الصور بتتحوّل على جهازك، ومابتترفعش على أي سيرفر</div>
+  <div class="install" id="installBox" hidden>
+    <div><b>📲 نزّل «مبروك» على موبايلك</b><small id="installHint">هيبقى أيقونة على الشاشة، وتقدر تبعتله الصور من واتساب على طول.</small></div>
+    <button class="btn" id="installBtn" type="button">نزّل التطبيق</button>
+  </div>
 
   <div class="pick-big">
     <button class="tile" id="camBtn" type="button"><span class="ti">📷</span><b>صوّر ورقة</b><small>زي السكانر</small></button>
@@ -602,6 +616,18 @@
     return /\.pdf$/i.test(n) ? n : n + ".pdf";
   }
 
+  // ---------- عدّاد الاستخدام: رقم مجهول للجهاز ونوع الاستخدام بس، من غير صور ولا أسماء ----------
+  var USAGE_URL = "";
+  function report(kind) {
+    if (!USAGE_URL) return;
+    try {
+      var id = localStorage.getItem("mabrouk_id");
+      if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, ""); localStorage.setItem("mabrouk_id", id); }
+      fetch(USAGE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ device: id, kind: kind, where: "web" }) }).catch(function () {});
+    } catch (e) {}
+  }
+
   function makePdf() {
     if (!pages.length) return Promise.resolve(null);
     if (lastPdf) return Promise.resolve(lastPdf);
@@ -611,6 +637,7 @@
       if (i >= pages.length) {
         var bytes = buildPdf(out);
         lastPdf = new File([bytes], fileName(), { type: "application/pdf" });
+        report("pdf");
         busy(false); return lastPdf;
       }
       var c = drawProcessed(pages[i], q[0]);
@@ -652,6 +679,7 @@
     var q = QUAL[opts.quality], area = $("printArea"), i = 0;
     area.innerHTML = "";
     busy(true, "بجهّز الصفحات للطباعة...");
+    report("print");
     (function next() {
       if (i >= pages.length) {
         busy(false);
@@ -735,7 +763,47 @@
   // للاختبار
   window.__pdfTool = { pages: pages, makePdf: makePdf, opts: opts, openEditor: openEditor };
   render();
+  // ---------- تطبيق على الموبايل + استقبال الصور من واتساب ----------
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (!standalone) $("installBox").hidden = false;
+  });
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS && !standalone) {
+    $("installBox").hidden = false;
+    $("installHint").textContent = "من سفاري: دوس زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».";
+    $("installBtn").hidden = true;
+  }
+  $("installBtn").addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; $("installBox").hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { $("installBox").hidden = true; toast("✔ مبروك اتنزّل على موبايلك"); });
+
+  if (/[?&]shared=/.test(location.search) && "caches" in window) {
+    caches.open("mabrouk-shared").then(function (c) {
+      return c.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) {
+          return c.match(k).then(function (r) {
+            return r.blob().then(function (b) {
+              var name = decodeURIComponent(r.headers.get("X-Name") || "photo.jpg");
+              return new File([b], name, { type: b.type || "image/jpeg" });
+            });
+          });
+        })).then(function (files) {
+          keys.forEach(function (k) { c.delete(k); });
+          history.replaceState(null, "", location.pathname);
+          if (files.length) addFiles(files, true);
+        });
+      });
+    }).catch(function () {});
+  }
 })();
+
 </script>
 </body>
 </html>

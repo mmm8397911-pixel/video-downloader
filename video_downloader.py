@@ -54,6 +54,52 @@ def resource(rel):
     return os.path.join(base, rel)
 
 
+# ------------------------------------------------------------------ عدّاد الاستخدام
+# البرنامج بيبعت إشارة صغيرة لما حد يفتحه أو ينزّل فيديو أو يعمل PDF، عشان نعرف عدد مرات الاستخدام.
+# مفيش أي اسم أو رابط أو صورة أو فيديو بيتبعت: بس رقم مجهول للجهاز، ونوع الاستخدام.
+USAGE_URL = ""
+
+
+def _device_id():
+    base = os.environ.get("APPDATA") or os.path.expanduser("~")
+    folder = os.path.join(base, "Mabrouk")
+    path = os.path.join(folder, "device_id")
+    try:
+        with open(path, encoding="utf-8") as f:
+            v = f.read().strip()
+            if v:
+                return v
+    except OSError:
+        pass
+    import uuid
+    v = uuid.uuid4().hex
+    try:
+        os.makedirs(folder, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(v)
+    except OSError:
+        pass
+    return v
+
+
+def report_usage(kind):
+    """يبعت إشارة الاستخدام في الخلفية؛ لو النت مش شغال بيتجاهلها."""
+    if not USAGE_URL:
+        return
+
+    def send():
+        try:
+            import json
+            import urllib.request
+            body = json.dumps({"device": _device_id(), "kind": kind, "where": "windows"}).encode()
+            req = urllib.request.Request(USAGE_URL, data=body,
+                                         headers={"Content-Type": "text/plain"})
+            urllib.request.urlopen(req, timeout=10).read()
+        except Exception:  # noqa
+            pass
+    threading.Thread(target=send, daemon=True).start()
+
+
 def find_ffmpeg():
     """يبحث عن ffmpeg بجوار البرنامج أولًا ثم في مسار النظام."""
     for name in ("ffmpeg.exe", "ffmpeg"):
@@ -297,17 +343,28 @@ def detect_page(im):
     return quad
 
 
-def crop_page(im):
-    """بيقص الورقة ويعدّلها لو الصورة متصوّرة بزاوية."""
+def warp_quad(im, q):
+    """بيقص المساحة اللي جوه الأربع نقط (فوق يمين/شمال وتحت) ويعدّلها لمستطيل."""
     from PIL import Image
-    q = detect_page(im)
-    if not q:
-        return im
     d = lambda a, b: ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5  # noqa
     W = round(max(d(q[0], q[1]), d(q[3], q[2])))
     H = round(max(d(q[0], q[3]), d(q[1], q[2])))
     tl, tr, br, bl = q
     return im.transform((W, H), Image.QUAD, data=(*tl, *bl, *br, *tr), resample=Image.BICUBIC)
+
+
+def crop_page(im):
+    """بيقص الورقة ويعدّلها لو الصورة متصوّرة بزاوية."""
+    q = detect_page(im)
+    return warp_quad(im, q) if q else im
+
+
+def apply_crop(im, quad, mode):
+    """quad: نقط قص يدوي (كنسبة من عرض وطول الصورة) أو None.
+    لو مفيش قص يدوي بيمشي على اختيار «قص زي السكانر»."""
+    if quad:
+        return warp_quad(im, [(x * im.width, y * im.height) for x, y in quad])
+    return crop_page(im) if mode == "تلقائي" else im
 
 
 def remove_shadow(im):
@@ -372,10 +429,9 @@ def images_to_pdf(items, out_path, size="A4", orient="تلقائي", margin="ص�
     px = lambda pt: max(1, round(pt * dpi / 72))  # noqa
 
     def page(i):
-        path, rot = items[i]
-        im = _open_image(path)
-        if crop == "تلقائي":
-            im = crop_page(im)
+        path, rot = items[i][0], items[i][1]
+        quad = items[i][2] if len(items[i]) > 2 else None
+        im = apply_crop(_open_image(path), quad, crop)
         if rot:
             im = im.rotate(-rot, expand=True)
         if size == "بحجم الصورة":
@@ -473,6 +529,7 @@ def run_gui():
     from tkinter import ttk, filedialog, messagebox, font as tkfont
 
     root = tk.Tk()
+    report_usage("open")
     root.title(APP_NAME)
     root.configure(bg=C["bg"])
     try:
@@ -832,6 +889,7 @@ def run_gui():
                     stats_lbl.configure(text=m[3])
                 elif kind == "file":
                     state["done"] += 1
+                    report_usage("video")
                     write_log("✔ " + m[1], "ok")
                 elif kind == "log":
                     write_log(m[1], m[2])
@@ -856,7 +914,7 @@ def run_gui():
     # ================= تبويب تحويل الصور إلى PDF =================
     pdfb = tk.Frame(root, bg=C["bg"], padx=24)
     pages_frames["pdf"] = pdfb
-    pdf_items = []          # [[path, rot]]
+    pdf_items = []          # [[path, rot, quad]]
     pdf_state = {"busy": False, "last": None, "thumb": None}
 
     o, imgs = card(pdfb, "🖼  الصور   —   كل صورة هتبقى صفحة، بنفس الترتيب")
@@ -875,8 +933,9 @@ def run_gui():
 
     def refresh(sel=None):
         lst.delete(0, "end")
-        for i, (pth, rot) in enumerate(pdf_items, 1):
-            lst.insert("end", f"{i}.  {os.path.basename(pth)}" + (f"   ↻{rot}°" if rot else ""))
+        for i, (pth, rot, q_) in enumerate(pdf_items, 1):
+            lst.insert("end", f"{i}.  {os.path.basename(pth)}" + (f"   ↻{rot}°" if rot else "")
+                       + ("   ✂" if q_ else ""))
         if pdf_items:
             sel = 0 if sel is None else max(0, min(sel, len(pdf_items) - 1))
             lst.selection_set(sel)
@@ -899,8 +958,7 @@ def run_gui():
             from PIL import ImageTk
             im = _open_image(pdf_items[i][0])
             im.thumbnail((900, 900))
-            if p_crop.get() == "تلقائي":
-                im = crop_page(im)
+            im = apply_crop(im, pdf_items[i][2], p_crop.get())
             if pdf_items[i][1]:
                 im = im.rotate(-pdf_items[i][1], expand=True)
             im.thumbnail((110, 110))
@@ -918,7 +976,7 @@ def run_gui():
             filetypes=[("صور", " ".join("*" + e for e in IMAGE_TYPES)), ("كل الملفات", "*.*")])
         if paths:
             for pth in sorted(paths, key=lambda x: os.path.basename(x).lower()):
-                pdf_items.append([pth, 0])
+                pdf_items.append([pth, 0, None])
             refresh(len(pdf_items) - 1)
 
     def move(d):
@@ -940,13 +998,106 @@ def run_gui():
             del pdf_items[i]
             refresh(i)
 
+    def crop_editor():
+        """شاشة القص اليدوي: اسحب النقط الأربعة على حدود الورقة."""
+        i = cur()
+        if i is None:
+            return
+        try:
+            from PIL import ImageTk
+            full = _open_image(pdf_items[i][0])
+        except Exception:  # noqa
+            messagebox.showerror(APP_NAME, "مش قادر أفتح الصورة دي.")
+            return
+        sw, sh_ = root.winfo_screenwidth(), root.winfo_screenheight()
+        show = full.copy()
+        show.thumbnail((min(900, sw - 120), min(640, sh_ - 260)))
+        W, H = show.size
+        win = tk.Toplevel(root)
+        win.title("✂ قص الصورة")
+        win.configure(bg=C["bg"])
+        win.transient(root)
+        win.grab_set()
+        tk.Label(win, text="اسحب النقط البنفسجي على أطراف الورقة، وكل اللي بره هيتقص.",
+                 bg=C["bg"], fg=C["text"], font=F(11, "bold")).pack(pady=(12, 6), padx=16)
+        PAD = 14
+        cv = tk.Canvas(win, width=W + 2 * PAD, height=H + 2 * PAD, bg=C["card2"], highlightthickness=0)
+        cv.pack(padx=16)
+        ph = ImageTk.PhotoImage(show)
+        cv.create_image(PAD, PAD, image=ph, anchor="nw")
+        cv._ph = ph
+
+        def detected():
+            small = full.copy()
+            small.thumbnail((900, 900))
+            q = detect_page(small)
+            if q:
+                return [(x / small.width, y / small.height) for x, y in q]
+            return [(0.03, 0.03), (0.97, 0.03), (0.97, 0.97), (0.03, 0.97)]
+
+        pts = [list(p_) for p_ in (pdf_items[i][2] or detected())]
+        drag = {"k": None}
+
+        def draw():
+            cv.delete("ov")
+            xy = [(PAD + x * W, PAD + y * H) for x, y in pts]
+            flat = [c_ for p_ in xy for c_ in p_]
+            cv.create_polygon(*flat, outline=C["accent"], fill="", width=3, tags="ov")
+            for x, y in xy:
+                cv.create_oval(x - 11, y - 11, x + 11, y + 11, fill="white", outline=C["accent"], width=4, tags="ov")
+
+        def press(e):
+            best, bd = None, 30 ** 2
+            for k, (x, y) in enumerate(pts):
+                d2 = (PAD + x * W - e.x) ** 2 + (PAD + y * H - e.y) ** 2
+                if d2 < bd:
+                    best, bd = k, d2
+            drag["k"] = best
+
+        def move_pt(e):
+            k = drag["k"]
+            if k is None:
+                return
+            pts[k] = [min(1, max(0, (e.x - PAD) / W)), min(1, max(0, (e.y - PAD) / H))]
+            draw()
+
+        cv.bind("<ButtonPress-1>", press)
+        cv.bind("<B1-Motion>", move_pt)
+        cv.bind("<ButtonRelease-1>", lambda e: drag.update(k=None))
+        draw()
+
+        def set_pts(v):
+            pts[:] = [list(p_) for p_ in v]
+            draw()
+
+        def done():
+            pdf_items[i][2] = [tuple(p_) for p_ in pts]
+            win.destroy()
+            refresh(i)
+
+        def no_manual():
+            pdf_items[i][2] = None
+            win.destroy()
+            refresh(i)
+
+        bar_ = tk.Frame(win, bg=C["bg"])
+        bar_.pack(fill="x", padx=16, pady=12)
+        flat_btn(bar_, "✔  تم", done, bg=C["accent"], fg="white", hover=C["accent_h"], bold=True, padx=22).pack(side="right")
+        flat_btn(bar_, "🔍 تلقائي", lambda: set_pts(detected()), padx=12).pack(side="right", padx=(8, 0))
+        flat_btn(bar_, "⬜ الصورة كاملة", lambda: set_pts([(0, 0), (1, 0), (1, 1), (0, 1)]), padx=12).pack(side="right", padx=(8, 0))
+        flat_btn(bar_, "إلغاء القص اليدوي", no_manual, padx=12).pack(side="left")
+        win.update_idletasks()
+        win.geometry(f"+{max(0, (sw - win.winfo_width()) // 2)}+{max(0, (sh_ - win.winfo_height()) // 3)}")
+
+    lst.bind("<Double-Button-1>", lambda e: crop_editor())
+
     def clear_all():
         if pdf_items and messagebox.askyesno(APP_NAME, "تمسح كل الصور؟"):
             pdf_items.clear()
             refresh()
 
     flat_btn(irow, "➕  إضافة صور", add_images, bg=C["accent"], fg="white", hover=C["accent_h"], bold=True).pack(side="right")
-    for txt, fn in (("▲ قبل", lambda: move(-1)), ("▼ بعد", lambda: move(1)), ("↻ لف", rotate),
+    for txt, fn in (("✂ قص", crop_editor), ("▲ قبل", lambda: move(-1)), ("▼ بعد", lambda: move(1)), ("↻ لف", rotate),
                     ("🗑 مسح", remove), ("مسح الكل", clear_all)):
         flat_btn(irow, txt, fn, padx=10).pack(side="right", padx=(6, 0))
     pdf_count = tk.Label(irow, text="0 صورة", bg=C["card"], fg=C["muted"], font=F(9))
@@ -1037,6 +1188,7 @@ def run_gui():
             try:
                 images_to_pdf(items, out, progress=prog, **args)
                 msgs.put(("pdf_done", out, None))
+                report_usage("pdf")
             except Exception as e:  # noqa
                 msgs.put(("pdf_done", out, str(e)))
         threading.Thread(target=work, daemon=True).start()
