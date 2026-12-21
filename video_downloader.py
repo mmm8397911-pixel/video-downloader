@@ -12,6 +12,7 @@
 """
 
 import argparse
+import re
 import os
 import queue
 import shutil
@@ -62,6 +63,63 @@ def find_ffmpeg():
     return shutil.which("ffmpeg")
 
 
+# ------------------------------------------------------------------ فلتر المحتوى
+# البرنامج يرفض المحتوى الإباحي وغير اللائق. الفلتر دائم ولا يمكن إيقافه من الواجهة.
+# 1) رفض روابط المواقع المعروفة بالمحتوى الإباحي قبل التنزيل.
+# 2) تخطي أي فيديو مصنف للكبار (+18) حسب بيانات الموقع نفسه.
+# 3) تخطي أي فيديو عنوانه أو وصفه فيه كلمات صريحة.
+# لا يوجد فلتر كامل 100%، لكن هذه الطبقات تمنع الأغلبية العظمى.
+BLOCKED_DOMAINS = {
+    "pornhub", "xvideos", "xnxx", "xhamster", "redtube", "youporn", "spankbang",
+    "tube8", "eporner", "beeg", "tnaflix", "empflix", "drtuber", "nuvid", "sunporno",
+    "porntrex", "pornone", "hclips", "hdzog", "txxx", "upornia", "vjav", "voyeurhit",
+    "motherless", "youjizz", "4tube", "porntube", "fux", "pornerbros", "thumbzilla",
+    "chaturbate", "camsoda", "cam4", "bongacams", "stripchat", "myfreecams", "livejasmin",
+    "onlyfans", "fansly", "manyvids", "clips4sale", "brazzers", "bangbros", "realitykings",
+    "naughtyamerica", "nubiles", "nubilesporn", "vixen", "tushy", "blacked", "kink",
+    "behindkink", "alphaporno", "hellporno", "lovehomeporn", "moviefap", "nonktube",
+    "noodlemagazine", "peekvids", "playvids", "pornbox", "pornflip", "pornotube",
+    "pornovoisines", "rule34video", "rule34", "slutload", "tube8", "xstream", "xxxymovies",
+    "youjizz", "zenporn", "erome", "eroprofile", "erocast", "hentaistream", "hanime",
+    "iwara", "murrtube", "theporndude", "faphouse", "xmoviesforyou", "porn300", "pornhd",
+    "hqporner", "anyporn", "sxyprn", "daftsex", "redgifs", "scrolller", "fapello",
+    "camwhores", "porndig", "pornoxo", "sextvx", "shameless", "drtvideo",
+}
+# كلمات في اسم الموقع: "sex" في أول الكلمة بس عشان مايرفضش مواقع زي sussex أو essex
+_ADULT_HOST_WORDS = re.compile(r"(porn|xxx|hentai|nude|milf|camgirl|erotic|nsfw|^sex)", re.I)
+_ADULT_TEXT_WORDS = re.compile(
+    r"\b(porn\w*|xxx|nsfw|hentai|nude|nudes|naked|onlyfans|sex tape|sextape|erotic\w*|"
+    r"stripper|striptease|camgirl|milf|blowjob|hardcore sex)\b"
+    r"|(إباحي|اباحي|سكس|نيك|عاري|عارية|عاريات|بورن|سحاق|شرموط|مقاطع\s+ساخنة|افلام\s+ساخنة|للكبار\s+فقط)",
+    re.I,
+)
+BLOCK_MSG = "⛔ الرابط ده مرفوض: البرنامج مش بينزّل محتوى إباحي أو غير لائق."
+
+
+def is_blocked_url(url):
+    """يرفض روابط المواقع الإباحية المعروفة أو اللي اسمها فيه كلمات صريحة."""
+    m = re.match(r"^(?:[a-z][a-z0-9+.-]*://)?([^/?#:@]+@)?([^/?#:]+)", url.strip(), re.I)
+    host = (m.group(2) if m else url).lower()
+    parts = re.split(r"[.\-]", host)
+    if any(p in BLOCKED_DOMAINS for p in parts):
+        return True
+    return any(_ADULT_HOST_WORDS.search(p) for p in parts)
+
+
+def content_filter(info, *, incomplete=False):
+    """يتنادى من yt-dlp لكل فيديو قبل تنزيله. يرجّع سبب الرفض أو None."""
+    if (info.get("age_limit") or 0) >= 18:
+        return "⛔ تم تخطي فيديو مصنف للكبار (+18)"
+    for key in ("webpage_url", "original_url", "url"):
+        u = info.get(key)
+        if u and is_blocked_url(u):
+            return "⛔ تم تخطي فيديو من موقع غير لائق"
+    text = " ".join(str(info.get(k) or "") for k in ("title", "description", "tags", "categories"))
+    if _ADULT_TEXT_WORDS.search(text):
+        return "⛔ تم تخطي فيديو محتواه غير لائق: " + str(info.get("title", ""))[:60]
+    return None
+
+
 def build_options(out_dir, quality, playlist=True, subtitles=False,
                   progress_hook=None, logger=None):
     fmt, audio_only = QUALITIES[quality]
@@ -85,6 +143,8 @@ def build_options(out_dir, quality, playlist=True, subtitles=False,
         "download_archive": os.path.join(out_dir, ".downloaded.txt"),  # تجنب التكرار
         "quiet": True,
         "no_warnings": True,
+        "age_limit": 17,                 # تخطي المحتوى المصنف +18
+        "match_filter": content_filter,  # فلتر المحتوى غير اللائق
         "noprogress": True,
     }
     if ffmpeg:
@@ -112,6 +172,15 @@ def build_options(out_dir, quality, playlist=True, subtitles=False,
 
 def download(urls, out_dir, quality, playlist=True, subtitles=False,
              progress_hook=None, logger=None):
+    allowed = [u for u in urls if not is_blocked_url(u)]
+    if len(allowed) != len(urls):
+        if logger:
+            logger.error(BLOCK_MSG)
+        else:
+            print(BLOCK_MSG)
+    if not allowed:
+        return 1
+    urls = allowed
     os.makedirs(out_dir, exist_ok=True)
     opts = build_options(out_dir, quality, playlist, subtitles, progress_hook, logger)
     with yt_dlp.YoutubeDL(opts) as ydl:
@@ -152,6 +221,9 @@ def run_cli(argv):
             urls += read_urls(fh.read())
     if not urls:
         p.error("اكتب رابطًا واحدًا على الأقل")
+    if all(is_blocked_url(u) for u in urls):
+        print(BLOCK_MSG)
+        return 1
 
     def hook(d):
         if d["status"] == "downloading":
@@ -422,10 +494,13 @@ def run_gui():
     # ---------- منطق التنزيل ----------
     class Logger:
         def debug(self, m):
-            pass
+            if "⛔" in m:
+                msgs.put(("log", m[m.index("⛔"):], "warn"))
+            elif "age restricted" in m:
+                msgs.put(("log", "⛔ تم تخطي فيديو مصنف للكبار (+18)", "warn"))
 
         def info(self, m):
-            pass
+            self.debug(m)
 
         def warning(self, m):
             msgs.put(("log", "⚠ " + m, "warn"))
@@ -474,6 +549,13 @@ def run_gui():
         if not urls:
             messagebox.showwarning(APP_NAME, "اكتب أو الصق رابطًا واحدًا على الأقل")
             return
+        blocked = [u for u in urls if is_blocked_url(u)]
+        if blocked:
+            messagebox.showerror(APP_NAME, BLOCK_MSG + "\n\n" + "\n".join(blocked[:5]))
+            write_log(BLOCK_MSG, "err")
+            urls = [u for u in urls if u not in blocked]
+            if not urls:
+                return
         state.update(cancel=False, done=0)
         set_busy(True)
         bar["value"] = 0
