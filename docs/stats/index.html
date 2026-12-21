@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>عدد التنزيلات — مبروك</title>
+<link rel="icon" href="../icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#f3eefc;color:#2b1d4f;font-family:"Cairo","Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;padding:28px 14px}
+  .box{background:#fff;border:1px solid #e2d6f8;border-radius:22px;padding:28px 24px;max-width:460px;width:100%;text-align:center;box-shadow:0 18px 40px -24px rgba(91,42,158,.45)}
+  img{width:72px;height:72px}
+  h1{font-size:22px;margin:8px 0 2px}
+  .muted{color:#7d6fa3;font-size:14px}
+  .big{font-size:64px;font-weight:800;color:#1a9e6a;line-height:1.1;margin:18px 0 0}
+  table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+  td{padding:8px 6px;border-top:1px solid #f0e9fc}
+  td:last-child{font-weight:800;text-align:left}
+  button{margin-top:18px;background:#fff;color:#7b3fe4;border:2px solid #7b3fe4;border-radius:14px;padding:8px 22px;font:inherit;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="../icon.png" alt="">
+  <h1>عدد مرات تنزيل البرنامج</h1>
+  <div class="muted">من كل النسخ الموجودة على الموقع</div>
+  <div class="big" id="total">…</div>
+  <div class="muted">مرة تنزيل</div>
+  <table id="rows"></table>
+  <button id="again">🔄 تحديث</button>
+  <p class="muted" id="note"></p>
+</div>
+<script>
+(function () {
+  var owner = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : "mmm8397911-pixel";
+  var repo = location.pathname.split("/").filter(Boolean)[0] || "video-downloader";
+  if (repo === "stats") repo = "video-downloader";
+  function load() {
+    document.getElementById("note").textContent = "";
+    fetch("https://api.github.com/repos/" + owner + "/" + repo + "/releases?per_page=100")
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (rels) {
+        var total = 0, html = "";
+        rels.forEach(function (rel) {
+          var n = 0;
+          rel.assets.forEach(function (a) { n += a.download_count; });
+          total += n;
+          html += "<tr><td>نسخة " + rel.tag_name.replace(/^v/, "") + "</td><td>" + n.toLocaleString("ar-EG") + "</td></tr>";
+        });
+        document.getElementById("total").textContent = total.toLocaleString("ar-EG");
+        document.getElementById("rows").innerHTML = html;
+        document.getElementById("note").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+      })
+      .catch(function () {
+        document.getElementById("note").textContent = "مش قادر يجيب العدد دلوقتي، جرّب تاني بعد شوية.";
+      });
+  }
+  document.getElementById("again").onclick = load;
+  load();
+})();
+</script>
+</body>
+</html>
