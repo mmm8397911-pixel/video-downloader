@@ -37,10 +37,22 @@ jobs:
           PYTHONUTF8: "1"
         run: python build_zip.py
 
+      - name: Build installer
+        shell: pwsh
+        env:
+          APP_VERSION: 1.0.${{ github.run_number }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - uses: actions/upload-artifact@v4
         with:
-          name: VideoDownloader-Windows
-          path: VideoDownloader-Windows.zip
+          name: Mabrouk-Windows
+          path: |
+            out/Mabrouk-Setup.exe
+            VideoDownloader-Windows.zip
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -49,7 +61,8 @@ jobs:
           name: مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف v1.0.${{ github.run_number }}
           make_latest: true
           body: |
-            نزّل **VideoDownloader-Windows.zip**، وفكه، وشغّل **مبروك.exe**. الملف فيه البرنامج وffmpeg ومش محتاج تثبيت.
+            نزّل **Mabrouk-Setup.exe** ودوس عليه مرتين. البرنامج هيتثبت وأيقونة «مبروك» هتظهر على سطح المكتب.
             لو ويندوز ظهّر تحذير، دوس **More info** وبعدين **Run anyway**.
           files: |
+            out/Mabrouk-Setup.exe
             VideoDownloader-Windows.zip
