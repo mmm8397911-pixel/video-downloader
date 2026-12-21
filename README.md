@@ -6,7 +6,7 @@
 (فيسبوك، X/تويتر، إنستجرام، تيك توك، فيميو، ...) باستخدام [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 ## ⬇ التنزيل (ويندوز)
-نزّل **VideoDownloader-Windows.zip** من صفحة [Releases](../../releases/latest)، وفكه، وشغّل **مبروك.exe**.
+نزّل **Mabrouk-Setup.exe** من صفحة [Releases](../../releases/latest)، ودوس عليه مرتين. البرنامج هيتثبت وأيقونة «مبروك» هتظهر على سطح المكتب.
 الملف فيه البرنامج وffmpeg، ومش محتاج تثبيت.
 
 > لو ويندوز ظهّر تحذير «Windows protected your PC»: دوس **More info** وبعدين **Run anyway**.
