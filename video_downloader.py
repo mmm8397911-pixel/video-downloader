@@ -350,16 +350,17 @@ def run_cli(argv):
 # ------------------------------------------------------------------ GUI
 # ألوان التصميم (ثيم داكن)
 C = {
-    "bg": "#0f1220",
-    "card": "#181c2e",
-    "card2": "#20253b",
-    "border": "#2a3050",
-    "text": "#eef0f8",
-    "muted": "#8b91ad",
-    "accent": "#ff3d5a",
-    "accent_h": "#ff5c75",
-    "ok": "#2ecc8f",
-    "warn": "#ffb547",
+    "bg": "#0a1a3f",       # كحلي غامق
+    "card": "#10245a",
+    "card2": "#173172",
+    "border": "#2b4d96",
+    "text": "#ffffff",
+    "muted": "#a9b8de",
+    "accent": "#e8282e",   # أحمر
+    "accent_h": "#ff4a4f",
+    "gold": "#ffc928",     # ذهبي
+    "ok": "#2ee59d",
+    "warn": "#ffc928",
     "err": "#ff6b6b",
 }
 
@@ -399,7 +400,7 @@ def run_gui():
         inner = tk.Frame(outer, bg=C["card"], padx=16, pady=10)
         inner.pack(fill="both", expand=True)
         if title:
-            tk.Label(inner, text=title, bg=C["card"], fg=C["text"],
+            tk.Label(inner, text=title, bg=C["card"], fg=C["gold"],
                      font=F(12, "bold"), anchor="e").pack(fill="x", pady=(0, 4))
         return outer, inner
 
@@ -436,14 +437,15 @@ def run_gui():
     htxt.pack(side="right", padx=12)
     tk.Label(htxt, text=APP_NAME, bg=C["bg"], fg=C["text"], font=F(18, "bold"), anchor="e").pack(fill="x")
     tk.Label(htxt, text="يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
-             bg=C["bg"], fg=C["muted"], font=F(10), anchor="e").pack(fill="x")
+             bg=C["bg"], fg=C["gold"], font=F(10), anchor="e").pack(fill="x")
 
     ff_ok = find_ffmpeg() is not None
-    badge = tk.Label(header, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
-                     bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=4)
-    badge.pack(side="left")
-    tk.Label(header, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
-             padx=10, pady=4).pack(side="left", padx=(0, 6))
+    badges = tk.Frame(header, bg=C["bg"])
+    badges.pack(side="left")
+    tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
+             padx=10, pady=3).pack(fill="x")
+    tk.Label(badges, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
+             bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=3).pack(fill="x", pady=(4, 0))
 
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
     tabbar = tk.Frame(root, bg=C["bg"], padx=24)

@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0f1220; --card:#181c2e; --card2:#20253b; --border:#2a3050;
-    --text:#eef0f8; --muted:#8b91ad; --accent:#ff3d5a; --accent-h:#ff5c75; --ok:#2ecc8f;
+    --bg:#0a1a3f; --card:#10245a; --card2:#173172; --border:#2b4d96;
+    --text:#ffffff; --muted:#a9b8de; --accent:#e8282e; --accent-h:#ff4a4f; --ok:#2ee59d; --gold:#ffc928;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -103,6 +103,14 @@
   .switch a{flex:1;text-align:center;padding:10px 8px;border-radius:10px;text-decoration:none;font-weight:800;color:var(--text);transition:.15s}
   .switch a:hover{background:var(--border)}
   .switch a.on{background:var(--accent);color:#fff}
+  /* لمسات ذهبي زي التصميم */
+  body{background:radial-gradient(1200px 600px at 85% -10%,#1d3f8f 0%,transparent 60%),radial-gradient(900px 500px at 0% 30%,#13306f 0%,transparent 60%),var(--bg);background-attachment:fixed}
+  h1 span{color:var(--gold)}
+  .pill{border-color:rgba(255,201,40,.45)!important;color:var(--gold)!important}
+  .feat,.step,.card,details{border-color:rgba(255,201,40,.35)!important;box-shadow:0 0 0 1px rgba(255,201,40,.06),0 10px 30px -18px rgba(255,201,40,.45)}
+  .feat .ic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#1d3d86,#122a63);border:1px solid rgba(255,201,40,.5)}
+  .switch a.on{box-shadow:0 6px 18px -6px rgba(232,40,46,.8)}
+  .card h2,.feat h3,.step h3{color:var(--gold)}
 </style>
 </head>
 <body>
