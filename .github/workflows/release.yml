@@ -2,7 +2,8 @@ name: Build Windows exe
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths-ignore: ["docs/**", "README.md"]
   workflow_dispatch:
 
 permissions:
@@ -40,9 +41,14 @@ jobs:
           path: VideoDownloader-Windows.zip
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: محمّل الفيديوهات v1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            نزّل **VideoDownloader-Windows.zip**، وفكه، وشغّل `VideoDownloader.exe`. الملف فيه البرنامج وffmpeg ومش محتاج تثبيت.
+            لو ويندوز ظهّر تحذير، دوس **More info** وبعدين **Run anyway**.
           files: |
             VideoDownloader-Windows.zip
             dist/VideoDownloader.exe

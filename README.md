@@ -30,7 +30,8 @@ python video_downloader.py -f links.txt -o D:\Videos
 ثبّت ffmpeg عشان تاخد أعلى جودة وتقدر تحوّل لـ MP3: `winget install ffmpeg` أو `brew install ffmpeg` أو `sudo apt install ffmpeg`.
 
 ## إصدار جديد
-اعمل tag يبدأ بـ `v` (مثلًا `v1.0.1`) واعمله push. GitHub Actions هيبني ملف exe بآخر نسخة من yt-dlp وينشره في Releases.
+أي تعديل يترفع على `main` بيخلي GitHub Actions يبني ملف exe بآخر نسخة من yt-dlp وينشره في Releases.
+وممكن تشغّل البناء يدوي من تبويب **Actions** ← **Build Windows exe** ← **Run workflow**، عشان تحدّث yt-dlp من غير ما تغيّر الكود.
 
 ---
 نزّل بس المحتوى اللي من حقك تنزّله، والتزم بشروط استخدام كل موقع.
