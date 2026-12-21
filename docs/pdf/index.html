@@ -79,6 +79,10 @@
          padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
   .toast.on{opacity:1}
   @media (max-width:560px){.opts{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}nav a.back{display:none}.brand{font-size:16px}}
+  .switch{display:flex;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:5px;margin:4px 0 8px}
+  .switch a{flex:1;text-align:center;padding:10px 8px;border-radius:10px;text-decoration:none;font-weight:800;color:var(--text);transition:.15s}
+  .switch a:hover{background:var(--border)}
+  .switch a.on{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -87,6 +91,11 @@
     <a class="brand" href="../"><img src="../icon.png" alt="">تنزيل فيديوهات مجاني مبروك</a>
     <a class="back" href="../">← تنزيل الفيديوهات</a>
   </nav>
+  <div class="switch">
+    <a href="../">⬇ تنزيل فيديو</a>
+    <a href="./" class="on">🖼 تحويل صور لـ PDF</a>
+  </div>
+
 
   <h1>حوّل <span>الصور</span> لملف PDF</h1>
   <p class="lead">اختار الصور من الموبايل أو الكمبيوتر، رتّبها، ونزّلها ملف PDF واحد جاهز للطباعة.</p>

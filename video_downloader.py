@@ -202,6 +202,110 @@ def open_folder(path):
         subprocess.Popen(["xdg-open", path])
 
 
+# ------------------------------------------------------------------ تحويل الصور إلى PDF
+PAGE_SIZES = {"A4": (595.28, 841.89), "Letter": (612, 792)}        # بالـ point
+PDF_QUALITY = {"عالية جدًا": (300, 95), "عالية": (200, 90), "حجم صغير": (150, 75)}  # (dpi, jpeg)
+PDF_MARGINS = {"بدون": 0, "صغيرة": 20, "كبيرة": 40}
+IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".heif")
+
+
+def _open_image(path):
+    from PIL import Image, ImageOps
+    try:  # صور آيفون HEIC لو المكتبة موجودة
+        import pillow_heif  # noqa
+        pillow_heif.register_heif_opener()
+    except Exception:  # noqa
+        pass
+    im = Image.open(path)
+    im = ImageOps.exif_transpose(im)
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        bg = Image.new("RGB", im.size, "white")
+        bg.paste(im, mask=im.split()[-1])
+        return bg
+    return im.convert("RGB")
+
+
+def enhance_for_print(im, mode):
+    """يبيّض الورق ويغمّق الكتابة عشان الصورة تطلع زي ورقة متصوّرة سكانر.
+    mode: "بدون" / "ورق ملوّن" / "أبيض وأسود"."""
+    if mode == "بدون":
+        return im
+
+    def lut_for(hist):
+        total = sum(hist)
+        acc, lo = 0, 0
+        for k in range(256):
+            acc += hist[k]
+            if acc > total * 0.02:
+                lo = k
+                break
+        acc, hi = 0, 255
+        for k in range(255, -1, -1):
+            acc += hist[k]
+            if acc > total * 0.35:
+                hi = k
+                break
+        if hi - lo < 40:
+            lo = max(0, hi - 40)
+        out = []
+        for k in range(256):
+            v = min(1.0, max(0.0, (k - lo) / (hi - lo)))
+            v = v ** 1.35
+            out.append(255 if v > 0.9 else round(v * 255))
+        return out
+
+    if mode == "أبيض وأسود":
+        g = im.convert("L")
+        return g.point(lut_for(g.histogram())).convert("RGB")
+    h = im.histogram()
+    return im.point(lut_for(h[0:256]) + lut_for(h[256:512]) + lut_for(h[512:768]))
+
+
+def images_to_pdf(items, out_path, size="A4", orient="تلقائي", margin="صغيرة",
+                  enhance="ورق ملوّن", quality="عالية جدًا", progress=None):
+    """items: [(مسار الصورة، درجة اللف)]. بيكتب ملف PDF صفحة لكل صورة."""
+    from PIL import Image
+    dpi, jpeg_q = PDF_QUALITY[quality]
+    m_pt = PDF_MARGINS[margin]
+    px = lambda pt: max(1, round(pt * dpi / 72))  # noqa
+
+    def page(i):
+        path, rot = items[i]
+        im = _open_image(path)
+        if rot:
+            im = im.rotate(-rot, expand=True)
+        if size == "بحجم الصورة":
+            m = px(m_pt)
+            if m:
+                canvas = Image.new("RGB", (im.width + 2 * m, im.height + 2 * m), "white")
+                canvas.paste(enhance_for_print(im, enhance), (m, m))
+            else:
+                canvas = enhance_for_print(im, enhance)
+        else:
+            pw, ph = PAGE_SIZES[size]
+            land = orient == "عرضي" or (orient == "تلقائي" and im.width > im.height)
+            if land:
+                pw, ph = ph, pw
+            W, H, m = px(pw), px(ph), px(m_pt)
+            k = min((W - 2 * m) / im.width, (H - 2 * m) / im.height)
+            nw, nh = max(1, round(im.width * k)), max(1, round(im.height * k))
+            if (nw, nh) != im.size:
+                im = im.resize((nw, nh), Image.LANCZOS)
+            im = enhance_for_print(im, enhance)
+            canvas = Image.new("RGB", (W, H), "white")
+            canvas.paste(im, ((W - nw) // 2, (H - nh) // 2))
+        if progress:
+            progress(i + 1, len(items))
+        return canvas
+
+    first = page(0)
+    rest = (page(i) for i in range(1, len(items)))
+    first.save(out_path, "PDF", save_all=True, append_images=rest,
+               resolution=dpi, quality=jpeg_q, title=os.path.splitext(os.path.basename(out_path))[0])
+    return out_path
+
+
 # ------------------------------------------------------------------ CLI
 def run_cli(argv):
     p = argparse.ArgumentParser(description="تنزيل الفيديوهات من يوتيوب وأي موقع آخر")
@@ -341,8 +445,36 @@ def run_gui():
     tk.Label(header, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
              padx=10, pady=4).pack(side="left", padx=(0, 6))
 
+    # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
+    tabbar = tk.Frame(root, bg=C["bg"], padx=24)
+    tabbar.pack(fill="x", pady=(0, 10))
+    tabs_wrap = tk.Frame(tabbar, bg=C["card2"], padx=4, pady=4)
+    tabs_wrap.pack(fill="x")
+    pages_frames, tab_btns = {}, {}
+    sub_lbl = htxt.winfo_children()[1]
+    SUBTITLES = {
+        "video": "يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
+        "pdf": "حوّل صور الموبايل لملف PDF جاهز للطباعة بجودة عالية جدًا",
+    }
+
+    def show_tab(name):
+        for k, fr in pages_frames.items():
+            fr.pack_forget()
+        pages_frames[name].pack(fill="both", expand=True)
+        for k, b in tab_btns.items():
+            on = k == name
+            b._bg = C["accent"] if on else C["card2"]
+            b._hover = C["accent_h"] if on else C["border"]
+            b.configure(bg=b._bg, fg="white" if on else C["text"])
+        sub_lbl.configure(text=SUBTITLES[name])
+
+    for key, text in (("video", "⬇   تنزيل فيديو"), ("pdf", "🖼   تحويل صور لـ PDF")):
+        b = flat_btn(tabs_wrap, text, lambda k=key: show_tab(k), size=12, bold=True, pady=8)
+        b.pack(side="right", fill="x", expand=True, padx=2)
+        tab_btns[key] = b
+
     body = tk.Frame(root, bg=C["bg"], padx=24)
-    body.pack(fill="both", expand=True)
+    pages_frames["video"] = body
 
     # ---------- بطاقة الروابط ----------
     o, links = card(body, "🔗  الروابط   —   رابط في كل سطر: فيديو، قائمة تشغيل، أو قناة")
@@ -578,7 +710,9 @@ def run_gui():
             while True:
                 m = msgs.get_nowait()
                 kind = m[0]
-                if kind == "progress":
+                if kind.startswith("pdf_"):
+                    state["pdf_handler"](m)
+                elif kind == "progress":
                     bar["value"] = m[1]
                     pct_lbl.configure(text=f"{m[1]:.0f}%")
                     title_lbl.configure(text=m[2][:70])
@@ -606,9 +740,213 @@ def run_gui():
             pass
         root.after(120, poll)
 
-    # حجم النافذة حسب المحتوى والشاشة
-    root.update_idletasks()
-    h = min(root.winfo_reqheight(), root.winfo_screenheight() - 80)
+    # ================= تبويب تحويل الصور إلى PDF =================
+    pdfb = tk.Frame(root, bg=C["bg"], padx=24)
+    pages_frames["pdf"] = pdfb
+    pdf_items = []          # [[path, rot]]
+    pdf_state = {"busy": False, "last": None, "thumb": None}
+
+    o, imgs = card(pdfb, "🖼  الصور   —   كل صورة هتبقى صفحة، بنفس الترتيب")
+    o.pack(fill="x")
+    irow = tk.Frame(imgs, bg=C["card"])
+    irow.pack(fill="x", pady=(0, 8))
+    lst_wrap = tk.Frame(imgs, bg=C["card"])
+    lst_wrap.pack(fill="x")
+    preview = tk.Label(lst_wrap, bg=C["card2"], fg=C["muted"], text="معاينة", width=16, height=6, font=F(9))
+    preview.pack(side="left", padx=(0, 10))
+    lst = tk.Listbox(lst_wrap, height=5, bg=C["card2"], fg=C["text"], relief="flat", font=F(10),
+                     selectbackground=C["accent"], selectforeground="white", activestyle="none",
+                     highlightthickness=1, highlightbackground=C["border"], highlightcolor=C["accent"],
+                     justify="right", exportselection=False)
+    lst.pack(side="right", fill="both", expand=True)
+
+    def refresh(sel=None):
+        lst.delete(0, "end")
+        for i, (pth, rot) in enumerate(pdf_items, 1):
+            lst.insert("end", f"{i}.  {os.path.basename(pth)}" + (f"   ↻{rot}°" if rot else ""))
+        if pdf_items:
+            sel = 0 if sel is None else max(0, min(sel, len(pdf_items) - 1))
+            lst.selection_set(sel)
+            lst.see(sel)
+        pdf_count.configure(text=f"{len(pdf_items)} صورة")
+        make_btn.set_enabled(bool(pdf_items) and not pdf_state["busy"])
+        pdf_state["last"] = None
+        show_preview()
+
+    def cur():
+        s_ = lst.curselection()
+        return s_[0] if s_ else None
+
+    def show_preview(*_):
+        i = cur()
+        if i is None:
+            preview.configure(image="", text="معاينة")
+            return
+        try:
+            from PIL import ImageTk
+            im = _open_image(pdf_items[i][0])
+            if pdf_items[i][1]:
+                im = im.rotate(-pdf_items[i][1], expand=True)
+            im.thumbnail((110, 110))
+            im = enhance_for_print(im, p_enh.get())
+            ph = ImageTk.PhotoImage(im)
+            pdf_state["thumb"] = ph
+            preview.configure(image=ph, text="", width=120, height=118)
+        except Exception:  # noqa
+            preview.configure(image="", text="مش قادر أفتح\nالصورة دي")
+    lst.bind("<<ListboxSelect>>", show_preview)
+
+    def add_images():
+        paths = filedialog.askopenfilenames(
+            title="اختار الصور",
+            filetypes=[("صور", " ".join("*" + e for e in IMAGE_TYPES)), ("كل الملفات", "*.*")])
+        if paths:
+            for pth in sorted(paths, key=lambda x: os.path.basename(x).lower()):
+                pdf_items.append([pth, 0])
+            refresh(len(pdf_items) - 1)
+
+    def move(d):
+        i = cur()
+        if i is None or not 0 <= i + d < len(pdf_items):
+            return
+        pdf_items[i], pdf_items[i + d] = pdf_items[i + d], pdf_items[i]
+        refresh(i + d)
+
+    def rotate():
+        i = cur()
+        if i is not None:
+            pdf_items[i][1] = (pdf_items[i][1] + 90) % 360
+            refresh(i)
+
+    def remove():
+        i = cur()
+        if i is not None:
+            del pdf_items[i]
+            refresh(i)
+
+    def clear_all():
+        if pdf_items and messagebox.askyesno(APP_NAME, "تمسح كل الصور؟"):
+            pdf_items.clear()
+            refresh()
+
+    flat_btn(irow, "➕  إضافة صور", add_images, bg=C["accent"], fg="white", hover=C["accent_h"], bold=True).pack(side="right")
+    for txt, fn in (("▲ قبل", lambda: move(-1)), ("▼ بعد", lambda: move(1)), ("↻ لف", rotate),
+                    ("🗑 مسح", remove), ("مسح الكل", clear_all)):
+        flat_btn(irow, txt, fn, padx=10).pack(side="right", padx=(6, 0))
+    pdf_count = tk.Label(irow, text="0 صورة", bg=C["card"], fg=C["muted"], font=F(9))
+    pdf_count.pack(side="left")
+
+    tk.Frame(pdfb, bg=C["bg"], height=8).pack()
+    o, popts = card(pdfb, "⚙  إعدادات الـ PDF")
+    o.pack(fill="x")
+
+    def seg(parent, label, values, default, on_change=None):
+        row = tk.Frame(parent, bg=C["card"])
+        row.pack(fill="x", pady=2)
+        tk.Label(row, text=label, bg=C["card"], fg=C["muted"], font=F(10), anchor="e").pack(side="right", padx=(0, 10))
+        var = tk.StringVar(value=default)
+        ws = {}
+
+        def paint():
+            for v, w in ws.items():
+                on = var.get() == v
+                w._bg = C["accent"] if on else C["card2"]
+                w._hover = C["accent_h"] if on else C["border"]
+                w.configure(bg=w._bg, fg="white" if on else C["text"])
+
+        for v in values:
+            def pick(v=v):
+                var.set(v)
+                paint()
+                pdf_state["last"] = None
+                if on_change:
+                    on_change()
+            w = flat_btn(row, v, pick, padx=12, pady=3)
+            w.pack(side="right", padx=(0, 6))
+            ws[v] = w
+        paint()
+        return var
+
+    p_q = seg(popts, "الجودة:", list(PDF_QUALITY), "عالية جدًا")
+    p_enh = seg(popts, "تحسين للطباعة:", ["ورق ملوّن", "أبيض وأسود", "بدون"], "ورق ملوّن", show_preview)
+    p_size = seg(popts, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة"], "A4")
+    p_or = seg(popts, "الاتجاه:", ["تلقائي", "طولي", "عرضي"], "تلقائي")
+    p_m = seg(popts, "الهوامش:", list(PDF_MARGINS), "صغيرة")
+
+    tk.Frame(pdfb, bg=C["bg"], height=8).pack()
+    pact = tk.Frame(pdfb, bg=C["bg"])
+    pact.pack(fill="x")
+    make_btn = flat_btn(pact, "📄   اعمل PDF", lambda: make_pdf(), bg=C["accent"], fg="white",
+                        hover=C["accent_h"], size=14, bold=True, pady=9)
+    make_btn.pack(side="right", fill="x", expand=True)
+    open_btn = flat_btn(pact, "↗  افتح المجلد", lambda: pdf_state["last"] and open_folder(os.path.dirname(pdf_state["last"])),
+                        size=12, pady=9, padx=16)
+    open_btn.pack(side="left", padx=(0, 8))
+    open_btn.set_enabled(False)
+    make_btn.set_enabled(False)
+
+    tk.Frame(pdfb, bg=C["bg"], height=8).pack()
+    o, pst = card(pdfb)
+    o.pack(fill="x", pady=(0, 14))
+    pdf_status = tk.Label(pst, text="ضيف صور، رتّبها، ودوس «اعمل PDF»", bg=C["card"], fg=C["muted"],
+                          font=F(10), anchor="e")
+    pdf_status.pack(fill="x")
+    pdf_bar = ttk.Progressbar(pst, maximum=100, style="A.Horizontal.TProgressbar")
+    pdf_bar.pack(fill="x", pady=(8, 0))
+
+    def make_pdf():
+        if pdf_state["busy"] or not pdf_items:
+            return
+        docs = os.path.join(os.path.expanduser("~"), "Documents")
+        out = filedialog.asksaveasfilename(
+            title="احفظ ملف الـ PDF", defaultextension=".pdf", filetypes=[("PDF", "*.pdf")],
+            initialdir=docs if os.path.isdir(docs) else os.path.expanduser("~"), initialfile="مستند.pdf")
+        if not out:
+            return
+        pdf_state["busy"] = True
+        make_btn.set_enabled(False)
+        make_btn.configure(text="⏳   جاري التحويل...")
+        pdf_bar["value"] = 0
+        items = [tuple(x) for x in pdf_items]
+        args = dict(size=p_size.get(), orient=p_or.get(), margin=p_m.get(),
+                    enhance=p_enh.get(), quality=p_q.get())
+
+        def prog(i, n):
+            msgs.put(("pdf_prog", i, n))
+
+        def work():
+            try:
+                images_to_pdf(items, out, progress=prog, **args)
+                msgs.put(("pdf_done", out, None))
+            except Exception as e:  # noqa
+                msgs.put(("pdf_done", out, str(e)))
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_pdf_msg(m):
+        if m[0] == "pdf_prog":
+            pdf_bar["value"] = m[1] * 100 / m[2]
+            pdf_status.configure(text=f"جاري تحويل الصفحة {m[1]} من {m[2]}...", fg=C["text"])
+        else:
+            pdf_state["busy"] = False
+            make_btn.configure(text="📄   اعمل PDF")
+            make_btn.set_enabled(bool(pdf_items))
+            if m[2]:
+                pdf_status.configure(text="✖ حصلت مشكلة: " + m[2][:120], fg=C["err"])
+            else:
+                pdf_state["last"] = m[1]
+                size_mb = os.path.getsize(m[1]) / 1048576
+                pdf_bar["value"] = 100
+                pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB)", fg=C["ok"])
+                open_btn.set_enabled(True)
+    state["pdf_handler"] = on_pdf_msg
+
+    # حجم النافذة حسب أطول تبويب والشاشة
+    req = []
+    for name in ("pdf", "video"):
+        show_tab(name)
+        root.update_idletasks()
+        req.append(root.winfo_reqheight())
+    h = min(max(req), root.winfo_screenheight() - 80)
     root.geometry(f"820x{h}")
     root.minsize(700, min(h, 600))
 

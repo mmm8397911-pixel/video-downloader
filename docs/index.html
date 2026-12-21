@@ -99,6 +99,10 @@
     .grid,.steps{grid-template-columns:1fr}
     nav .links{display:none}
   }
+  .switch{display:flex;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:5px;margin:4px 0 8px}
+  .switch a{flex:1;text-align:center;padding:10px 8px;border-radius:10px;text-decoration:none;font-weight:800;color:var(--text);transition:.15s}
+  .switch a:hover{background:var(--border)}
+  .switch a.on{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -113,6 +117,11 @@
       <a class="gh-link" href="#">GitHub</a>
     </div>
   </nav>
+  <div class="switch">
+    <a href="./" class="on">⬇ تنزيل فيديو</a>
+    <a href="pdf/">🖼 تحويل صور لـ PDF</a>
+  </div>
+
 
   <header class="hero">
     <div>
