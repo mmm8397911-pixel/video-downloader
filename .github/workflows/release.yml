@@ -23,7 +23,7 @@ jobs:
         run: pip install -U yt-dlp pyinstaller
 
       - name: Build exe
-        run: pyinstaller --onefile --windowed --name VideoDownloader --icon assets/icon.ico video_downloader.py
+        run: pyinstaller --onefile --windowed --name VideoDownloader --icon assets/icon.ico --add-data "assets/icon.ico;assets" --add-data "assets/icon-48.png;assets" video_downloader.py
 
       - name: Add ffmpeg and zip
         shell: pwsh

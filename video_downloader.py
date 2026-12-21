@@ -47,6 +47,12 @@ def app_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def resource(rel):
+    """مسار ملف مرفق مع البرنامج (يعمل داخل exe أيضًا)."""
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, rel)
+
+
 def find_ffmpeg():
     """يبحث عن ffmpeg بجوار البرنامج أولًا ثم في مسار النظام."""
     for name in ("ffmpeg.exe", "ffmpeg"):
@@ -189,6 +195,13 @@ def run_gui():
     root = tk.Tk()
     root.title(APP_NAME)
     root.configure(bg=C["bg"])
+    try:
+        if sys.platform.startswith("win"):
+            root.iconbitmap(default=resource("assets/icon.ico"))
+        else:
+            root.iconphoto(True, tk.PhotoImage(file=resource("assets/icon-48.png")))
+    except Exception:  # noqa
+        pass
 
     families = set(tkfont.families())
     fam = next((f for f in ("Segoe UI", "Tahoma", "Noto Sans Arabic", "Noto Sans",
@@ -234,9 +247,14 @@ def run_gui():
     # ---------- الهيدر ----------
     header = tk.Frame(root, bg=C["bg"], padx=24, pady=10)
     header.pack(fill="x")
-    logo = tk.Canvas(header, width=46, height=46, bg=C["bg"], highlightthickness=0)
-    logo.create_oval(2, 2, 44, 44, fill=C["accent"], outline="")
-    logo.create_polygon(18, 13, 18, 33, 34, 23, fill="white", outline="")
+    try:
+        logo_img = tk.PhotoImage(file=resource("assets/icon-48.png"))
+        logo = tk.Label(header, image=logo_img, bg=C["bg"])
+        logo.image = logo_img
+    except Exception:  # noqa
+        logo = tk.Canvas(header, width=46, height=46, bg=C["bg"], highlightthickness=0)
+        logo.create_oval(2, 2, 44, 44, fill=C["accent"], outline="")
+        logo.create_polygon(18, 13, 18, 33, 34, 23, fill="white", outline="")
     logo.pack(side="right")
     htxt = tk.Frame(header, bg=C["bg"])
     htxt.pack(side="right", padx=12)
