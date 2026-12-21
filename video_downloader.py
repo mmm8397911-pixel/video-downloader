@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-تنزيل فيديوهات مبروك - Video Downloader
+مبروك للفيديو والـ PDF - Video Downloader
 يدعم يوتيوب (فيديو / قوائم تشغيل / قنوات) وأكثر من 1000 موقع آخر
 (فيسبوك، تويتر/X، إنستجرام، تيك توك، فيميو، ...) عن طريق مكتبة yt-dlp.
 
@@ -27,7 +27,7 @@ except ImportError:
     print("مكتبة yt-dlp غير مثبتة. ثبتها بالأمر:\n    pip install -U yt-dlp")
     sys.exit(1)
 
-APP_NAME = "تنزيل فيديوهات مبروك"
+APP_NAME = "مبروك للفيديو والـ PDF"
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "VideoDownloader")
 
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
@@ -350,18 +350,18 @@ def run_cli(argv):
 # ------------------------------------------------------------------ GUI
 # ألوان التصميم (ثيم داكن)
 C = {
-    "bg": "#0a1a3f",       # كحلي غامق
-    "card": "#10245a",
-    "card2": "#173172",
-    "border": "#2b4d96",
-    "text": "#ffffff",
-    "muted": "#a9b8de",
-    "accent": "#e8282e",   # أحمر
-    "accent_h": "#ff4a4f",
-    "gold": "#ffc928",     # ذهبي
-    "ok": "#2ee59d",
-    "warn": "#ffc928",
-    "err": "#ff6b6b",
+    "bg": "#f3eefc",       # بنفسجي فاتح هادي
+    "card": "#ffffff",
+    "card2": "#f1ebfd",
+    "border": "#e2d6f8",
+    "text": "#2b1d4f",
+    "muted": "#7d6fa3",
+    "accent": "#7b3fe4",   # بنفسجي
+    "accent_h": "#8f57f0",
+    "gold": "#5b2a9e",     # عناوين بنفسجي غامق
+    "ok": "#1a9e6a",
+    "warn": "#c77d12",
+    "err": "#d64545",
 }
 
 
@@ -437,7 +437,7 @@ def run_gui():
     htxt.pack(side="right", padx=12)
     tk.Label(htxt, text=APP_NAME, bg=C["bg"], fg=C["text"], font=F(18, "bold"), anchor="e").pack(fill="x")
     tk.Label(htxt, text="يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
-             bg=C["bg"], fg=C["gold"], font=F(10), anchor="e").pack(fill="x")
+             bg=C["bg"], fg=C["muted"], font=F(10), anchor="e").pack(fill="x")
 
     ff_ok = find_ffmpeg() is not None
     badges = tk.Frame(header, bg=C["bg"])

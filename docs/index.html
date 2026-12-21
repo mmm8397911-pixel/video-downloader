@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تنزيل فيديوهات مبروك — نزّل من يوتيوب وأي موقع مجانًا</title>
+<title>مبروك للفيديو والـ PDF — نزّل من يوتيوب وأي موقع مجانًا</title>
 <meta name="description" content="برنامج مجاني لتنزيل الفيديوهات الهادفة وللأغراض العلمية: وقوائم التشغيل من يوتيوب وفيسبوك وX وإنستجرام وتيك توك وأكثر من 1000 موقع، بأي جودة أو صوت MP3.">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0a1a3f; --card:#10245a; --card2:#173172; --border:#2b4d96;
-    --text:#ffffff; --muted:#a9b8de; --accent:#e8282e; --accent-h:#ff4a4f; --ok:#2ee59d; --gold:#ffc928;
+    --bg:#f3eefc; --card:#ffffff; --card2:#f1ebfd; --border:#e2d6f8;
+    --text:#2b1d4f; --muted:#7d6fa3; --accent:#7b3fe4; --accent-h:#8f57f0; --ok:#1a9e6a; --gold:#c2389b;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -103,20 +103,28 @@
   .switch a{flex:1;text-align:center;padding:10px 8px;border-radius:10px;text-decoration:none;font-weight:800;color:var(--text);transition:.15s}
   .switch a:hover{background:var(--border)}
   .switch a.on{background:var(--accent);color:#fff}
-  /* لمسات ذهبي زي التصميم */
-  body{background:radial-gradient(1200px 600px at 85% -10%,#1d3f8f 0%,transparent 60%),radial-gradient(900px 500px at 0% 30%,#13306f 0%,transparent 60%),var(--bg);background-attachment:fixed}
-  h1 span{color:var(--gold)}
-  .pill{border-color:rgba(255,201,40,.45)!important;color:var(--gold)!important}
-  .feat,.step,.card,details{border-color:rgba(255,201,40,.35)!important;box-shadow:0 0 0 1px rgba(255,201,40,.06),0 10px 30px -18px rgba(255,201,40,.45)}
-  .feat .ic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#1d3d86,#122a63);border:1px solid rgba(255,201,40,.5)}
-  .switch a.on{box-shadow:0 6px 18px -6px rgba(232,40,46,.8)}
-  .card h2,.feat h3,.step h3{color:var(--gold)}
+  /* ألوان هادية: بنفسجي فاتح وكروت بيضا */
+  body{background:radial-gradient(900px 500px at 90% -10%,#e4d7fb 0%,transparent 60%),radial-gradient(800px 500px at 0% 40%,#efe6fd 0%,transparent 60%),var(--bg);background-attachment:fixed}
+  h1 span{color:var(--accent)}
+  .pill{background:#fff!important;border-color:var(--border)!important;color:var(--accent)!important}
+  .feat,.step,.card,details,.app,.sites span{background:#fff;border-color:var(--border)!important;box-shadow:0 12px 30px -18px rgba(91,42,158,.35)}
+  .feat .ic{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(180deg,#ffffff,#efe7fd);border:1px solid var(--border);box-shadow:0 6px 14px -8px rgba(123,63,228,.5)}
+  .switch{background:#fff!important}
+  .switch a.on{box-shadow:0 6px 18px -6px rgba(123,63,228,.7)}
+  .card h2,.feat h3,.step h3{color:#5b2a9e}
+  .btn-main{box-shadow:0 10px 30px -10px rgba(123,63,228,.7)!important}
+  .final{background:linear-gradient(135deg,#efe5ff,#ffffff)!important}
+  .secure{background:#eafaf3!important;border-color:#bfe9d6!important}
+  .bar{background:rgba(255,255,255,.92)!important}
+  .drop:hover,.drop.over{background:#f7f2ff!important}
+  .thumb{background:#fff}
+  .app-h .dot{background:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><img src="icon.png" alt="">تنزيل فيديوهات مبروك</a>
+    <a class="brand" href="#"><img src="icon.png" alt="">مبروك للفيديو والـ PDF</a>
     <div class="links">
       <a href="pdf/" style="color:var(--accent)">تحويل الصور لـ PDF</a>
       <a href="#features">المميزات</a>
@@ -134,7 +142,7 @@
   <header class="hero">
     <div>
       <span class="pill">مجاني • بدون إعلانات • لتنزيل الفيديوهات الهادفة وللأغراض العلمية</span>
-      <p class="appname" style="margin:18px 0 0;font-weight:800;font-size:22px;color:var(--accent)">تنزيل فيديوهات مبروك</p>
+      <p class="appname" style="margin:18px 0 0;font-weight:800;font-size:22px;color:var(--accent)">مبروك للفيديو والـ PDF</p>
       <h1 style="margin-top:4px">نزّل أي فيديو من <span>يوتيوب</span> وأي موقع بضغطة واحدة</h1>
       <p class="lead">فيديو واحد، قائمة تشغيل كاملة، أو قناة كاملة. اختار الجودة من 360p لحد أعلى جودة، أو نزّل الصوت بس MP3.</p>
       <div class="secure"><div class="sh">🛡</div><div><b>تم تأمين البرنامج</b>
@@ -147,7 +155,7 @@
     </div>
 
     <div class="app" aria-hidden="true">
-      <div class="app-h"><span class="dot"></span><b>تنزيل فيديوهات مبروك</b><span class="badge">✔ ffmpeg جاهز</span></div>
+      <div class="app-h"><span class="dot"></span><b>مبروك للفيديو والـ PDF</b><span class="badge">✔ ffmpeg جاهز</span></div>
       <div class="field">https://www.youtube.com/playlist?list=…</div>
       <div class="chips">
         <span class="chip on">أفضل جودة</span><span class="chip">1080p</span><span class="chip">720p</span>
@@ -225,7 +233,7 @@
     </div>
   </section>
 
-  <footer>تنزيل فيديوهات مبروك • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
+  <footer>مبروك للفيديو والـ PDF • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
 </div>
 
 <script>
