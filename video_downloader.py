@@ -20,14 +20,23 @@ import subprocess
 import sys
 import threading
 
+# نسخة «تحويل الصور PDF بس» (اللي بتترفع على متجر مايكروسوفت) بتشتغل من غير yt-dlp.
+PDF_ONLY = os.environ.get("MABROUK_PDF_ONLY") == "1"
+
 try:
     import yt_dlp
     from yt_dlp.utils import DownloadCancelled
 except ImportError:
-    print("مكتبة yt-dlp غير مثبتة. ثبتها بالأمر:\n    pip install -U yt-dlp")
-    sys.exit(1)
+    if not PDF_ONLY:
+        print("مكتبة yt-dlp غير مثبتة. ثبتها بالأمر:\n    pip install -U yt-dlp")
+        sys.exit(1)
+    yt_dlp = None
 
-APP_NAME = "مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف"
+    class DownloadCancelled(Exception):
+        pass
+
+APP_NAME = ("مبروك لتحويل الصور بي دي إف" if PDF_ONLY
+            else "مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف")
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "مبروك")
 
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
@@ -607,14 +616,19 @@ def run_gui():
     badges.pack(side="left")
     tk.Label(badges, text="🎁 مجاني • بدون إعلانات", bg=C["accent"], fg="white", font=F(10, "bold"),
              padx=10, pady=3).pack(fill="x")
-    tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
-             padx=10, pady=3).pack(fill="x", pady=(4, 0))
-    tk.Label(badges, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
-             bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=3).pack(fill="x", pady=(4, 0))
+    if not PDF_ONLY:
+        tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
+                 padx=10, pady=3).pack(fill="x", pady=(4, 0))
+        tk.Label(badges, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
+                 bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=3).pack(fill="x", pady=(4, 0))
+    else:
+        tk.Label(badges, text="🔒 الصور بتفضل على جهازك", bg=C["card2"], fg=C["ok"], font=F(9),
+                 padx=10, pady=3).pack(fill="x", pady=(4, 0))
 
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
     tabbar = tk.Frame(root, bg=C["bg"], padx=24)
-    tabbar.pack(fill="x", pady=(0, 10))
+    if not PDF_ONLY:
+        tabbar.pack(fill="x", pady=(0, 10))
     tabs_wrap = tk.Frame(tabbar, bg=C["card2"], padx=5, pady=5)
     tabs_wrap.pack(fill="x")
     pages_frames, tab_btns = {}, {}
@@ -1213,7 +1227,7 @@ def run_gui():
 
     # حجم النافذة حسب أطول تبويب والشاشة
     req = []
-    for name in ("pdf", "video"):
+    for name in (("pdf",) if PDF_ONLY else ("pdf", "video")):
         show_tab(name)
         root.update_idletasks()
         req.append(root.winfo_reqheight())
@@ -1221,7 +1235,8 @@ def run_gui():
     root.geometry(f"820x{h}")
     root.minsize(700, min(h, 600))
 
-    root.bind("<Control-Return>", lambda e: start())
+    if not PDF_ONLY:
+        root.bind("<Control-Return>", lambda e: start())
     poll()
     root.mainloop()
 
