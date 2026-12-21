@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-مبروك لتنزيل الفيديوهات وتحويل الصور PDF - Video Downloader
+مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف - Video Downloader
 يدعم يوتيوب (فيديو / قوائم تشغيل / قنوات) وأكثر من 1000 موقع آخر
 (فيسبوك، تويتر/X، إنستجرام، تيك توك، فيميو، ...) عن طريق مكتبة yt-dlp.
 
@@ -27,7 +27,7 @@ except ImportError:
     print("مكتبة yt-dlp غير مثبتة. ثبتها بالأمر:\n    pip install -U yt-dlp")
     sys.exit(1)
 
-APP_NAME = "مبروك لتنزيل الفيديوهات وتحويل الصور PDF"
+APP_NAME = "مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف"
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "مبروك")
 
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
