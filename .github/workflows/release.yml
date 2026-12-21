@@ -44,7 +44,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: مبروك للفيديو والـ PDF v1.0.${{ github.run_number }}
+          name: مبروك لتنزيل الفيديوهات وتحويل الصور PDF v1.0.${{ github.run_number }}
           make_latest: true
           body: |
             نزّل **VideoDownloader-Windows.zip**، وفكه، وشغّل `VideoDownloader.exe`. الملف فيه البرنامج وffmpeg ومش محتاج تثبيت.

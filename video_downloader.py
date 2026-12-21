@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-مبروك للفيديو والـ PDF - Video Downloader
+مبروك لتنزيل الفيديوهات وتحويل الصور PDF - Video Downloader
 يدعم يوتيوب (فيديو / قوائم تشغيل / قنوات) وأكثر من 1000 موقع آخر
 (فيسبوك، تويتر/X، إنستجرام، تيك توك، فيميو، ...) عن طريق مكتبة yt-dlp.
 
@@ -27,7 +27,7 @@ except ImportError:
     print("مكتبة yt-dlp غير مثبتة. ثبتها بالأمر:\n    pip install -U yt-dlp")
     sys.exit(1)
 
-APP_NAME = "مبروك للفيديو والـ PDF"
+APP_NAME = "مبروك لتنزيل الفيديوهات وتحويل الصور PDF"
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "VideoDownloader")
 
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
@@ -435,7 +435,7 @@ def run_gui():
     logo.pack(side="right")
     htxt = tk.Frame(header, bg=C["bg"])
     htxt.pack(side="right", padx=12)
-    tk.Label(htxt, text=APP_NAME, bg=C["bg"], fg=C["text"], font=F(18, "bold"), anchor="e").pack(fill="x")
+    tk.Label(htxt, text=APP_NAME, bg=C["bg"], fg=C["text"], font=F(15, "bold"), anchor="e").pack(fill="x")
     tk.Label(htxt, text="يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
              bg=C["bg"], fg=C["muted"], font=F(10), anchor="e").pack(fill="x")
 
