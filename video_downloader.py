@@ -548,8 +548,10 @@ def run_gui():
     ff_ok = find_ffmpeg() is not None
     badges = tk.Frame(header, bg=C["bg"])
     badges.pack(side="left")
-    tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
+    tk.Label(badges, text="🎁 مجاني • بدون إعلانات", bg=C["accent"], fg="white", font=F(10, "bold"),
              padx=10, pady=3).pack(fill="x")
+    tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
+             padx=10, pady=3).pack(fill="x", pady=(4, 0))
     tk.Label(badges, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
              bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=3).pack(fill="x", pady=(4, 0))
 
