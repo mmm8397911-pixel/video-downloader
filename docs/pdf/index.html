@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحويل الصور إلى PDF — تنزيل فيديوهات مجاني مبروك</title>
+<meta name="description" content="حوّل صور الموبايل لملف PDF جاهز للطباعة في ثواني. مجاني، والصور مابتتبعتش لأي سيرفر.">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c2e; --card2:#20253b; --border:#2a3050;
+    --text:#eef0f8; --muted:#8b91ad; --accent:#ff3d5a; --accent-h:#ff5c75; --ok:#2ecc8f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;line-height:1.6}
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px 120px}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:inherit;text-decoration:none}
+  .brand img{width:32px;height:32px}
+  nav a.back{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+
+  h1{font-size:clamp(26px,6vw,40px);margin:10px 0 4px;font-weight:800}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--muted);margin:0 0 20px}
+  .privacy{display:inline-flex;gap:8px;align-items:center;background:rgba(46,204,143,.1);border:1px solid rgba(46,204,143,.35);
+           color:var(--ok);border-radius:999px;padding:4px 14px;font-size:13px;margin-bottom:18px}
+
+  .drop{display:block;border:2px dashed var(--border);border-radius:16px;background:var(--card);padding:34px 16px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#1d2136}
+  .drop .big{font-size:42px;line-height:1}
+  .drop b{display:block;font-size:19px;margin:8px 0 2px}
+  .drop span{color:var(--muted);font-size:14px}
+  .pick-row{display:flex;gap:10px;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;
+       font:inherit;font-weight:700;cursor:pointer;color:var(--text);background:var(--card2);transition:.15s}
+  .btn:hover{background:var(--border)}
+  .btn.main{background:var(--accent);color:#fff;font-size:18px;padding:14px 22px}
+  .btn.main:hover{background:var(--accent-h)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .pick-row .btn{flex:1}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:16px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opt label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+  .seg{display:flex;background:var(--card2);border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:none;color:var(--text);font:inherit;font-size:14px;padding:7px 4px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:700}
+  input[type=text]{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;padding:8px 12px}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:4px}
+  .thumb{background:var(--card2);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative;user-select:none}
+  .thumb.drag{opacity:.4}
+  .thumb.target{outline:2px solid var(--accent)}
+  .thumb .img{aspect-ratio:1/1.414;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;cursor:grab}
+  .thumb canvas{max-width:100%;max-height:100%;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .thumb .num{position:absolute;top:8px;inset-inline-start:8px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;
+              width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+  .thumb .tools{display:flex;justify-content:space-between;padding:4px}
+  .thumb .tools button{border:0;background:none;color:var(--text);font-size:17px;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .thumb .tools button:hover{background:var(--border)}
+  .thumb .tools button:disabled{opacity:.25}
+  .empty{color:var(--muted);text-align:center;padding:10px 0 4px;font-size:14px}
+
+  .bar{position:fixed;inset-inline:0;bottom:0;background:rgba(15,18,32,.92);backdrop-filter:blur(8px);border-top:1px solid var(--border);
+       padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:900px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .bar .info{flex:1;color:var(--muted);font-size:14px}
+  .bar .info b{color:var(--text)}
+  .busy{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:700}
+  .busy.on{display:flex}
+  .spin{width:44px;height:44px;border:4px solid var(--card2);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06281b;font-weight:700;
+         padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+  .toast.on{opacity:1}
+  @media (max-width:560px){.opts{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}nav a.back{display:none}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="../"><img src="../icon.png" alt="">تنزيل فيديوهات مجاني مبروك</a>
+    <a class="back" href="../">← تنزيل الفيديوهات</a>
+  </nav>
+
+  <h1>حوّل <span>الصور</span> لملف PDF</h1>
+  <p class="lead">اختار الصور من الموبايل أو الكمبيوتر، رتّبها، ونزّلها ملف PDF واحد جاهز للطباعة.</p>
+  <div class="privacy">🔒 الصور بتتحوّل على جهازك، ومابتترفعش على أي سيرفر</div>
+
+  <label class="drop" id="drop">
+    <div class="big">🖼</div>
+    <b>اضغط هنا واختار الصور</b>
+    <span>أو اسحبها وارميها هنا • JPG و PNG وصور الموبايل</span>
+    <input id="files" type="file" accept="image/*" multiple hidden>
+  </label>
+  <div class="pick-row">
+    <button class="btn" id="camBtn" type="button">📷 صوّر بالكاميرا</button>
+    <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <button class="btn" id="clearBtn" type="button" disabled>🗑 مسح الكل</button>
+  </div>
+
+  <div class="card">
+    <h2>⚙ الإعدادات</h2>
+    <div class="opts">
+      <div class="opt"><label>حجم الصفحة</label>
+        <div class="seg" data-k="size"><button data-v="a4" class="on">A4</button><button data-v="letter">Letter</button><button data-v="fit">بحجم الصورة</button></div></div>
+      <div class="opt"><label>اتجاه الصفحة</label>
+        <div class="seg" data-k="orient"><button data-v="auto" class="on">تلقائي</button><button data-v="p">طولي</button><button data-v="l">عرضي</button></div></div>
+      <div class="opt"><label>الهوامش</label>
+        <div class="seg" data-k="margin"><button data-v="0">بدون</button><button data-v="20" class="on">صغيرة</button><button data-v="40">كبيرة</button></div></div>
+      <div class="opt"><label>تحسين للطباعة</label>
+        <div class="seg" data-k="enhance"><button data-v="none">بدون</button><button data-v="doc" class="on">ورق ملوّن</button><button data-v="bw">أبيض وأسود</button></div></div>
+      <div class="opt"><label>الجودة / الحجم</label>
+        <div class="seg" data-k="quality"><button data-v="small">حجم صغير</button><button data-v="high">عالية</button><button data-v="max" class="on">عالية جدًا</button></div></div>
+      <div class="opt"><label>اسم الملف</label>
+        <input type="text" id="fname" value="mabrouk-pdf" dir="ltr"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📄 الصفحات <span id="count" style="color:var(--muted);font-weight:400"></span></h2>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">لسه مافيش صور. اختار صور من فوق.</div>
+  </div>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="info" id="info">اختار صورة واحدة على الأقل</div>
+  <button class="btn" id="shareBtn" type="button" hidden>↗ مشاركة</button>
+  <button class="btn main" id="makeBtn" type="button" disabled>⬇ اعمل PDF</button>
+</div></div>
+<div class="busy" id="busy"><div class="spin"></div><div id="busyTxt">جاري التحويل...</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = [];          // {id, img, w, h, rot}
+  var nextId = 1;
+  var opts = { size: "a4", orient: "auto", margin: "20", enhance: "doc", quality: "max" };
+  var lastPdf = null;
+
+  // ---------- الإعدادات ----------
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      opts[seg.dataset.k] = b.dataset.v;
+      invalidate();
+      if (seg.dataset.k === "enhance") render();
+    });
+  });
+  $("fname").addEventListener("input", invalidate);
+
+  // ---------- اختيار الصور ----------
+  $("files").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
+  $("cam").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
+  $("camBtn").addEventListener("click", function () { $("cam").click(); });
+  $("clearBtn").addEventListener("click", function () {
+    if (confirm("تمسح كل الصور؟")) { pages = []; render(); }
+  });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { if (isFileDrag(e)) { e.preventDefault(); drop.classList.add("over"); } }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { if (isFileDrag(e)) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+  function isFileDrag(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0; }
+
+  function addFiles(list) {
+    var files = Array.prototype.filter.call(list, function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name); });
+    if (!files.length) return;
+    files.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    busy(true, "جاري تحميل الصور...");
+    var bad = 0;
+    Promise.all(files.map(function (f) {
+      return loadImage(f).then(function (img) {
+        return { id: nextId++, img: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, rot: 0 };
+      }).catch(function () { bad++; return null; });
+    })).then(function (items) {
+      items.forEach(function (it) { if (it) pages.push(it); });
+      busy(false); render();
+      if (bad) alert(bad + " صورة ماتفتحتش. لو صور آيفون (HEIC)، غيّر إعداد الكاميرا لـ «الأكثر توافقًا» أو ابعتها لنفسك على واتساب وحمّلها تاني.");
+    });
+  }
+
+  function loadImage(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: "from-image" }).then(function (bmp) {
+        var c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+        c.getContext("2d").drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+        c.naturalWidth = c.width; c.naturalHeight = c.height; return c;
+      }).catch(function () { return loadViaImg(file); });
+    }
+    return loadViaImg(file);
+  }
+  function loadViaImg(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(); };
+      img.src = url;
+    });
+  }
+
+  // ---------- معالجة الصورة ----------
+  function drawProcessed(p, maxSide) {
+    var rot = ((p.rot % 360) + 360) % 360, swap = rot === 90 || rot === 270;
+    var w = swap ? p.h : p.w, h = swap ? p.w : p.h;
+    var s = Math.min(1, maxSide / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+    var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    var x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch);
+    x.imageSmoothingQuality = "high";
+    x.translate(cw / 2, ch / 2); x.rotate(rot * Math.PI / 180);
+    var dw = (swap ? ch : cw), dh = (swap ? cw : ch);
+    x.drawImage(p.img, -dw / 2, -dh / 2, dw, dh);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (opts.enhance !== "none") enhance(x, cw, ch, opts.enhance === "bw");
+    return c;
+  }
+
+  // يفتّح الخلفية ويغمّق الكتابة عشان الصورة تطلع زي الورقة المسكانّة
+  // كل لون (أحمر/أخضر/أزرق) بيتظبط لوحده، فلون الورق المصفّر أو الرمادي بيبقى أبيض
+  function enhance(ctx, w, h, bw) {
+    var d = ctx.getImageData(0, 0, w, h), a = d.data, n = a.length, total = n / 4, i, c;
+    function makeLut(hist) {
+      var acc = 0, lo = 0, hi = 255, k;
+      for (k = 0; k < 256; k++) { acc += hist[k]; if (acc > total * 0.02) { lo = k; break; } }
+      acc = 0;
+      for (k = 255; k >= 0; k--) { acc += hist[k]; if (acc > total * 0.35) { hi = k; break; } }
+      if (hi - lo < 40) lo = Math.max(0, hi - 40);
+      var lut = new Uint8ClampedArray(256), range = hi - lo;
+      for (k = 0; k < 256; k++) {
+        var v = (k - lo) / range; v = v < 0 ? 0 : v > 1 ? 1 : v;
+        v = Math.pow(v, 1.35);                        // تغميق الكتابة
+        lut[k] = v > 0.9 ? 255 : Math.round(v * 255); // تبييض الخلفية
+      }
+      return lut;
+    }
+    if (bw) {
+      var hg = new Uint32Array(256);
+      for (i = 0; i < n; i += 4) hg[(a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8]++;
+      var lg = makeLut(hg);
+      for (i = 0; i < n; i += 4) a[i] = a[i + 1] = a[i + 2] = lg[(a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8];
+    } else {
+      var luts = [];
+      for (c = 0; c < 3; c++) {
+        var hc = new Uint32Array(256);
+        for (i = c; i < n; i += 4) hc[a[i]]++;
+        luts.push(makeLut(hc));
+      }
+      for (i = 0; i < n; i += 4) { a[i] = luts[0][a[i]]; a[i + 1] = luts[1][a[i + 1]]; a[i + 2] = luts[2][a[i + 2]]; }
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+
+  // ---------- عرض الصفحات ----------
+  var dragId = null;
+  function render() {
+    invalidate();
+    var g = $("grid"); g.innerHTML = "";
+    pages.forEach(function (p, i) {
+      var t = document.createElement("div"); t.className = "thumb"; t.draggable = true; t.dataset.id = p.id;
+      var box = document.createElement("div"); box.className = "img";
+      box.appendChild(drawProcessed(p, 360));
+      t.appendChild(box);
+      t.insertAdjacentHTML("beforeend",
+        '<div class="num">' + (i + 1) + '</div><div class="tools">' +
+        '<button data-a="right" title="قبلها"' + (i === 0 ? " disabled" : "") + '>→</button>' +
+        '<button data-a="rot" title="لف">↻</button>' +
+        '<button data-a="del" title="مسح">🗑</button>' +
+        '<button data-a="left" title="بعدها"' + (i === pages.length - 1 ? " disabled" : "") + '>←</button></div>');
+      t.querySelector(".tools").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var k = indexOf(p.id);
+        if (b.dataset.a === "del") pages.splice(k, 1);
+        else if (b.dataset.a === "rot") p.rot = (p.rot + 90) % 360;
+        else if (b.dataset.a === "right" && k > 0) move(k, k - 1);
+        else if (b.dataset.a === "left" && k < pages.length - 1) move(k, k + 1);
+        render();
+      });
+      t.addEventListener("dragstart", function (e) { dragId = p.id; t.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "x"); });
+      t.addEventListener("dragend", function () { dragId = null; t.classList.remove("drag"); });
+      t.addEventListener("dragover", function (e) { if (dragId !== null) { e.preventDefault(); t.classList.add("target"); } });
+      t.addEventListener("dragleave", function () { t.classList.remove("target"); });
+      t.addEventListener("drop", function (e) {
+        t.classList.remove("target");
+        if (dragId === null) return; e.preventDefault();
+        move(indexOf(dragId), indexOf(p.id)); render();
+      });
+      g.appendChild(t);
+    });
+    var n = pages.length;
+    $("empty").style.display = n ? "none" : "";
+    $("count").textContent = n ? "(" + n + ")" : "";
+    $("makeBtn").disabled = !n; $("clearBtn").disabled = !n;
+    $("info").innerHTML = n ? "<b>" + n + "</b> صفحة جاهزة" : "اختار صورة واحدة على الأقل";
+  }
+  function indexOf(id) { for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return i; return -1; }
+  function move(from, to) { var x = pages.splice(from, 1)[0]; pages.splice(to, 0, x); }
+
+  // ---------- عمل ملف PDF ----------
+  var SIZES = { a4: [595.28, 841.89], letter: [612, 792] };
+  // [أقصى طول للصورة بالبكسل، جودة JPEG]. "عالية جدًا" = دقة الصورة الأصلية كاملة
+  var QUAL = { small: [1600, 0.75], high: [3000, 0.9], max: [8000, 0.97] };
+
+  function toJpeg(canvas, q) {
+    return new Promise(function (res) {
+      canvas.toBlob(function (b) { b.arrayBuffer().then(function (buf) { res(new Uint8Array(buf)); }); }, "image/jpeg", q);
+    });
+  }
+
+  function buildPdf(imgs) {
+    // imgs: [{jpg, w, h}] — كاتب PDF بسيط بدون مكتبات
+    var enc = new TextEncoder(), chunks = [], len = 0, offsets = [];
+    function put(x) { var b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); len += b.length; }
+    function obj(n, body) { offsets[n] = len; put(n + " 0 obj\n"); body(); put("\nendobj\n"); }
+    var margin = +opts.margin, n = imgs.length, kids = [];
+    put("%PDF-1.4\n"); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+    obj(1, function () { put("<< /Type /Catalog /Pages 2 0 R >>"); });
+    obj(2, function () { put("<< /Type /Pages /Count " + n + " /Kids [" + kids.join(" ") + "] >>"); });
+    imgs.forEach(function (im, i) {
+      var pn = 3 + i * 3, cn = pn + 1, xn = pn + 2, pw, ph;
+      if (opts.size === "fit") {
+        var s = 72 / 300; pw = im.w * s + margin * 2; ph = im.h * s + margin * 2;
+      } else {
+        var sz = SIZES[opts.size], land = opts.orient === "l" || (opts.orient === "auto" && im.w > im.h);
+        pw = land ? sz[1] : sz[0]; ph = land ? sz[0] : sz[1];
+      }
+      var aw = pw - margin * 2, ah = ph - margin * 2, k = Math.min(aw / im.w, ah / im.h);
+      var dw = im.w * k, dh = im.h * k, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+      var content = "q " + f(dw) + " 0 0 " + f(dh) + " " + f(dx) + " " + f(dy) + " cm /Im0 Do Q";
+      obj(pn, function () {
+        put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + f(pw) + " " + f(ph) + "] " +
+            "/Resources << /XObject << /Im0 " + xn + " 0 R >> >> /Contents " + cn + " 0 R >>");
+      });
+      obj(cn, function () { put("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream"); });
+      obj(xn, function () {
+        put("<< /Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h +
+            " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.jpg.length + " >>\nstream\n");
+        put(im.jpg); put("\nendstream");
+      });
+    });
+    var total = 3 + n * 3, xref = len, s = "xref\n0 " + total + "\n0000000000 65535 f \n";
+    for (var j = 1; j < total; j++) s += String(offsets[j]).padStart(10, "0") + " 00000 n \n";
+    put(s + "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+    var out = new Uint8Array(len), o = 0;
+    chunks.forEach(function (c) { out.set(c, o); o += c.length; });
+    return out;
+  }
+  function f(v) { return (Math.round(v * 100) / 100).toString(); }
+
+  function fileName() {
+    var n = ($("fname").value || "mabrouk-pdf").trim().replace(/[\\/:*?"<>|]+/g, "-") || "mabrouk-pdf";
+    return /\.pdf$/i.test(n) ? n : n + ".pdf";
+  }
+
+  function makePdf() {
+    if (!pages.length) return Promise.resolve(null);
+    if (lastPdf) return Promise.resolve(lastPdf);
+    var q = QUAL[opts.quality], out = [], i = 0;
+    busy(true, "جاري التحويل... 0 من " + pages.length);
+    function step() {
+      if (i >= pages.length) {
+        var bytes = buildPdf(out);
+        lastPdf = new File([bytes], fileName(), { type: "application/pdf" });
+        busy(false); return lastPdf;
+      }
+      var c = drawProcessed(pages[i], q[0]);
+      return toJpeg(c, q[1]).then(function (jpg) {
+        out.push({ jpg: jpg, w: c.width, h: c.height });
+        i++; $("busyTxt").textContent = "جاري التحويل... " + i + " من " + pages.length;
+        return new Promise(function (r) { setTimeout(r, 0); }).then(step);
+      });
+    }
+    return step().catch(function (e) { busy(false); alert("حصلت مشكلة أثناء التحويل: " + e); return null; });
+  }
+
+  $("makeBtn").addEventListener("click", function () {
+    makePdf().then(function (file) {
+      if (!file) return;
+      var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      toast("✔ تم! الملف " + file.name + " (" + (file.size / 1048576).toFixed(1) + " MB)");
+    });
+  });
+
+  var canShare = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }));
+  if (canShare) $("shareBtn").hidden = false;
+  $("shareBtn").addEventListener("click", function () {
+    makePdf().then(function (file) {
+      if (file) navigator.share({ files: [file], title: file.name }).catch(function () {});
+    });
+  });
+
+  function invalidate() { lastPdf = null; }
+  function busy(on, txt) { $("busy").classList.toggle("on", on); if (txt) $("busyTxt").textContent = txt; }
+  var tt; function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("on"); }, 3500); }
+
+  // للاختبار
+  window.__pdfTool = { pages: pages, makePdf: makePdf, opts: opts };
+  render();
+})();
+</script>
+</body>
+</html>
