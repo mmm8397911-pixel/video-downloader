@@ -1,0 +1,2 @@
+Fonts: Liberation, Carlito, Caladea, Noto (Naskh/Sans/Kufi Arabic).
+All licensed under the SIL Open Font License 1.1 — https://openfontlicense.org
