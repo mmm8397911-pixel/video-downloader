@@ -68,6 +68,17 @@ Filename: "{app}\مبروك.exe"; Description: "افتح مبروك دلوقتي
 Filename: "{app}\مبروك.exe"; Flags: nowait; Check: ShouldRelaunch
 
 [Code]
+// قبل التثبيت: نقفل «مبروك» لو مفتوح (البرنامج بيشتغل كعمليتين، فنقفلهم الاتنين)
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "مبروك.exe"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "VideoDownloader.exe"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(1500);
+  Result := '';
+end;
+
 function ShouldRelaunch: Boolean;
 begin
   Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
