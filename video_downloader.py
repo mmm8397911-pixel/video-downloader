@@ -39,6 +39,72 @@ APP_NAME = ("مبروك لتحويل الصور بي دي إف" if PDF_ONLY
             else "مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف")
 DEFAULT_DIR = os.path.join(os.path.expanduser("~"), "Downloads", "مبروك")
 
+try:  # رقم النسخة بيتكتب وقت البناء على جيت هاب
+    from _version import VERSION
+except Exception:  # noqa
+    VERSION = "0.0.0"
+UPDATE_API = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases/latest"
+
+
+# ------------------------------------------------------------------ التحديث التلقائي
+def _ver_tuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3]) or (0,)
+
+
+def check_and_download_update(on_progress, on_ready):
+    """بيشوف لو فيه نسخة أحدث على جيت هاب، وينزّلها في الخلفية من غير ما يعطّل حد."""
+    if PDF_ONLY or VERSION == "0.0.0" or not sys.platform.startswith("win"):
+        return
+    import json
+    import tempfile
+    import urllib.request
+
+    def work():
+        try:
+            req = urllib.request.Request(UPDATE_API, headers={"User-Agent": "Mabrouk-Updater",
+                                                              "Accept": "application/vnd.github+json"})
+            rel = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+            new = rel.get("tag_name", "")
+            if _ver_tuple(new) <= _ver_tuple(VERSION):
+                return
+            asset = next((a for a in rel.get("assets", []) if a.get("name") == "Mabrouk-Setup.exe"), None)
+            if not asset:
+                return
+            size = int(asset.get("size") or 0)
+            dest = os.path.join(tempfile.gettempdir(), f"Mabrouk-Update-{new}.exe")
+            if not (os.path.exists(dest) and os.path.getsize(dest) == size):
+                part = dest + ".part"
+                with urllib.request.urlopen(urllib.request.Request(
+                        asset["browser_download_url"], headers={"User-Agent": "Mabrouk-Updater"}), timeout=60) as r, \
+                        open(part, "wb") as f:
+                    got = 0
+                    while True:
+                        chunk = r.read(256 * 1024)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        got += len(chunk)
+                        if size:
+                            on_progress(new.lstrip("v"), got * 100 // size)
+                if size and os.path.getsize(part) != size:
+                    os.remove(part)
+                    return
+                os.replace(part, dest)
+            on_ready(new.lstrip("v"), dest)
+        except Exception:  # noqa — مفيش نت أو حاجة: نحاول المرة الجاية
+            pass
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+def run_installer(path, relaunch):
+    """بيشغّل التحديث في الخلفية من غير أي شاشات."""
+    args = [path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"]
+    if relaunch:
+        args.append("/RELAUNCH=1")
+    subprocess.Popen(args, close_fds=True,
+                     creationflags=0x00000008 | 0x00000200)  # DETACHED_PROCESS | NEW_PROCESS_GROUP
+
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
 QUALITIES = {
     "أفضل جودة": ("bv*+ba/b", False),
@@ -1345,6 +1411,51 @@ def run_gui():
 
     if not PDF_ONLY:
         root.bind("<Control-Return>", lambda e: start())
+
+    # ---------- التحديث التلقائي: شريط صغير فوق ----------
+    upd = {"path": None}
+    ubar = tk.Frame(root, bg="#1f9d63", padx=18, pady=7)
+    ulbl = tk.Label(ubar, text="", bg="#1f9d63", fg="white", font=F(10, "bold"), anchor="e")
+    ubtn = tk.Label(ubar, text="🔄  حدّث دلوقتي", bg="white", fg="#1f9d63", font=F(10, "bold"),
+                    padx=14, pady=3, cursor="hand2")
+
+    def show_bar():
+        if not ubar.winfo_ismapped():
+            ubar.pack(fill="x", before=header)
+
+    def ui_progress(ver, pct):
+        def f():
+            show_bar()
+            ulbl.configure(text=f"✨ نسخة جديدة ({ver}) بتنزل في الخلفية… {pct}%")
+        root.after(0, f)
+
+    def ui_ready(ver, path):
+        def f():
+            upd["path"] = path
+            show_bar()
+            ulbl.configure(text=f"✨ النسخة الجديدة ({ver}) جاهزة • هتتحدّث لوحدها لما تقفل البرنامج")
+            ubtn.pack(side="left")
+            ulbl.pack_configure(padx=(10, 0))
+        root.after(0, f)
+
+    def update_now(_e=None):
+        if upd["path"]:
+            run_installer(upd["path"], relaunch=True)
+            root.destroy()
+
+    def on_close():
+        if upd["path"]:
+            try:
+                run_installer(upd["path"], relaunch=False)
+            except Exception:  # noqa
+                pass
+        root.destroy()
+
+    ulbl.pack(side="right", fill="x", expand=True)
+    ubtn.bind("<Button-1>", update_now)
+    root.protocol("WM_DELETE_WINDOW", on_close)
+    root.after(2500, lambda: check_and_download_update(ui_progress, ui_ready))
+
     poll()
     root.mainloop()
 

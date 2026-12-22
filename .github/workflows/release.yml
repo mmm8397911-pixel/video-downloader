@@ -22,6 +22,10 @@ jobs:
       - name: Install dependencies
         run: pip install -U yt-dlp pyinstaller pillow pillow-heif
 
+      - name: Write version number
+        shell: bash
+        run: echo 'VERSION = "1.0.${{ github.run_number }}"' > _version.py
+
       - name: Build exe
         run: pyinstaller --onefile --windowed --name VideoDownloader --icon assets/icon.ico --add-data "assets/icon.ico;assets" --add-data "assets/icon-48.png;assets" video_downloader.py
 

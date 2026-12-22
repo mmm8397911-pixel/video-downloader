@@ -64,3 +64,11 @@ Name: "{group}\مسح مبروك"; Filename: "{uninstallexe}"
 
 [Run]
 Filename: "{app}\مبروك.exe"; Description: "افتح مبروك دلوقتي"; Flags: nowait postinstall skipifsilent
+; التحديث التلقائي: لو المستخدم داس «حدّث دلوقتي» البرنامج يفتح تاني لوحده
+Filename: "{app}\مبروك.exe"; Flags: nowait; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

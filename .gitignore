@@ -4,3 +4,4 @@ build/
 dist/
 *.spec
 msix_root/
+_version.py
