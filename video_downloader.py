@@ -662,21 +662,21 @@ def run_cli(argv):
 # ------------------------------------------------------------------ GUI
 # ألوان التصميم (ثيم داكن)
 C = {
-    "bg": "#f6f5fa",       # خلفية رمادي فاتح نضيف
+    "bg": "#f8f6f1",       # كريمي هادي
     "card": "#ffffff",
-    "card2": "#f1eef8",
-    "border": "#e4e0ee",
-    "text": "#1d1538",
-    "muted": "#625a7c",
-    "accent": "#6a2fd8",   # بنفسجي غامق
-    "accent_h": "#7c45ea",
+    "card2": "#eef2f8",
+    "border": "#e1e6ef",
+    "text": "#1c2a4a",
+    "muted": "#5b6788",
+    "accent": "#1f4b99",   # كحلي مزرق
+    "accent_h": "#2a5cb3",
     "sky": "#0ea5e9",      # سماوي (زرار التحديث)
     "sky_h": "#0284c7",
     "wa": "#25d366",       # أخضر واتساب
     "wa_h": "#1ebe5b",
-    "ghost": "#eeecf3",
-    "ghost_h": "#e3e0ec",
-    "gold": "#5b2a9e",     # عناوين بنفسجي غامق
+    "ghost": "#eceff5",
+    "ghost_h": "#e0e5ee",
+    "gold": "#1c3570",     # عناوين كحلي
     "ok": "#1a9e6a",
     "warn": "#c77d12",
     "err": "#d64545",
@@ -758,29 +758,30 @@ def run_gui():
         b.set_enabled = set_enabled
         return b
 
-    NAVY = "#0d1b4c"  # كحلي زي الإعلانات
+    NAVY = "#1c3570"  # كحلي
+    HEAD = "#e4eefa"  # سماوي فاتح هادي
     # ---------- الهيدر ----------
-    header = tk.Frame(root, bg=NAVY, padx=24, pady=14)
+    header = tk.Frame(root, bg=HEAD, padx=24, pady=14)
     header.pack(fill="x")
     try:
         logo_img = tk.PhotoImage(file=resource("assets/icon-48.png"))
-        logo = tk.Label(header, image=logo_img, bg=NAVY)
+        logo = tk.Label(header, image=logo_img, bg=HEAD)
         logo.image = logo_img
     except Exception:  # noqa
-        logo = tk.Canvas(header, width=46, height=46, bg=NAVY, highlightthickness=0)
+        logo = tk.Canvas(header, width=46, height=46, bg=HEAD, highlightthickness=0)
         logo.create_oval(2, 2, 44, 44, fill=C["accent"], outline="")
         logo.create_polygon(18, 13, 18, 33, 34, 23, fill="white", outline="")
     logo.pack(side="right")
-    htxt = tk.Frame(header, bg=NAVY)
+    htxt = tk.Frame(header, bg=HEAD)
     htxt.pack(side="right", padx=12)
-    tk.Label(htxt, text=APP_NAME, bg=NAVY, fg="white", font=F(15, "bold"), anchor="e").pack(fill="x")
+    tk.Label(htxt, text=APP_NAME, bg=HEAD, fg=NAVY, font=F(15, "bold"), anchor="e").pack(fill="x")
     tk.Label(htxt, text="يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
-             bg=NAVY, fg="#c9d3ff", font=F(10), anchor="e").pack(fill="x")
+             bg=HEAD, fg="#4d5a7c", font=F(10), anchor="e").pack(fill="x")
 
     ff_ok = find_ffmpeg() is not None
-    badges = tk.Frame(header, bg=NAVY)
+    badges = tk.Frame(header, bg=HEAD)
     badges.pack(side="left")
-    chips = tk.Frame(badges, bg=NAVY)
+    chips = tk.Frame(badges, bg=HEAD)
     chips.pack(anchor="w")
 
     def share_app():
@@ -796,7 +797,7 @@ def run_gui():
     flat_btn(chips, "📤 شارك البرنامج", share_app, kind="wa", size=10, padx=12, pady=5).pack(side="right", padx=(0, 8))
     small_txt = ("🛡 تم تأمين البرنامج   •   " + ("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود")
                  if not PDF_ONLY else "🔒 الصور بتفضل على جهازك")
-    tk.Label(badges, text=small_txt, bg=NAVY, fg="#7ee2b0" if (ff_ok or PDF_ONLY) else "#ffc46b",
+    tk.Label(badges, text=small_txt, bg=HEAD, fg=C["ok"] if (ff_ok or PDF_ONLY) else C["warn"],
              font=F(9)).pack(anchor="e", pady=(5, 0))
 
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
@@ -1556,7 +1557,7 @@ def run_gui():
     # ---------- التحديث التلقائي: شريط صغير فوق ----------
     upd = {"path": None}
     # شريط كحلي فوق: أيقونة + «تحديث جديد من مبروك» + شريط بيتملا، ولما يخلص زرار سماوي
-    UB = "#13245e"
+    UB = "#1c3570"
     ubar = tk.Frame(root, bg=UB, padx=18, pady=9)
     try:
         ub_img = tk.PhotoImage(file=resource("assets/icon-48.png")).subsample(1)
@@ -1583,7 +1584,7 @@ def run_gui():
         ucv.create_rectangle(0, 0, 260, 12, fill="#2a3b7a", outline="")
         w_ = int(260 * pct / 100)
         if w_:
-            ucv.create_rectangle(260 - w_, 0, 260, 12, fill="#ffd23f", outline="")  # بيتملا من اليمين
+            ucv.create_rectangle(260 - w_, 0, 260, 12, fill="#f7c948", outline="")  # بيتملا من اليمين
         upct.configure(text=f"{pct}%")
 
     def show_bar():
@@ -1613,10 +1614,11 @@ def run_gui():
         root.after(0, f)
 
     def ask_update(ver):
-        """رسالة: «تحديث جديد من مبروك» — مفيش تحديث غير لما تسمح."""
+        """رسالة «تحديث جديد من مبروك» بستايل الإعلانات — مفيش تحديث غير لما تسمح."""
+        BGc = "#f4f8fd"
         dlg = tk.Toplevel(root)
         dlg.title("تحديث جديد من مبروك")
-        dlg.configure(bg=NAVY)
+        dlg.configure(bg=BGc)
         dlg.resizable(False, False)
         dlg.transient(root)
         try:
@@ -1624,36 +1626,38 @@ def run_gui():
                 dlg.iconbitmap(resource("assets/icon.ico"))
         except Exception:  # noqa
             pass
-        # الجزء اللي فوق: بنفسجي، فيه الأيقونة والعنوان
-        top = tk.Frame(dlg, bg=NAVY, padx=36, pady=22)
-        top.pack(fill="x")
         try:
-            from PIL import Image as _I, ImageTk as _T
-            big = _I.open(resource("assets/icon.png" if os.path.exists(resource("assets/icon.png"))
-                                   else "assets/icon-48.png")).convert("RGBA").resize((84, 84), _I.LANCZOS)
-            im = _T.PhotoImage(big)
+            card_img = tk.PhotoImage(file=resource("assets/update-card.png"))
+            cl_ = tk.Label(dlg, image=card_img, bg=BGc, bd=0)
+            cl_.image = card_img
+            cl_.pack()
         except Exception:  # noqa
-            im = tk.PhotoImage(file=resource("assets/icon-48.png"))
-        il = tk.Label(top, image=im, bg=NAVY)
-        il.image = im
-        il.pack()
-        tk.Label(top, text="🎁  تحديث جديد من مبروك", bg=NAVY, fg="white", font=F(18, "bold")).pack(pady=(10, 4))
-        tk.Label(top, text=f"النسخة {ver}", bg="#ffd23f", fg=NAVY, font=F(10, "bold"), padx=12, pady=2).pack()
-        # الجزء اللي تحت: أبيض، فيه الكلام والزراير
-        box = tk.Frame(dlg, bg="white", padx=36, pady=22)
+            tk.Label(dlg, text="🎁 تحديث جديد من مبروك", bg=NAVY, fg="white", font=F(15, "bold"),
+                     padx=20, pady=12).pack(fill="x")
+        box = tk.Frame(dlg, bg=BGc, padx=20, pady=8)
         box.pack(fill="x")
-        for line in ("✨  تحسينات وإضافات جديدة", "⚡  التحديث بياخد ثواني", "🔄  البرنامج هيقفل ويفتح تاني لوحده"):
-            tk.Label(box, text=line, bg="white", fg=C["text"], font=F(12), anchor="e").pack(fill="x", pady=2)
-        tk.Label(box, text="تحب نحدّث دلوقتي؟", bg="white", fg=C["muted"], font=F(11)).pack(pady=(14, 10))
-        row = tk.Frame(box, bg="white")
-        row.pack(fill="x")
+        tk.Label(box, text=f"النسخة {ver}", bg="#f7c948", fg=NAVY, font=F(10, "bold"), padx=12, pady=1).pack()
+        tk.Label(box, text="تحسينات وإضافات جديدة • البرنامج هيقفل ويفتح تاني لوحده في ثواني",
+                 bg=BGc, fg="#4d5a7c", font=F(9)).pack(pady=(6, 8))
 
-        def yes():
+        def yes(_e=None):
             dlg.destroy()
             update_now()
 
-        flat_btn(row, "✔   حدّث دلوقتي", yes, kind="sky", size=14, pady=11).pack(side="right", fill="x", expand=True)
-        flat_btn(row, "بعدين", dlg.destroy, kind="ghost", size=12, pady=11, padx=26).pack(side="right", padx=(0, 10))
+        try:
+            b_img = tk.PhotoImage(file=resource("assets/update-btn.png"))
+            b_imh = tk.PhotoImage(file=resource("assets/update-btn-h.png"))
+            yb = tk.Label(box, image=b_img, bg=BGc, bd=0, cursor="hand2")
+            yb.image, yb.image_h = b_img, b_imh
+            yb.bind("<Enter>", lambda e: yb.configure(image=b_imh))
+            yb.bind("<Leave>", lambda e: yb.configure(image=b_img))
+            yb.bind("<Button-1>", yes)
+            yb.pack()
+        except Exception:  # noqa
+            flat_btn(box, "✔   حدّث دلوقتي", yes, kind="primary", size=12, pady=7).pack(fill="x")
+        later = tk.Label(box, text="— بعدين —", bg=BGc, fg="#5b6788", font=F(10), cursor="hand2")
+        later.pack(pady=(4, 2))
+        later.bind("<Button-1>", lambda e: dlg.destroy())
         dlg.update_idletasks()
         x = root.winfo_rootx() + (root.winfo_width() - dlg.winfo_reqwidth()) // 2
         y = root.winfo_rooty() + (root.winfo_height() - dlg.winfo_reqheight()) // 3
