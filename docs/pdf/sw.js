@@ -1,5 +1,5 @@
 // تطبيق «مبروك» على الموبايل: بيشتغل من غير نت، وبيستقبل الصور اللي بتتبعت له من واتساب أو المعرض (مشاركة).
-var CACHE = "mabrouk-v13";
+var CACHE = "mabrouk-v14";
 var FILES = ["./", "./index.html", "./app-192.png", "./app-512.png", "../icon.png"];
 
 self.addEventListener("install", function (e) {
