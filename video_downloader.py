@@ -271,6 +271,28 @@ def open_file(path):
         return False
 
 
+def send_whatsapp(path):
+    """بينسخ الملف (زي كوبي) ويفتح واتساب؛ في المحادثة تدوس Ctrl+V والملف يتلزق.
+    بيرجّع True لو الملف اتنسخ."""
+    copied = False
+    if sys.platform.startswith("win"):
+        try:
+            lit = path.replace("'", "''")
+            subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-Clipboard -LiteralPath '{lit}'"],
+                           creationflags=0x08000000, timeout=15, check=True)
+            copied = True
+        except Exception:  # noqa
+            pass
+        try:
+            os.startfile("whatsapp:")  # noqa  — برنامج واتساب على الكمبيوتر
+            return copied
+        except Exception:  # noqa
+            pass
+    import webbrowser
+    webbrowser.open("https://web.whatsapp.com/")
+    return copied
+
+
 # ------------------------------------------------------------------ تحويل الصور إلى PDF
 PAGE_SIZES = {"A4": (595.28, 841.89), "Letter": (612, 792)}        # بالـ point
 PDF_QUALITY = {"عالية جدًا": (300, 95), "عالية": (200, 90), "حجم صغير": (150, 75)}  # (dpi, jpeg)
@@ -1231,6 +1253,23 @@ def run_gui():
                         size=12, pady=9, padx=16)
     view_btn.pack(side="left", padx=(0, 8))
     view_btn.set_enabled(False)
+
+    def to_whatsapp():
+        if not pdf_state["last"]:
+            return
+        ok = send_whatsapp(pdf_state["last"])
+        if ok:
+            messagebox.showinfo(APP_NAME, "واتساب بيفتح دلوقتي ✔\n\n"
+                                "١. افتح المحادثة اللي عايز تبعتلها.\n"
+                                "٢. دوس Ctrl + V (لزق)، والملف هيظهر.\n"
+                                "٣. دوس إرسال.")
+        else:
+            open_folder(os.path.dirname(pdf_state["last"]))
+            messagebox.showinfo(APP_NAME, "واتساب بيفتح دلوقتي.\n\n"
+                                "اسحب ملف الـ PDF من الفولدر اللي اتفتح وحطه في المحادثة.")
+    wa_btn = flat_btn(pact, "🟢  واتساب", to_whatsapp, size=12, pady=9, padx=16)
+    wa_btn.pack(side="left", padx=(0, 8))
+    wa_btn.set_enabled(False)
     make_btn.set_enabled(False)
 
     tk.Frame(pdfb, bg=C["bg"], height=8).pack()
@@ -1288,6 +1327,7 @@ def run_gui():
                 pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB) — بيفتح دلوقتي...", fg=C["ok"])
                 open_btn.set_enabled(True)
                 view_btn.set_enabled(True)
+                wa_btn.set_enabled(True)
                 if not open_file(m[1]):
                     pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB) — دوس «افتح المجلد» وافتحه من هناك",
                                          fg=C["ok"])

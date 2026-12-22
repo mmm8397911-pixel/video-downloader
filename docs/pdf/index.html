@@ -125,6 +125,10 @@
   .tile .ti{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;font-size:30px;
             background:linear-gradient(180deg,#ffffff,#efe7fd);border:1px solid var(--border);box-shadow:0 6px 14px -8px rgba(123,63,228,.5)}
   .tile b{font-size:18px;color:var(--accent)}
+  .wa-tile{flex-direction:row;justify-content:center;gap:12px;margin-top:12px;text-align:right}
+  .wa-tile .ti{width:46px;height:46px;font-size:24px}
+  .share-app{display:block;width:100%;margin:12px 0;background:#fff;color:var(--accent);border:2px solid var(--accent);border-radius:16px;
+             padding:11px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
   .tile small{color:var(--muted)}
   .acts{display:flex;gap:8px}
   .btn.act{flex-direction:column;gap:0;padding:8px 14px;font-size:14px;min-width:74px}
@@ -177,12 +181,15 @@
     <div><b>📲 نزّل «مبروك» على موبايلك</b><small id="installHint">هيبقى أيقونة على الشاشة، وتقدر تبعتله الصور من واتساب على طول.</small></div>
     <button class="btn" id="installBtn" type="button">نزّل التطبيق</button>
   </div>
+  <button class="share-app" type="button">📤 شارك البرنامج مع صحابك (لينك مشاركة)</button>
 
   <div class="pick-big">
     <button class="tile" id="camBtn" type="button"><span class="ti">📷</span><b>صوّر ورقة</b><small>زي السكانر</small></button>
     <label class="tile" id="drop"><span class="ti">🖼</span><b>اختار صور</b><small>من المعرض أو الملفات</small>
       <input id="files" type="file" accept="image/*" multiple hidden></label>
   </div>
+  <label class="tile wa-tile" id="waTile"><span class="ti">🟢</span><b>صور من واتساب</b><small>افتح الملفات ← WhatsApp ← WhatsApp Images</small>
+    <input id="anyfile" type="file" multiple hidden></label>
   <input id="cam" type="file" accept="image/*" capture="environment" hidden>
   <div class="pick-row">
     <button class="btn" id="clearBtn" type="button" disabled>🗑 مسح الكل</button>
@@ -262,6 +269,8 @@
 
   // ---------- اختيار الصور ----------
   $("files").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
+  // «صور من واتساب»: بيفتح الملفات كلها (مش المعرض بس) عشان توصل لفولدر صور واتساب
+  $("anyfile").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
   $("cam").addEventListener("change", function (e) { addFiles(e.target.files, true); e.target.value = ""; });
   $("camBtn").addEventListener("click", function () { $("cam").click(); });
   $("clearBtn").addEventListener("click", function () {
@@ -846,6 +855,21 @@
   }
 })();
 
+
+  // ---------- شارك البرنامج (لينك مشاركة) ----------
+  (function () {
+    var home = new URL(location.pathname.indexOf("/pdf") >= 0 ? "../" : "./", location.href).href;
+    var msg = "🎁 برنامج «مبروك» مجاني وبدون إعلانات\n⬇ تنزيل فيديوهات من يوتيوب وأي موقع (على الكمبيوتر)\n📄 تحويل صور الموبايل لـ PDF زي السكانر\nادخل من هنا:";
+    document.querySelectorAll(".share-app").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ title: "مبروك", text: msg, url: home }).catch(function () {});
+        } else {
+          window.open("https://wa.me/?text=" + encodeURIComponent(msg + "\n" + home), "_blank");
+        }
+      });
+    });
+  })();
 </script>
 </body>
 </html>

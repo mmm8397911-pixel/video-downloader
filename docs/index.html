@@ -246,6 +246,7 @@
       <p class="sub" style="margin-bottom:6px">برنامج معمول لتنزيل الفيديوهات الهادفة وللأغراض العلمية: دروس، محاضرات، كورسات، وكل محتوى مفيد.</p>
       <p class="sub">مجاني تمامًا، من غير إعلانات ومن غير تسجيل.</p>
       <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+      <button class="btn share-app" type="button" style="margin-inline-start:8px;cursor:pointer;font:inherit">📤 شارك البرنامج مع صحابك</button>
     </div>
   </section>
 
@@ -262,6 +263,21 @@
     document.querySelectorAll(".gh-link").forEach(function (a) { a.href = gh; });
     document.querySelectorAll(".dl-link").forEach(function (a) {
       a.href = gh + "/releases/latest/download/Mabrouk-Setup.exe";
+    });
+  })();
+
+  // ---------- شارك البرنامج (لينك مشاركة) ----------
+  (function () {
+    var home = new URL(location.pathname.indexOf("/pdf") >= 0 ? "../" : "./", location.href).href;
+    var msg = "🎁 برنامج «مبروك» مجاني وبدون إعلانات\n⬇ تنزيل فيديوهات من يوتيوب وأي موقع (على الكمبيوتر)\n📄 تحويل صور الموبايل لـ PDF زي السكانر\nادخل من هنا:";
+    document.querySelectorAll(".share-app").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ title: "مبروك", text: msg, url: home }).catch(function () {});
+        } else {
+          window.open("https://wa.me/?text=" + encodeURIComponent(msg + "\n" + home), "_blank");
+        }
+      });
     });
   })();
 </script>
