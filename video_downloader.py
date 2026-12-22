@@ -754,28 +754,29 @@ def run_gui():
         b.set_enabled = set_enabled
         return b
 
+    NAVY = "#0d1b4c"  # كحلي زي الإعلانات
     # ---------- الهيدر ----------
-    header = tk.Frame(root, bg=C["bg"], padx=24, pady=10)
+    header = tk.Frame(root, bg=NAVY, padx=24, pady=14)
     header.pack(fill="x")
     try:
         logo_img = tk.PhotoImage(file=resource("assets/icon-48.png"))
-        logo = tk.Label(header, image=logo_img, bg=C["bg"])
+        logo = tk.Label(header, image=logo_img, bg=NAVY)
         logo.image = logo_img
     except Exception:  # noqa
-        logo = tk.Canvas(header, width=46, height=46, bg=C["bg"], highlightthickness=0)
+        logo = tk.Canvas(header, width=46, height=46, bg=NAVY, highlightthickness=0)
         logo.create_oval(2, 2, 44, 44, fill=C["accent"], outline="")
         logo.create_polygon(18, 13, 18, 33, 34, 23, fill="white", outline="")
     logo.pack(side="right")
-    htxt = tk.Frame(header, bg=C["bg"])
+    htxt = tk.Frame(header, bg=NAVY)
     htxt.pack(side="right", padx=12)
-    tk.Label(htxt, text=APP_NAME, bg=C["bg"], fg=C["text"], font=F(15, "bold"), anchor="e").pack(fill="x")
+    tk.Label(htxt, text=APP_NAME, bg=NAVY, fg="white", font=F(15, "bold"), anchor="e").pack(fill="x")
     tk.Label(htxt, text="يوتيوب • فيسبوك • X • إنستجرام • تيك توك • وأكثر من 1000 موقع",
-             bg=C["bg"], fg=C["muted"], font=F(10), anchor="e").pack(fill="x")
+             bg=NAVY, fg="#c9d3ff", font=F(10), anchor="e").pack(fill="x")
 
     ff_ok = find_ffmpeg() is not None
-    badges = tk.Frame(header, bg=C["bg"])
+    badges = tk.Frame(header, bg=NAVY)
     badges.pack(side="left")
-    chips = tk.Frame(badges, bg=C["bg"])
+    chips = tk.Frame(badges, bg=NAVY)
     chips.pack(anchor="w")
 
     def share_app():
@@ -786,18 +787,18 @@ def run_gui():
                "نزّله من هنا: https://mmm8397911-pixel.github.io/video-downloader/dl")
         webbrowser.open("https://wa.me/?text=" + urllib.parse.quote(msg))
 
-    tk.Label(chips, text="🎁 مجاني • بدون إعلانات", bg=C["accent"], fg="white", font=F(10, "bold"),
+    tk.Label(chips, text="🎁 مجاني • بدون إعلانات", bg="#ffd23f", fg=NAVY, font=F(10, "bold"),
              padx=12, pady=5).pack(side="right")
     flat_btn(chips, "📤 شارك البرنامج", share_app, kind="wa", size=10, padx=12, pady=5).pack(side="right", padx=(0, 8))
     small_txt = ("🛡 تم تأمين البرنامج   •   " + ("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود")
                  if not PDF_ONLY else "🔒 الصور بتفضل على جهازك")
-    tk.Label(badges, text=small_txt, bg=C["bg"], fg=C["ok"] if (ff_ok or PDF_ONLY) else C["warn"],
+    tk.Label(badges, text=small_txt, bg=NAVY, fg="#7ee2b0" if (ff_ok or PDF_ONLY) else "#ffc46b",
              font=F(9)).pack(anchor="e", pady=(5, 0))
 
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
     tabbar = tk.Frame(root, bg=C["bg"], padx=24)
     if not PDF_ONLY:
-        tabbar.pack(fill="x", pady=(0, 10))
+        tabbar.pack(fill="x", pady=(12, 10))
     tabs_wrap = tk.Frame(tabbar, bg=C["bg"])
     tabs_wrap.pack(fill="x")
     pages_frames, tab_btns = {}, {}
@@ -1579,41 +1580,44 @@ def run_gui():
         """رسالة: «تحديث جديد من مبروك» — مفيش تحديث غير لما تسمح."""
         dlg = tk.Toplevel(root)
         dlg.title("تحديث جديد من مبروك")
-        dlg.configure(bg="white")
+        dlg.configure(bg=NAVY)
         dlg.resizable(False, False)
         dlg.transient(root)
         try:
-            dlg.iconbitmap(resource("assets/icon.ico")) if sys.platform.startswith("win") else None
+            if sys.platform.startswith("win"):
+                dlg.iconbitmap(resource("assets/icon.ico"))
         except Exception:  # noqa
             pass
-        box = tk.Frame(dlg, bg="white", padx=30, pady=22)
-        box.pack()
+        # الجزء اللي فوق: بنفسجي، فيه الأيقونة والعنوان
+        top = tk.Frame(dlg, bg=NAVY, padx=36, pady=22)
+        top.pack(fill="x")
         try:
-            im = tk.PhotoImage(file=resource("assets/icon-48.png"))
-            il = tk.Label(box, image=im, bg="white")
-            il.image = im
-            il.pack()
+            from PIL import Image as _I, ImageTk as _T
+            big = _I.open(resource("assets/icon.png" if os.path.exists(resource("assets/icon.png"))
+                                   else "assets/icon-48.png")).convert("RGBA").resize((84, 84), _I.LANCZOS)
+            im = _T.PhotoImage(big)
         except Exception:  # noqa
-            pass
-        tk.Label(box, text="🎁 تحديث جديد من مبروك", bg="white", fg=C["accent"], font=F(16, "bold")).pack(pady=(8, 4))
-        tk.Label(box, text=f"نسخة جديدة ({ver}) جاهزة، فيها تحسينات وإضافات جديدة.\n"
-                           "تحب نحدّث دلوقتي؟ البرنامج هيقفل ويفتح تاني لوحده في ثواني.",
-                 bg="white", fg=C["muted"], font=F(11), justify="center").pack(pady=(0, 16))
+            im = tk.PhotoImage(file=resource("assets/icon-48.png"))
+        il = tk.Label(top, image=im, bg=NAVY)
+        il.image = im
+        il.pack()
+        tk.Label(top, text="🎁  تحديث جديد من مبروك", bg=NAVY, fg="white", font=F(18, "bold")).pack(pady=(10, 4))
+        tk.Label(top, text=f"النسخة {ver}", bg="#ffd23f", fg=NAVY, font=F(10, "bold"), padx=12, pady=2).pack()
+        # الجزء اللي تحت: أبيض، فيه الكلام والزراير
+        box = tk.Frame(dlg, bg="white", padx=36, pady=22)
+        box.pack(fill="x")
+        for line in ("✨  تحسينات وإضافات جديدة", "⚡  التحديث بياخد ثواني", "🔄  البرنامج هيقفل ويفتح تاني لوحده"):
+            tk.Label(box, text=line, bg="white", fg=C["text"], font=F(12), anchor="e").pack(fill="x", pady=2)
+        tk.Label(box, text="تحب نحدّث دلوقتي؟", bg="white", fg=C["muted"], font=F(11)).pack(pady=(14, 10))
         row = tk.Frame(box, bg="white")
-        row.pack()
+        row.pack(fill="x")
 
-        def yes(_e=None):
+        def yes():
             dlg.destroy()
             update_now()
 
-        b1 = tk.Label(row, text="✔  حدّث دلوقتي", bg="#1f9d63", fg="white", font=F(12, "bold"),
-                      padx=22, pady=8, cursor="hand2")
-        b1.pack(side="right", padx=6)
-        b1.bind("<Button-1>", yes)
-        b2 = tk.Label(row, text="بعدين", bg=C["card2"], fg=C["muted"], font=F(12),
-                      padx=22, pady=8, cursor="hand2")
-        b2.pack(side="right", padx=6)
-        b2.bind("<Button-1>", lambda e: dlg.destroy())
+        flat_btn(row, "✔   حدّث دلوقتي", yes, kind="wa", size=14, pady=11).pack(side="right", fill="x", expand=True)
+        flat_btn(row, "بعدين", dlg.destroy, kind="ghost", size=12, pady=11, padx=26).pack(side="right", padx=(0, 10))
         dlg.update_idletasks()
         x = root.winfo_rootx() + (root.winfo_width() - dlg.winfo_reqwidth()) // 2
         y = root.winfo_rooty() + (root.winfo_height() - dlg.winfo_reqheight()) // 3

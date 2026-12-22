@@ -129,9 +129,71 @@
   .freebar{background:linear-gradient(90deg,#7b3fe4,#a066ff);color:#fff;text-align:center;font-weight:800;font-size:17px;
            padding:9px 12px;letter-spacing:.2px;box-shadow:0 6px 18px -10px rgba(91,42,158,.7)}
   .freebar span{display:inline-block;background:#fff;color:#7b3fe4;border-radius:999px;padding:1px 12px;margin-inline-end:8px}
+
+  /* ===== ستايل كحلي وأصفر (زي الإعلانات) ===== */
+  :root{--navy:#0d1b4c;--navy2:#1a2f7a;--yellow:#ffd23f;--yellow-h:#ffdc66}
+  .topband{background:radial-gradient(700px 380px at 85% 10%,rgba(90,140,255,.35),transparent 65%),
+           radial-gradient(600px 400px at 5% 90%,rgba(123,63,228,.45),transparent 65%),
+           linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding-bottom:30px;
+           border-radius:0 0 34px 34px;box-shadow:0 24px 50px -30px rgba(13,27,76,.8)}
+  .topband .freebar{background:var(--yellow);color:var(--navy);box-shadow:none}
+  .topband .freebar span{background:var(--navy);color:var(--yellow)}
+  .topband .brand{color:#fff}
+  .topband nav .links a{color:#c9d3ff}
+  .topband nav .links a:hover{color:#fff}
+  .topband nav .links a[href="pdf/"]{color:var(--yellow)!important}
+  .topband .switch{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)}
+  .topband .switch a{color:#dfe5ff}
+  .topband .switch a.on{background:var(--yellow)!important;color:var(--navy)!important;box-shadow:0 8px 20px -8px rgba(255,210,63,.8)!important}
+  .topband .pill{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.25)!important;color:#fff!important}
+  .topband h1{color:#fff}
+  .topband h1 span{color:var(--navy);background:var(--yellow);padding:0 12px;border-radius:12px;
+                   display:inline-block;transform:rotate(-1.5deg)}
+  .topband .lead,.topband .small{color:#c9d3ff}
+  .topband .secure{background:rgba(46,204,143,.14)!important;border-color:rgba(46,204,143,.45)!important}
+  .topband .secure span{color:#d6f5e8}
+  .btn-main,.btn-main.dl-link{background:var(--yellow)!important;color:var(--navy)!important;border:0!important;
+           box-shadow:0 12px 30px -10px rgba(255,210,63,.9)!important}
+  .btn-main:hover{background:var(--yellow-h)!important;transform:translateY(-2px)}
+  .topband .btn-ghost{background:transparent!important;color:#fff!important;border:2px solid rgba(255,255,255,.45)!important}
+  .topband .app{transform:rotate(-2deg);box-shadow:0 30px 70px -25px rgba(0,0,0,.7)}
+  h2{color:var(--navy)}
+  /* المميزات: كل واحدة بلونها */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{border-radius:20px;padding:20px 18px;text-decoration:none;color:var(--navy);display:flex;flex-direction:column;gap:6px;
+        border:2px solid transparent;transition:.15s;box-shadow:0 14px 30px -20px rgba(13,27,76,.6)}
+  .tile:hover{transform:translateY(-3px)}
+  .tile .ti{font-size:34px}
+  .tile b{font-size:20px}
+  .tile span{font-size:15px;opacity:.85}
+  .t-green{background:#dcf7e8;border-color:#9fe3bd}
+  .t-purple{background:#ece2ff;border-color:#c8b0fb}
+  .t-orange{background:#ffe9cc;border-color:#ffc982}
+  .t-blue{background:#dceeff;border-color:#9ccaf7}
+  .t-pink{background:#ffe0ef;border-color:#f7a8cd}
+  .t-teal{background:#d6f5f3;border-color:#8fded8}
+  .grid .feat:nth-child(6n+1){background:#dcf7e8!important;border-color:#9fe3bd!important}
+  .grid .feat:nth-child(6n+2){background:#ece2ff!important;border-color:#c8b0fb!important}
+  .grid .feat:nth-child(6n+3){background:#ffe9cc!important;border-color:#ffc982!important}
+  .grid .feat:nth-child(6n+4){background:#dceeff!important;border-color:#9ccaf7!important}
+  .grid .feat:nth-child(6n+5){background:#ffe0ef!important;border-color:#f7a8cd!important}
+  .grid .feat:nth-child(6n+6){background:#d6f5f3!important;border-color:#8fded8!important}
+  .feat{border-width:2px!important}
+  .feat h3{color:var(--navy)!important}
+  .feat p{color:#3c4670}
+  .feat .ic{background:#fff!important;border:0!important}
+  .step:before{background:var(--yellow);color:var(--navy)}
+  .step h3{color:var(--navy)!important}
+  .final{background:linear-gradient(160deg,var(--navy),var(--navy2))!important;color:#fff;border:0!important}
+  .final h2{color:#fff}
+  .final .sub{color:#c9d3ff}
+  .final .pill{background:var(--yellow)!important;color:var(--navy)!important;border:0!important;font-weight:800}
+  .final .share-app{background:#25d366!important;color:#fff!important;border:0!important}
+  @media (max-width:860px){.tiles{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<div class="topband">
 <div class="freebar"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
 <div class="wrap">
   <nav>
@@ -161,7 +223,7 @@
         <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
         <a class="btn btn-ghost gh-link" href="#">الكود على GitHub</a>
       </div>
-      <p class="small">Windows 10 / 11 • ملف واحد مضغوط فيه البرنامج وffmpeg، من غير تثبيت</p>
+      <p class="small">Windows 10 / 11 • ملف تثبيت واحد، وبيتحدّث لوحده بإذنك</p>
     </div>
 
     <div class="app" aria-hidden="true">
@@ -176,6 +238,20 @@
       <div class="bar"><i></i></div>
     </div>
   </header>
+</div>
+</div>
+<div class="wrap">
+
+  <section>
+    <h2>مبروك بيعمل إيه؟</h2>
+    <p class="sub">كل حاجة في مكان واحد، مجانًا.</p>
+    <div class="tiles">
+      <a class="tile t-green" href="#features"><span class="ti">⬇</span><b>تنزيل فيديوهات</b><span>يوتيوب وأكتر من 1000 موقع، بأي جودة أو MP3</span></a>
+      <a class="tile t-purple" href="pdf/"><span class="ti">📄</span><b>صور لـ PDF</b><span>زي السكانر، بيقص ويعدّل الورقة لوحده</span></a>
+      <a class="tile t-orange" href="pdf/"><span class="ti">🪪</span><b>بطاقة شخصية</b><span>وش وضهر على ورقة A4 بالمقاس الحقيقي</span></a>
+      <a class="tile t-blue" href="pdf/"><span class="ti">💬</span><b>واتساب</b><span>خُد الصور من واتساب وابعت الـ PDF عليه</span></a>
+    </div>
+  </section>
 
   <section id="features">
     <h2>كل اللي محتاجه في برنامج واحد</h2>
