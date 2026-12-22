@@ -662,14 +662,18 @@ def run_cli(argv):
 # ------------------------------------------------------------------ GUI
 # ألوان التصميم (ثيم داكن)
 C = {
-    "bg": "#f3eefc",       # بنفسجي فاتح هادي
+    "bg": "#f6f5fa",       # خلفية رمادي فاتح نضيف
     "card": "#ffffff",
-    "card2": "#f1ebfd",
-    "border": "#e2d6f8",
-    "text": "#2b1d4f",
-    "muted": "#7d6fa3",
-    "accent": "#7b3fe4",   # بنفسجي
-    "accent_h": "#8f57f0",
+    "card2": "#f1eef8",
+    "border": "#e4e0ee",
+    "text": "#1d1538",
+    "muted": "#625a7c",
+    "accent": "#6a2fd8",   # بنفسجي غامق
+    "accent_h": "#7c45ea",
+    "wa": "#25d366",       # أخضر واتساب
+    "wa_h": "#1ebe5b",
+    "ghost": "#eeecf3",
+    "ghost_h": "#e3e0ec",
     "gold": "#5b2a9e",     # عناوين بنفسجي غامق
     "ok": "#1a9e6a",
     "warn": "#c77d12",
@@ -717,23 +721,36 @@ def run_gui():
                      font=F(12, "bold"), anchor="e").pack(fill="x", pady=(0, 4))
         return outer, inner
 
-    def flat_btn(parent, text, cmd, bg=None, fg=None, hover=None, size=10, bold=False, padx=14, pady=6):
-        # أزرار بيضا هادية بإطار خفيف
-        bg = "#ffffff"
-        hover = C["card2"]
-        fg = C["accent"]
-        b = tk.Label(parent, text=text, bg=bg, fg=fg, cursor="hand2",
-                     font=F(size, "bold" if bold else "normal"), padx=padx, pady=pady,
-                     highlightthickness=2 if bold else 1, highlightbackground=C["accent"] if bold else C["border"])
+    def flat_btn(parent, text, cmd, bg=None, fg=None, hover=None, size=10, bold=False, padx=14, pady=6,
+                 kind=None, image=None):
+        # kind: "primary" (بنفسجي مليان) • "wa" (أخضر واتساب) • "ghost" (رمادي هادي) • None (أبيض بإطار)
+        if kind is None and bg == C["accent"]:
+            kind = "primary"
+        if kind == "primary":
+            on_bg, on_fg, hov, off_bg, off_fg = C["accent"], "white", C["accent_h"], "#d6d1e3", "white"
+        elif kind == "wa":
+            on_bg, on_fg, hov, off_bg, off_fg = C["wa"], "white", C["wa_h"], "#cfe9da", "white"
+        elif kind == "ghost":
+            on_bg, on_fg, hov, off_bg, off_fg = C["ghost"], C["text"], C["ghost_h"], C["ghost"], "#b3adc4"
+        else:
+            on_bg, on_fg, hov, off_bg, off_fg = "#ffffff", C["accent"], C["card2"], "#ffffff", "#bdb5d2"
+        filled = kind is not None
+        b = tk.Label(parent, text=text, bg=on_bg, fg=on_fg, cursor="hand2",
+                     font=F(size, "bold" if (bold or kind in ("primary", "wa")) else "normal"), padx=padx, pady=pady,
+                     highlightthickness=0 if filled else 1, highlightbackground=C["border"])
+        if image is not None:
+            b.configure(image=image, compound="right")
+            b.image = image
         b._enabled = True
-        b._bg, b._hover = bg, hover
+        b._bg, b._hover = on_bg, hov
         b.bind("<Enter>", lambda e: b._enabled and b.configure(bg=b._hover))
         b.bind("<Leave>", lambda e: b.configure(bg=b._bg))
         b.bind("<Button-1>", lambda e: b._enabled and cmd())
 
         def set_enabled(on):
             b._enabled = on
-            b.configure(fg=C["accent"] if on else "#b9aed3", cursor="hand2" if on else "arrow")
+            b._bg = on_bg if on else off_bg
+            b.configure(bg=b._bg, fg=on_fg if on else off_fg, cursor="hand2" if on else "arrow")
         b.set_enabled = set_enabled
         return b
 
@@ -758,22 +775,30 @@ def run_gui():
     ff_ok = find_ffmpeg() is not None
     badges = tk.Frame(header, bg=C["bg"])
     badges.pack(side="left")
-    tk.Label(badges, text="🎁 مجاني • بدون إعلانات", bg=C["accent"], fg="white", font=F(10, "bold"),
-             padx=10, pady=3).pack(fill="x")
-    if not PDF_ONLY:
-        tk.Label(badges, text="🛡 تم تأمين البرنامج", bg=C["card2"], fg=C["ok"], font=F(9),
-                 padx=10, pady=3).pack(fill="x", pady=(4, 0))
-        tk.Label(badges, text=("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود"),
-                 bg=C["card2"], fg=C["ok"] if ff_ok else C["warn"], font=F(9), padx=10, pady=3).pack(fill="x", pady=(4, 0))
-    else:
-        tk.Label(badges, text="🔒 الصور بتفضل على جهازك", bg=C["card2"], fg=C["ok"], font=F(9),
-                 padx=10, pady=3).pack(fill="x", pady=(4, 0))
+    chips = tk.Frame(badges, bg=C["bg"])
+    chips.pack(anchor="w")
+
+    def share_app():
+        import urllib.parse
+        import webbrowser
+        msg = ("🎁 برنامج «مبروك» مجاني وبدون إعلانات\n"
+               "⬇ تنزيل فيديوهات من يوتيوب وأي موقع\n📄 تحويل الصور لـ PDF زي السكانر\n"
+               "نزّله من هنا: https://mmm8397911-pixel.github.io/video-downloader/dl")
+        webbrowser.open("https://wa.me/?text=" + urllib.parse.quote(msg))
+
+    tk.Label(chips, text="🎁 مجاني • بدون إعلانات", bg=C["accent"], fg="white", font=F(10, "bold"),
+             padx=12, pady=5).pack(side="right")
+    flat_btn(chips, "📤 شارك البرنامج", share_app, kind="wa", size=10, padx=12, pady=5).pack(side="right", padx=(0, 8))
+    small_txt = ("🛡 تم تأمين البرنامج   •   " + ("✔ ffmpeg جاهز" if ff_ok else "⚠ ffmpeg غير موجود")
+                 if not PDF_ONLY else "🔒 الصور بتفضل على جهازك")
+    tk.Label(badges, text=small_txt, bg=C["bg"], fg=C["ok"] if (ff_ok or PDF_ONLY) else C["warn"],
+             font=F(9)).pack(anchor="e", pady=(5, 0))
 
     # ---------- التبويبات: تنزيل فيديو / تحويل صور لـ PDF ----------
     tabbar = tk.Frame(root, bg=C["bg"], padx=24)
     if not PDF_ONLY:
         tabbar.pack(fill="x", pady=(0, 10))
-    tabs_wrap = tk.Frame(tabbar, bg=C["card2"], padx=5, pady=5)
+    tabs_wrap = tk.Frame(tabbar, bg=C["bg"])
     tabs_wrap.pack(fill="x")
     pages_frames, tab_btns = {}, {}
     sub_lbl = htxt.winfo_children()[1]
@@ -788,10 +813,10 @@ def run_gui():
         pages_frames[name].pack(fill="both", expand=True)
         for k, b in tab_btns.items():
             on = k == name
-            b._bg = "#ffffff" if on else C["card2"]
-            b._hover = C["card2"]
-            b.configure(bg=b._bg, fg=C["accent"] if on else C["muted"],
-                        highlightbackground=C["accent"] if on else C["card2"])
+            b._bg = C["accent"] if on else "#ffffff"
+            b._hover = C["accent_h"] if on else C["card2"]
+            b.configure(bg=b._bg, fg="white" if on else C["muted"],
+                        highlightbackground=C["accent"] if on else C["border"])
         sub_lbl.configure(text=SUBTITLES[name])
 
     for key, text in (("video", "⬇   تنزيل فيديو"), ("pdf", "🖼   تحويل صور لـ PDF")):
@@ -848,11 +873,11 @@ def run_gui():
     def paint_chips():
         for name, w in chip_widgets.items():
             sel = quality.get() == name
-            w._bg = "#ffffff" if sel else C["card2"]
-            w._hover = C["card2"]
-            w.configure(bg=w._bg, fg=C["accent"] if sel else C["muted"],
+            w._bg = C["accent"] if sel else C["card2"]
+            w._hover = C["accent_h"] if sel else C["ghost_h"]
+            w.configure(bg=w._bg, fg="white" if sel else C["text"],
                         highlightbackground=C["accent"] if sel else C["card2"],
-                        font=F(10, "bold" if sel else "normal"))
+                        font=F(11, "bold" if sel else "normal"))
 
     for name in QUALITIES:
         def pick(n=name):
@@ -1079,54 +1104,87 @@ def run_gui():
     o.pack(fill="x")
     irow = tk.Frame(imgs, bg=C["card"])
     irow.pack(fill="x", pady=(0, 8))
-    lst_wrap = tk.Frame(imgs, bg=C["card"])
-    lst_wrap.pack(fill="x")
-    preview = tk.Label(lst_wrap, bg=C["card2"], fg=C["muted"], text="معاينة", width=16, height=6, font=F(9))
-    preview.pack(side="left", padx=(0, 10))
-    lst = tk.Listbox(lst_wrap, height=5, bg=C["card2"], fg=C["text"], relief="flat", font=F(10),
-                     selectbackground=C["accent"], selectforeground="white", activestyle="none",
-                     highlightthickness=1, highlightbackground=C["border"], highlightcolor=C["accent"],
-                     justify="right", exportselection=False)
-    lst.pack(side="right", fill="both", expand=True)
+    # ---- الصور: صور مصغّرة كبيرة جنب بعض (دوسة تختار، دوستين تفتح القص)
+    TH = 150
+    strip_wrap = tk.Frame(imgs, bg=C["card2"], highlightthickness=1, highlightbackground=C["border"])
+    strip_wrap.pack(fill="x")
+    strip = tk.Canvas(strip_wrap, bg=C["card2"], height=TH + 64, highlightthickness=0)
+    strip.pack(fill="x")
+    sbar = ttk.Scrollbar(strip_wrap, orient="horizontal", command=strip.xview)
+    strip.configure(xscrollcommand=sbar.set)
+    tiles = tk.Frame(strip, bg=C["card2"])
+    strip.create_window(0, 0, window=tiles, anchor="nw")
+    empty_lbl = tk.Label(strip, text="🖼   دوس «➕ إضافة صور» واختار صور الورق أو البطاقة",
+                         bg=C["card2"], fg=C["muted"], font=F(12))
+    sel_state = {"i": None}
+    thumb_cache = {}
+
+    def _sync_scroll(_e=None):
+        strip.configure(scrollregion=(0, 0, max(tiles.winfo_reqwidth(), strip.winfo_width()), TH + 64))
+        if tiles.winfo_reqwidth() > strip.winfo_width() > 10:
+            sbar.pack(fill="x")
+        else:
+            sbar.pack_forget()
+        # الصور تبدأ من اليمين (عربي)
+        strip.coords(strip.find_all()[0], max(0, strip.winfo_width() - tiles.winfo_reqwidth()), 0)
+        empty_lbl.place(relx=.5, rely=.5, anchor="center") if not pdf_items else empty_lbl.place_forget()
+    tiles.bind("<Configure>", _sync_scroll)
+    strip.bind("<Configure>", _sync_scroll)
+    strip.bind("<MouseWheel>", lambda e: strip.xview_scroll(-1 if e.delta > 0 else 1, "units"))
+    strip.bind("<Shift-MouseWheel>", lambda e: strip.xview_scroll(-1 if e.delta > 0 else 1, "units"))
+
+    def thumb(i):
+        from PIL import ImageTk
+        pth, rot, q_ = pdf_items[i]
+        key = (pth, rot, tuple(map(tuple, q_)) if q_ else None, p_crop.get(), p_enh.get())
+        if key not in thumb_cache:
+            im = _open_image(pth)
+            im.thumbnail((900, 900))
+            im = apply_crop(im, q_, p_crop.get())
+            if rot:
+                im = im.rotate(-rot, expand=True)
+            im.thumbnail((TH, TH))
+            thumb_cache[key] = ImageTk.PhotoImage(enhance_for_print(im, p_enh.get()))
+        return thumb_cache[key]
+
+    def select(i):
+        sel_state["i"] = i
+        for k, t in enumerate(tiles.winfo_children()):
+            on = k == i
+            t.configure(highlightbackground=C["accent"] if on else C["border"], highlightthickness=3 if on else 1)
+
+    def show_preview(*_):
+        for w in tiles.winfo_children():
+            w.destroy()
+        for i, (pth, rot, q_) in enumerate(pdf_items):
+            t = tk.Frame(tiles, bg="white", highlightthickness=1, highlightbackground=C["border"], cursor="hand2")
+            t.pack(side="right", padx=6, pady=6)
+            try:
+                lb = tk.Label(t, image=thumb(i), bg="white", width=TH, height=TH)
+            except Exception:  # noqa
+                lb = tk.Label(t, text="مش قادر أفتح\nالصورة دي", bg="white", fg=C["muted"], width=18, height=8)
+            lb.pack(padx=4, pady=(4, 0))
+            cap = f"{i + 1}" + ("   ✂" if q_ else "") + (f"   ↻{rot}°" if rot else "")
+            tk.Label(t, text=cap, bg="white", fg=C["text"], font=F(10, "bold")).pack(pady=(2, 4))
+            for w in (t, lb, *t.winfo_children()):
+                w.bind("<Button-1>", lambda e, i=i: select(i))
+                w.bind("<Double-Button-1>", lambda e, i=i: (select(i), crop_editor()))
+        select(sel_state["i"] if sel_state["i"] is not None and sel_state["i"] < len(pdf_items) else None)
+        tiles.update_idletasks()
+        _sync_scroll()
 
     def refresh(sel=None):
-        lst.delete(0, "end")
-        for i, (pth, rot, q_) in enumerate(pdf_items, 1):
-            lst.insert("end", f"{i}.  {os.path.basename(pth)}" + (f"   ↻{rot}°" if rot else "")
-                       + ("   ✂" if q_ else ""))
         if pdf_items:
-            sel = 0 if sel is None else max(0, min(sel, len(pdf_items) - 1))
-            lst.selection_set(sel)
-            lst.see(sel)
+            sel_state["i"] = 0 if sel is None else max(0, min(sel, len(pdf_items) - 1))
+        else:
+            sel_state["i"] = None
         pdf_count.configure(text=f"{len(pdf_items)} صورة")
         make_btn.set_enabled(bool(pdf_items) and not pdf_state["busy"])
         pdf_state["last"] = None
         show_preview()
 
     def cur():
-        s_ = lst.curselection()
-        return s_[0] if s_ else None
-
-    def show_preview(*_):
-        i = cur()
-        if i is None:
-            preview.configure(image="", text="معاينة")
-            return
-        try:
-            from PIL import ImageTk
-            im = _open_image(pdf_items[i][0])
-            im.thumbnail((900, 900))
-            im = apply_crop(im, pdf_items[i][2], p_crop.get())
-            if pdf_items[i][1]:
-                im = im.rotate(-pdf_items[i][1], expand=True)
-            im.thumbnail((110, 110))
-            im = enhance_for_print(im, p_enh.get())
-            ph = ImageTk.PhotoImage(im)
-            pdf_state["thumb"] = ph
-            preview.configure(image=ph, text="", width=120, height=118)
-        except Exception:  # noqa
-            preview.configure(image="", text="مش قادر أفتح\nالصورة دي")
-    lst.bind("<<ListboxSelect>>", show_preview)
+        return sel_state["i"]
 
     def add_images():
         paths = filedialog.askopenfilenames(
@@ -1287,7 +1345,6 @@ def run_gui():
         win.update_idletasks()
         win.geometry(f"+{max(0, (sw - win.winfo_width()) // 2)}+{max(0, (sh_ - win.winfo_height()) // 3)}")
 
-    lst.bind("<Double-Button-1>", lambda e: crop_editor())
 
     def clear_all():
         if pdf_items and messagebox.askyesno(APP_NAME, "تمسح كل الصور؟"):
@@ -1306,20 +1363,23 @@ def run_gui():
     o.pack(fill="x")
 
     def seg(parent, label, values, default, on_change=None):
+        r_ = len(parent.grid_slaves(column=1))
+        parent.grid_columnconfigure(0, weight=1)
+        tk.Label(parent, text=label, bg=C["card"], fg=C["text"], font=F(11, "bold"),
+                 anchor="e").grid(row=r_, column=1, sticky="e", padx=(0, 4), pady=4)
         row = tk.Frame(parent, bg=C["card"])
-        row.pack(fill="x", pady=2)
-        tk.Label(row, text=label, bg=C["card"], fg=C["muted"], font=F(10), anchor="e").pack(side="right", padx=(0, 10))
+        row.grid(row=r_, column=0, sticky="e", pady=4)
         var = tk.StringVar(value=default)
         ws = {}
 
         def paint():
             for v, w in ws.items():
                 on = var.get() == v
-                w._bg = "#ffffff" if on else C["card2"]
-                w._hover = C["card2"]
-                w.configure(bg=w._bg, fg=C["accent"] if on else C["muted"],
+                w._bg = C["accent"] if on else C["card2"]
+                w._hover = C["accent_h"] if on else C["ghost_h"]
+                w.configure(bg=w._bg, fg="white" if on else C["text"],
                             highlightbackground=C["accent"] if on else C["card2"],
-                            font=F(10, "bold" if on else "normal"))
+                            font=F(11, "bold" if on else "normal"))
 
         for v in values:
             def pick(v=v):
@@ -1328,31 +1388,47 @@ def run_gui():
                 pdf_state["last"] = None
                 if on_change:
                     on_change()
-            w = flat_btn(row, v, pick, padx=12, pady=3)
+            w = flat_btn(row, v, pick, padx=12, pady=5, size=11)
             w.pack(side="right", padx=(0, 6))
             ws[v] = w
         paint()
         return var
 
-    p_crop = seg(popts, "قص زي السكانر:", ["تلقائي", "بدون قص"], "تلقائي", lambda: show_preview())
-    p_q = seg(popts, "الجودة:", list(PDF_QUALITY), "عالية جدًا")
-    p_enh = seg(popts, "تحسين للطباعة:", ["ورق ملوّن", "أبيض وأسود", "بدون"], "ورق ملوّن", show_preview)
-    p_size = seg(popts, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة", "بطاقة شخصية"], "A4")
-    p_or = seg(popts, "الاتجاه:", ["تلقائي", "طولي", "عرضي"], "تلقائي")
-    p_m = seg(popts, "الهوامش:", list(PDF_MARGINS), "صغيرة")
+    cols = tk.Frame(popts, bg=C["card"])
+    cols.pack(fill="x")
+    colR = tk.Frame(cols, bg=C["card"])
+    colL = tk.Frame(cols, bg=C["card"])
+    col_sep = tk.Frame(cols, bg=C["border"], width=1)
+
+    def layout_cols(wide):
+        for w in (colR, col_sep, colL):
+            w.pack_forget()
+        if wide:   # عمودين جنب بعض
+            colR.pack(side="right", fill="x", expand=True, anchor="n")
+            col_sep.pack(side="right", fill="y", padx=14)
+            colL.pack(side="right", fill="x", expand=True, anchor="n")
+        else:      # عمود واحد
+            colR.pack(side="top", fill="x")
+            colL.pack(side="top", fill="x")
+    layout_cols(False)
+    p_crop = seg(colR, "قص زي السكانر:", ["تلقائي", "بدون قص"], "تلقائي", lambda: show_preview())
+    p_q = seg(colR, "الجودة:", list(PDF_QUALITY), "عالية جدًا")
+    p_enh = seg(colR, "تحسين للطباعة:", ["ورق ملوّن", "أبيض وأسود", "بدون"], "ورق ملوّن", show_preview)
+    p_size = seg(colL, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة", "بطاقة شخصية"], "A4")
+    p_or = seg(colL, "الاتجاه:", ["تلقائي", "طولي", "عرضي"], "تلقائي")
+    p_m = seg(colL, "الهوامش:", list(PDF_MARGINS), "صغيرة")
 
     tk.Frame(pdfb, bg=C["bg"], height=8).pack()
     pact = tk.Frame(pdfb, bg=C["bg"])
     pact.pack(fill="x")
-    make_btn = flat_btn(pact, "📄   اعمل PDF", lambda: make_pdf(), bg=C["accent"], fg="white",
-                        hover=C["accent_h"], size=14, bold=True, pady=9)
+    make_btn = flat_btn(pact, "📄   اعمل PDF", lambda: make_pdf(), kind="primary", size=15, bold=True, pady=11)
     make_btn.pack(side="right", fill="x", expand=True)
     open_btn = flat_btn(pact, "↗  افتح المجلد", lambda: pdf_state["last"] and open_folder(os.path.dirname(pdf_state["last"])),
-                        size=12, pady=9, padx=16)
+                        size=12, pady=11, padx=16, kind="ghost")
     open_btn.pack(side="left", padx=(0, 8))
     open_btn.set_enabled(False)
     view_btn = flat_btn(pact, "📄  افتح الملف", lambda: pdf_state["last"] and open_file(pdf_state["last"]),
-                        size=12, pady=9, padx=16)
+                        size=12, pady=11, padx=16, kind="ghost")
     view_btn.pack(side="left", padx=(0, 8))
     view_btn.set_enabled(False)
 
@@ -1369,7 +1445,11 @@ def run_gui():
             open_folder(os.path.dirname(pdf_state["last"]))
             messagebox.showinfo(APP_NAME, "واتساب بيفتح دلوقتي.\n\n"
                                 "اسحب ملف الـ PDF من الفولدر اللي اتفتح وحطه في المحادثة.")
-    wa_btn = flat_btn(pact, "🟢  واتساب", to_whatsapp, size=12, pady=9, padx=16)
+    try:
+        wa_img = tk.PhotoImage(file=resource("assets/wa-22.png"))
+    except Exception:  # noqa
+        wa_img = None
+    wa_btn = flat_btn(pact, "  ابعت واتساب", to_whatsapp, size=12, pady=11, padx=18, kind="wa", image=wa_img)
     wa_btn.pack(side="left", padx=(0, 8))
     wa_btn.set_enabled(False)
     make_btn.set_enabled(False)
@@ -1442,8 +1522,28 @@ def run_gui():
         root.update_idletasks()
         req.append(root.winfo_reqheight())
     h = min(max(req), root.winfo_screenheight() - 80)
-    root.geometry(f"820x{h}")
-    root.minsize(700, min(h, 600))
+    W0 = min(1180, root.winfo_screenwidth() - 60)
+    root.geometry(f"{W0}x{h}")
+    root.minsize(780, min(h, 600))
+
+    def center_content(e=None):
+        if e is not None and e.widget is not root:
+            return
+        w_ = root.winfo_width()
+        pad = max(24, (w_ - 1180) // 2)
+        for fr in (header, tabbar, body, pdfb, ubar):
+            fr.configure(padx=pad)
+        wide = w_ >= 1120
+        if lay_state.get("wide") != wide:
+            lay_state["wide"] = wide
+            layout_cols(wide)
+            badges.pack_forget()
+            if wide:
+                badges.pack(side="left")
+            else:
+                badges.pack(side="bottom", anchor="w", before=logo, fill="x", pady=(6, 0))
+    lay_state = {}
+    root.bind("<Configure>", center_content, add="+")
 
     if not PDF_ONLY:
         root.bind("<Control-Return>", lambda e: start())
