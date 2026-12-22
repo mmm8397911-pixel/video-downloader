@@ -346,11 +346,27 @@ footer b{color:var(--navy)}
 /* الشعار أكبر */
 .topband .brand img,nav .brand img{width:68px!important;height:68px!important;border-radius:18px!important;background:#fff;box-shadow:0 10px 24px -12px rgba(42,74,140,.55)!important}
 .topband .brand,nav .brand{font-size:24px!important;gap:14px!important}
+
+/* برامج مبروك فوق خالص، وشريط «مجاني» تحته */
+.fb2{border-radius:999px;margin:0 auto 6px;max-width:max-content;padding:6px 18px!important;border:1px solid #e6eaf2}
+.topband nav{padding-top:18px!important}
+
+/* طريقة التنزيل + مهم تعرفه */
+.inl{width:34px;height:34px;vertical-align:middle;border-radius:9px;box-shadow:0 4px 10px -6px rgba(42,74,140,.5)}
+.how3,.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.trust{grid-template-columns:repeat(2,1fr)}
+.h3c,.tc{background:rgba(255,255,255,.88);border:1px solid #e3e8f2;border-radius:18px;padding:18px 20px;box-shadow:0 10px 26px -18px rgba(42,74,140,.35)}
+.h3c b,.tc b{display:block;color:var(--ink);font-size:19px;margin:6px 0}
+.h3c ol{margin:0;padding-inline-start:20px;color:#41507a;line-height:2}
+.hi,.ti2{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:24px;background:linear-gradient(135deg,#fff6d9,#fde7a4)}
+.tc p{margin:0;color:#41507a;line-height:1.9;font-size:15px}
+.tc a{color:#2f7fd6}
+.tm{text-align:center;color:#7a86a5;font-size:13px;margin-top:14px}
+@media(max-width:820px){.how3,.trust{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="topband">
-<div class="freebar"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
 <div class="wrap">
   <nav>
     <a class="brand" href="#"><img src="icon.png" alt="">برامج <b class="bn">مبروك</b></a>
@@ -358,8 +374,11 @@ footer b{color:var(--navy)}
       <a href="#apps">البرامج</a>
       <a href="pdf/">تحويل الصور لـ PDF</a>
       <a href="#video">تنزيل الفيديوهات</a>
+      <a href="#install">طريقة التنزيل</a>
     </div>
   </nav>
+<div class="freebar fb2"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
+
   <section class="apps" id="apps">
     <h2 class="apps-t">اختار البرنامج اللي <span>محتاجه</span></h2>
     <p class="apps-s">مجانية • بدون إعلانات • بدون تسجيل</p>
@@ -437,6 +456,28 @@ footer b{color:var(--navy)}
   
 
   
+
+  <section id="install">
+    <h2>طريقة التنزيل كتطبيق</h2>
+    <p class="sub">برنامج الـ PDF بيتثبّت على جهازك من المتصفح من غير ملف تسطيب، وبتظهرلك أيقونة مبروك دي على الشاشة <img src="icon.png" alt="" class="inl"></p>
+    <div class="how3">
+      <div class="h3c"><span class="hi">📱</span><b>آيفون</b><ol><li>افتح صفحة البرنامج من <b>Safari</b></li><li>دوس زرار المشاركة ⬆</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
+      <div class="h3c"><span class="hi">🤖</span><b>أندرويد</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b></li><li>دوس «تثبيت التطبيق» أو ⋮</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
+      <div class="h3c"><span class="hi">💻</span><b>الكمبيوتر</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b> أو <b>Edge</b></li><li>دوس ⋮ ثم «حفظ ومشاركة»</li><li>اختار «تثبيت الصفحة كتطبيق»</li></ol></div>
+    </div>
+    <div style="text-align:center;margin-top:16px"><a class="btn btn-main" href="pdf/">افتح برنامج الـ PDF</a></div>
+  </section>
+
+  <section id="trust">
+    <h2>مهم تعرفه</h2>
+    <div class="trust">
+      <div class="tc"><span class="ti2">⚖️</span><b>الاستخدام القانوني</b><p>نزّل بس المحتوى اللي من حقك: محتواك الشخصي، أو المتاح برخصة تسمح بالتنزيل، أو اللي صاحبه أذن بيه. والتزم بشروط استخدام كل موقع. المستخدم مسؤول عن طريقة استخدامه للبرنامج.</p></div>
+      <div class="tc"><span class="ti2">🧩</span><b>شغل أصلي ومفتوح</b><p>البرنامج معمول من الصفر، ومبني على أدوات مفتوحة المصدر مسموح استخدامها مجانًا: <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> و<a href="https://ffmpeg.org">FFmpeg</a> و<a href="https://python-pillow.org">Pillow</a>. والكود بتاعنا كله مفتوح على <a class="gh-link" href="#">GitHub</a> لأي حد يراجعه.</p></div>
+      <div class="tc"><span class="ti2">🔒</span><b>خصوصيتك</b><p>الصور بتتحوّل لـ PDF على جهازك ومابتترفعش على أي سيرفر. ومفيش تسجيل ولا إعلانات، ومش بنجمع اسمك ولا رقمك ولا ملفاتك.</p></div>
+      <div class="tc"><span class="ti2">🛡</span><b>محتوى نظيف</b><p>فلتر دائم بيرفض المواقع غير اللائقة وبيتخطى الفيديوهات المصنفة +18، ومالوش زرار يقفله.</p></div>
+    </div>
+    <p class="tm">يوتيوب وفيسبوك وواتساب وباقي الأسماء علامات تجارية ملك أصحابها. «برامج مبروك» مش تابعة لأي منهم ولا معتمدة منهم.</p>
+  </section>
 
   <section>
     <div class="final">
