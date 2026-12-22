@@ -227,6 +227,29 @@
   .final h2{color:var(--navy)!important}
   .final .sub{color:#4d5a7c!important}
   .final .pill{background:var(--yellow)!important;color:var(--navy)!important}
+
+/* برامج مبروك: كارتين */
+.apps{padding:10px 0 26px}
+.apps-t{text-align:center;font-size:34px;color:var(--navy);margin:6px 0 2px}
+.apps-t span{background:var(--navy);color:var(--yellow);padding:0 16px;border-radius:999px}
+.apps-s{text-align:center;color:#4d5a7c;margin:8px 0 18px}
+.apps-g{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.appc{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border:1px solid #e1e6ef;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(28,53,112,.10);display:flex;flex-direction:column;transition:transform .15s}
+.appc:hover{transform:translateY(-3px)}
+.shot{background:linear-gradient(135deg,#dcebfb,#f7efe0);padding:18px 18px 0;height:230px;overflow:hidden;display:flex;justify-content:center}
+.shot img{width:100%;max-width:520px;border-radius:12px 12px 0 0;box-shadow:0 6px 20px rgba(28,53,112,.18);object-fit:cover;object-position:top}
+.appc-b{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.appc-h{display:flex;align-items:center;gap:12px}
+.appc-h b{display:block;font-size:21px;color:var(--navy)}
+.appc-h small{color:#5b6788}
+.ai{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#fff;flex:none}
+.a-pdf{background:linear-gradient(135deg,#ef5350,#f59e0b)}
+.a-vid{background:linear-gradient(135deg,#2f9be6,#1c3570)}
+.appc-b p{margin:0;color:#33405f;line-height:1.8}
+.appc .ok{background:#eaf7ef;color:#16794a;border-radius:10px;padding:6px 10px;font-size:14px}
+.appc .btn{align-self:stretch;text-align:center;margin-top:auto}
+.appc .hint{font-size:13px;color:#6b7591}
+@media(max-width:820px){.apps-g{grid-template-columns:1fr}.apps-t{font-size:28px}.shot{height:190px}}
 </style>
 </head>
 <body>
@@ -243,11 +266,32 @@
       <a class="gh-link" href="#">GitHub</a>
     </div>
   </nav>
-  <div class="switch">
-    <a href="./" class="on">⬇ تنزيل فيديو</a>
-    <a href="pdf/">🖼 تحويل صور لـ PDF</a>
-  </div>
-
+  <section class="apps" id="apps">
+    <h2 class="apps-t">برامج <span>مبروك</span></h2>
+    <p class="apps-s">مجانية • بدون إعلانات • بدون تسجيل</p>
+    <div class="apps-g">
+      <div class="appc">
+        <div class="shot"><img src="shot-pdf.png" alt="صورة برنامج تحويل الصور لـ PDF" loading="lazy"></div>
+        <div class="appc-b">
+          <div class="appc-h"><span class="ai a-pdf">📄</span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div></div>
+          <p>صوّر الورق بالموبايل، وهو يقصّه ويعدّله ويطلعه PDF جاهز للطباعة. وفيه وضع <b>البطاقة الشخصية</b> على A4، وإرسال على <b>واتساب</b>.</p>
+          <div class="ok">✔ شغال على الموبايل والآيفون واللاب، من غير تسطيب</div>
+          <a class="btn btn-main" href="pdf/">افتح البرنامج</a>
+          <span class="hint">💡 تقدر تثبّته كتطبيق: من قايمة المتصفح اختار «تثبيت» أو «إضافة للشاشة الرئيسية»</span>
+        </div>
+      </div>
+      <div class="appc">
+        <div class="shot"><img src="shot-video.png" alt="صورة برنامج تنزيل الفيديوهات" loading="lazy"></div>
+        <div class="appc-b">
+          <div class="appc-h"><span class="ai a-vid">⬇</span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
+          <p>نزّل فيديو، أو قائمة تشغيل كاملة، بأي جودة لحد أعلى جودة، أو الصوت بس MP3. ومتأمّن ضد المواقع غير اللائقة.</p>
+          <div class="ok">✔ برنامج لويندوز 10 / 11، وبيتحدّث لوحده بإذنك</div>
+          <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+          <span class="hint">💡 على أجهزة الشغل ممكن برنامج الحماية يمنعه، نزّله على جهاز البيت</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <header class="hero">
     <div>
