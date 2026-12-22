@@ -369,21 +369,29 @@ footer b{color:var(--navy)}
 /* الاسم على أقصى اليمين خالص */
 .topband nav{width:100vw;max-width:none;margin-inline:calc(50% - 50vw)!important;padding-inline:28px!important;box-sizing:border-box}
 
+
+/* شريط التنقل الثابت فوق في كل الصفحات */
+.mbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6eaf2;box-shadow:0 6px 20px -16px rgba(42,74,140,.5)}
+.mbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 24px}
+.mbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2a4a8c;font-weight:800;font-size:21px;white-space:nowrap;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mbrand b{background:linear-gradient(135deg,#f9d976,#e6b422);color:#2a4a8c;padding:0 10px;border-radius:999px}
+.mbrand img{width:46px;height:46px;border-radius:13px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55)}
+.mlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mlinks::-webkit-scrollbar{display:none}
+.mlinks a{white-space:nowrap;padding:7px 14px;border-radius:999px;text-decoration:none;color:#41507a;font-weight:600;font-size:15px}
+.mlinks a:hover{background:#f1f5fb}
+.mlinks a.on{background:linear-gradient(135deg,#f9d976,#e6b422);color:#2a4a8c}
+@media(max-width:760px){.mbar-in{flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px}.mbrand{justify-content:flex-start;font-size:19px}.mbrand img{width:38px;height:38px}.mlinks a{font-size:14px;padding:6px 12px}}
 </style>
 </head>
 <body>
+<header class="mbar"><div class="mbar-in">
+  <a class="mbrand" href="./"><span>برامج <b>مبروك</b></span><img src="icon.png" alt=""></a>
+  <nav class="mlinks"><a href="./" class="on">الرئيسية</a><a href="pdf/">تحويل الصور لـ PDF</a><a href="#video">تنزيل الفيديوهات</a><a href="#install">طريقة التنزيل</a><a href="about/">حول</a></nav>
+</div></header>
+
 <div class="topband">
 <div class="wrap">
-  <nav>
-    <a class="brand" href="#"><span>برامج <b class="bn">مبروك</b></span><img src="icon.png" alt=""></a>
-    <div class="links">
-      <a href="#apps">البرامج</a>
-      <a href="pdf/">تحويل الصور لـ PDF</a>
-      <a href="#video">تنزيل الفيديوهات</a>
-      <a href="#install">طريقة التنزيل</a>
-      <a href="about/">حول</a>
-    </div>
-  </nav>
 <div class="freebar fb2"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك • 🎓 آمن للطلاب</div>
 
   <section class="apps" id="apps">
