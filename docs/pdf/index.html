@@ -147,6 +147,7 @@
     #printArea{display:block!important}
     #printArea img{display:block;width:100%;height:auto;page-break-after:always;break-after:page}
     #printArea img:last-child{page-break-after:auto;break-after:auto}
+    #printArea.card img{width:210mm;height:297mm}
   }
   @media (max-width:560px){.bar .info{display:none}.acts{flex:1}.acts .btn{flex:1}}
   .switch{background:#f6f1ff!important}
@@ -201,7 +202,8 @@
       <div class="opt"><label>قص زي السكانر</label>
         <div class="seg" data-k="crop"><button data-v="auto" class="on">تلقائي</button><button data-v="none">بدون قص</button></div></div>
       <div class="opt"><label>حجم الصفحة</label>
-        <div class="seg" data-k="size"><button data-v="a4" class="on">A4</button><button data-v="letter">Letter</button><button data-v="fit">بحجم الصورة</button></div></div>
+        <div class="seg" data-k="size"><button data-v="a4" class="on">A4</button><button data-v="letter">Letter</button><button data-v="fit">بحجم الصورة</button><button data-v="card">🪪 بطاقة شخصية</button></div>
+        <div class="hint" id="cardHint" style="display:none;font-size:13px;color:var(--muted);margin-top:6px">كل صورتين (وش وضهر) على ورقة A4 واحدة، بالمقاس الحقيقي للبطاقة 8.5 × 5.4 سم.</div></div>
       <div class="opt"><label>اتجاه الصفحة</label>
         <div class="seg" data-k="orient"><button data-v="auto" class="on">تلقائي</button><button data-v="p">طولي</button><button data-v="l">عرضي</button></div></div>
       <div class="opt"><label>الهوامش</label>
@@ -263,6 +265,7 @@
       opts[seg.dataset.k] = b.dataset.v;
       invalidate();
       if (seg.dataset.k === "enhance" || seg.dataset.k === "crop") render();
+      if (seg.dataset.k === "size") $("cardHint").style.display = b.dataset.v === "card" ? "" : "none";
     });
   });
   $("fname").addEventListener("input", invalidate);
@@ -573,6 +576,30 @@
   function indexOf(id) { for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return i; return -1; }
   function move(from, to) { var x = pages.splice(from, 1)[0]; pages.splice(to, 0, x); }
 
+  // ---------- بطاقة شخصية: كل صورتين على ورقة A4 بالمقاس الحقيقي ----------
+  var CARD_DPI = 300;
+  function mm(v) { return Math.round(v / 25.4 * CARD_DPI); }
+  function cardSheet(canvases) {
+    var W = mm(210), H = mm(297), cw = mm(85.6), ch = mm(54), gap = mm(15);
+    var sh = document.createElement("canvas"); sh.width = W; sh.height = H;
+    var g = sh.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    var y = mm(30);
+    canvases.forEach(function (c) {
+      var src = c;
+      if (c.height > c.width) { // البطاقة لازم تبقى بالعرض
+        src = document.createElement("canvas"); src.width = c.height; src.height = c.width;
+        var r = src.getContext("2d"); r.translate(src.width, 0); r.rotate(Math.PI / 2); r.drawImage(c, 0, 0);
+      }
+      var x = (W - cw) / 2;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(src, x, y, cw, ch);
+      g.strokeStyle = "#c8c8c8"; g.lineWidth = 2; g.strokeRect(x, y, cw, ch);
+      y += ch + gap;
+    });
+    return sh;
+  }
+  function cardGroups() { var out = []; for (var i = 0; i < pages.length; i += 2) out.push(pages.slice(i, i + 2)); return out; }
+
   // ---------- عمل ملف PDF ----------
   var SIZES = { a4: [595.28, 841.89], letter: [612, 792] };
   // [أقصى طول للصورة بالبكسل، جودة JPEG]. "عالية جدًا" = دقة الصورة الأصلية كاملة
@@ -596,7 +623,11 @@
     obj(2, function () { put("<< /Type /Pages /Count " + n + " /Kids [" + kids.join(" ") + "] >>"); });
     imgs.forEach(function (im, i) {
       var pn = 3 + i * 3, cn = pn + 1, xn = pn + 2, pw, ph;
-      if (opts.size === "fit") {
+      if (im.full) {
+        pw = SIZES.a4[0]; ph = SIZES.a4[1];
+        var cfull = "q " + f(pw) + " 0 0 " + f(ph) + " 0 0 cm /Im0 Do Q";
+        im._content = cfull;
+      } else if (opts.size === "fit") {
         var s = 72 / 300; pw = im.w * s + margin * 2; ph = im.h * s + margin * 2;
       } else {
         var sz = SIZES[opts.size], land = opts.orient === "l" || (opts.orient === "auto" && im.w > im.h);
@@ -604,7 +635,7 @@
       }
       var aw = pw - margin * 2, ah = ph - margin * 2, k = Math.min(aw / im.w, ah / im.h);
       var dw = im.w * k, dh = im.h * k, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
-      var content = "q " + f(dw) + " 0 0 " + f(dh) + " " + f(dx) + " " + f(dy) + " cm /Im0 Do Q";
+      var content = im._content || ("q " + f(dw) + " 0 0 " + f(dh) + " " + f(dx) + " " + f(dy) + " cm /Im0 Do Q");
       obj(pn, function () {
         put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + f(pw) + " " + f(ph) + "] " +
             "/Resources << /XObject << /Im0 " + xn + " 0 R >> >> /Contents " + cn + " 0 R >>");
@@ -647,6 +678,22 @@
     if (lastPdf) return Promise.resolve(lastPdf);
     var q = QUAL[opts.quality], out = [], i = 0;
     busy(true, "جاري التحويل... 0 من " + pages.length);
+    if (opts.size === "card") {
+      var groups = cardGroups(), gi = 0;
+      var cstep = function () {
+        if (gi >= groups.length) {
+          lastPdf = new File([buildPdf(out)], fileName(), { type: "application/pdf" });
+          report("pdf"); busy(false); return lastPdf;
+        }
+        var sheet = cardSheet(groups[gi].map(function (p) { return drawProcessed(p, Math.min(q[0], 2000)); }));
+        return toJpeg(sheet, Math.max(q[1], 0.9)).then(function (jpg) {
+          out.push({ jpg: jpg, w: sheet.width, h: sheet.height, full: true });
+          gi++; $("busyTxt").textContent = "جاري التحويل... " + Math.min(gi * 2, pages.length) + " من " + pages.length;
+          return new Promise(function (r) { setTimeout(r, 0); }).then(cstep);
+        });
+      };
+      return cstep().catch(function (e) { busy(false); alert("حصلت مشكلة أثناء التحويل: " + e); return null; });
+    }
     function step() {
       if (i >= pages.length) {
         var bytes = buildPdf(out);
@@ -692,15 +739,20 @@
     if (!pages.length) return;
     var q = QUAL[opts.quality], area = $("printArea"), i = 0;
     area.innerHTML = "";
+    var card = opts.size === "card", groups = card ? cardGroups() : null;
+    area.classList.toggle("card", card);
+    var ps = $("pageStyle") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "pageStyle" }));
+    ps.textContent = card ? "@page{size:A4;margin:0}" : "";
     busy(true, "بجهّز الصفحات للطباعة...");
     report("print");
     (function next() {
-      if (i >= pages.length) {
+      if (i >= (card ? groups.length : pages.length)) {
         busy(false);
         setTimeout(function () { window.print(); }, 300);
         return;
       }
-      var c = drawProcessed(pages[i], Math.min(q[0], 2600));
+      var c = card ? cardSheet(groups[i].map(function (p) { return drawProcessed(p, 2000); }))
+                   : drawProcessed(pages[i], Math.min(q[0], 2600));
       c.toBlob(function (bl) {
         var im = new Image(); im.src = URL.createObjectURL(bl); area.appendChild(im);
         i++; setTimeout(next, 0);

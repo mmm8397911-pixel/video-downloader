@@ -575,6 +575,42 @@ def images_to_pdf(items, out_path, size="A4", orient="تلقائي", margin="ص�
             progress(i + 1, len(items))
         return canvas
 
+    if size == "بطاقة شخصية":
+        # كل صورتين (وش وضهر) على ورقة A4 طولي، بالمقاس الحقيقي للبطاقة 85.6 × 54 مم
+        mm = lambda v: round(v / 25.4 * 300)  # noqa
+        W, H, cw, ch, gap = mm(210), mm(297), mm(85.6), mm(54), mm(15)
+
+        def card(i):
+            path, rot = items[i][0], items[i][1]
+            quad = items[i][2] if len(items[i]) > 2 else None
+            im = apply_crop(_open_image(path), quad, crop)
+            if rot:
+                im = im.rotate(-rot, expand=True)
+            if im.height > im.width:
+                im = im.rotate(90, expand=True)
+            im = enhance_for_print(im.resize((cw, ch), Image.LANCZOS), enhance)
+            if progress:
+                progress(i + 1, len(items))
+            return im
+
+        def sheet(j):
+            from PIL import ImageDraw
+            canvas = Image.new("RGB", (W, H), "white")
+            d = ImageDraw.Draw(canvas)
+            y = mm(30)
+            for i in range(j, min(j + 2, len(items))):
+                x = (W - cw) // 2
+                canvas.paste(card(i), (x, y))
+                d.rectangle((x - 1, y - 1, x + cw, y + ch), outline=(200, 200, 200), width=2)
+                y += ch + gap
+            return canvas
+
+        first = sheet(0)
+        rest = (sheet(j) for j in range(2, len(items), 2))
+        first.save(out_path, "PDF", save_all=True, append_images=rest, resolution=300.0, quality=95,
+                   title=os.path.splitext(os.path.basename(out_path))[0])
+        return out_path
+
     first = page(0)
     rest = (page(i) for i in range(1, len(items)))
     first.save(out_path, "PDF", save_all=True, append_images=rest,
@@ -1301,7 +1337,7 @@ def run_gui():
     p_crop = seg(popts, "قص زي السكانر:", ["تلقائي", "بدون قص"], "تلقائي", lambda: show_preview())
     p_q = seg(popts, "الجودة:", list(PDF_QUALITY), "عالية جدًا")
     p_enh = seg(popts, "تحسين للطباعة:", ["ورق ملوّن", "أبيض وأسود", "بدون"], "ورق ملوّن", show_preview)
-    p_size = seg(popts, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة"], "A4")
+    p_size = seg(popts, "حجم الصفحة:", ["A4", "Letter", "بحجم الصورة", "بطاقة شخصية"], "A4")
     p_or = seg(popts, "الاتجاه:", ["تلقائي", "طولي", "عرضي"], "تلقائي")
     p_m = seg(popts, "الهوامش:", list(PDF_MARGINS), "صغيرة")
 
