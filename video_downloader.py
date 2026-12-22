@@ -1426,34 +1426,72 @@ def run_gui():
     def ui_progress(ver, pct):
         def f():
             show_bar()
-            ulbl.configure(text=f"✨ نسخة جديدة ({ver}) بتنزل في الخلفية… {pct}%")
+            ulbl.configure(text=f"🎁 تحديث جديد من مبروك ({ver}) بيتجهّز… {pct}%")
         root.after(0, f)
 
     def ui_ready(ver, path):
         def f():
             upd["path"] = path
             show_bar()
-            ulbl.configure(text=f"✨ النسخة الجديدة ({ver}) جاهزة • هتتحدّث لوحدها لما تقفل البرنامج")
+            ulbl.configure(text=f"🎁 تحديث جديد من مبروك ({ver}) جاهز")
             ubtn.pack(side="left")
             ulbl.pack_configure(padx=(10, 0))
+            ask_update(ver)
         root.after(0, f)
+
+    def ask_update(ver):
+        """رسالة: «تحديث جديد من مبروك» — مفيش تحديث غير لما تسمح."""
+        dlg = tk.Toplevel(root)
+        dlg.title("تحديث جديد من مبروك")
+        dlg.configure(bg="white")
+        dlg.resizable(False, False)
+        dlg.transient(root)
+        try:
+            dlg.iconbitmap(resource("assets/icon.ico")) if sys.platform.startswith("win") else None
+        except Exception:  # noqa
+            pass
+        box = tk.Frame(dlg, bg="white", padx=30, pady=22)
+        box.pack()
+        try:
+            im = tk.PhotoImage(file=resource("assets/icon-48.png"))
+            il = tk.Label(box, image=im, bg="white")
+            il.image = im
+            il.pack()
+        except Exception:  # noqa
+            pass
+        tk.Label(box, text="🎁 تحديث جديد من مبروك", bg="white", fg=C["accent"], font=F(16, "bold")).pack(pady=(8, 4))
+        tk.Label(box, text=f"نسخة جديدة ({ver}) جاهزة، فيها تحسينات وإضافات جديدة.\n"
+                           "تحب نحدّث دلوقتي؟ البرنامج هيقفل ويفتح تاني لوحده في ثواني.",
+                 bg="white", fg=C["muted"], font=F(11), justify="center").pack(pady=(0, 16))
+        row = tk.Frame(box, bg="white")
+        row.pack()
+
+        def yes(_e=None):
+            dlg.destroy()
+            update_now()
+
+        b1 = tk.Label(row, text="✔  حدّث دلوقتي", bg="#1f9d63", fg="white", font=F(12, "bold"),
+                      padx=22, pady=8, cursor="hand2")
+        b1.pack(side="right", padx=6)
+        b1.bind("<Button-1>", yes)
+        b2 = tk.Label(row, text="بعدين", bg=C["card2"], fg=C["muted"], font=F(12),
+                      padx=22, pady=8, cursor="hand2")
+        b2.pack(side="right", padx=6)
+        b2.bind("<Button-1>", lambda e: dlg.destroy())
+        dlg.update_idletasks()
+        x = root.winfo_rootx() + (root.winfo_width() - dlg.winfo_reqwidth()) // 2
+        y = root.winfo_rooty() + (root.winfo_height() - dlg.winfo_reqheight()) // 3
+        dlg.geometry(f"+{max(0, x)}+{max(0, y)}")
+        dlg.lift()
+        dlg.focus_force()
 
     def update_now(_e=None):
         if upd["path"]:
             run_installer(upd["path"], relaunch=True)
             root.destroy()
 
-    def on_close():
-        if upd["path"]:
-            try:
-                run_installer(upd["path"], relaunch=False)
-            except Exception:  # noqa
-                pass
-        root.destroy()
-
     ulbl.pack(side="right", fill="x", expand=True)
     ubtn.bind("<Button-1>", update_now)
-    root.protocol("WM_DELETE_WINDOW", on_close)
     root.after(2500, lambda: check_and_download_update(ui_progress, ui_ready))
 
     poll()
