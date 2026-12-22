@@ -257,6 +257,20 @@ def open_folder(path):
         subprocess.Popen(["xdg-open", path])
 
 
+def open_file(path):
+    """بيفتح الملف بالبرنامج الافتراضي (زي أدوبي أو إيدج للـ PDF)."""
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(path)  # noqa
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", path])
+        else:
+            subprocess.Popen(["xdg-open", path])
+        return True
+    except Exception:  # noqa
+        return False
+
+
 # ------------------------------------------------------------------ تحويل الصور إلى PDF
 PAGE_SIZES = {"A4": (595.28, 841.89), "Letter": (612, 792)}        # بالـ point
 PDF_QUALITY = {"عالية جدًا": (300, 95), "عالية": (200, 90), "حجم صغير": (150, 75)}  # (dpi, jpeg)
@@ -1167,6 +1181,10 @@ def run_gui():
                         size=12, pady=9, padx=16)
     open_btn.pack(side="left", padx=(0, 8))
     open_btn.set_enabled(False)
+    view_btn = flat_btn(pact, "📄  افتح الملف", lambda: pdf_state["last"] and open_file(pdf_state["last"]),
+                        size=12, pady=9, padx=16)
+    view_btn.pack(side="left", padx=(0, 8))
+    view_btn.set_enabled(False)
     make_btn.set_enabled(False)
 
     tk.Frame(pdfb, bg=C["bg"], height=8).pack()
@@ -1221,8 +1239,12 @@ def run_gui():
                 pdf_state["last"] = m[1]
                 size_mb = os.path.getsize(m[1]) / 1048576
                 pdf_bar["value"] = 100
-                pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB)", fg=C["ok"])
+                pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB) — بيفتح دلوقتي...", fg=C["ok"])
                 open_btn.set_enabled(True)
+                view_btn.set_enabled(True)
+                if not open_file(m[1]):
+                    pdf_status.configure(text=f"✅ تم! {os.path.basename(m[1])}  ({size_mb:.1f} MB) — دوس «افتح المجلد» وافتحه من هناك",
+                                         fg=C["ok"])
     state["pdf_handler"] = on_pdf_msg
 
     # حجم النافذة حسب أطول تبويب والشاشة
