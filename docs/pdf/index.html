@@ -224,10 +224,11 @@
   </div>
 </div></div>
 <div class="editor" id="editor">
-  <div class="etop">✂ اسحب النقط الأربعة على أركان الورقة</div>
+  <div class="etop">✂ اسحب النقط على الأركان، أو المساطر اللي على الجوانب ترفع وتنزّل الخط معدول</div>
   <div class="stage" id="stage"><canvas id="ecan"></canvas></div>
   <div class="eb">
     <button class="btn" id="eAuto" type="button">🔍 تلقائي</button>
+    <button class="btn" id="eRect" type="button">▭ زوايا قائمة</button>
     <button class="btn" id="eFull" type="button">⛶ الصورة كاملة</button>
     <button class="btn" id="eRot" type="button">↻ لف</button>
     <button class="btn" id="eNext" type="button" hidden>📷 تم وصوّر اللي بعدها</button>
@@ -699,7 +700,11 @@
   });
 
   // ---------- شاشة القص ----------
-  var ed = { p: null, q: null, drag: -1, cam: false, scale: 1 };
+  var ed = { p: null, q: null, drag: -1, cam: false, scale: 1, rect: false, start: null, q0: null };
+  var X_PARTNER = [3, 2, 1, 0], Y_PARTNER = [1, 0, 3, 2];
+  // المساطر: فوق (0-1)، يمين (1-2)، تحت (2-3)، شمال (3-0)
+  var EDGES = [[0, 1, "y"], [1, 2, "x"], [2, 3, "y"], [3, 0, "x"]];
+  function edgeMid(e) { var a = ed.q[EDGES[e][0]], b = ed.q[EDGES[e][1]]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
   var ecan = $("ecan"), ectx = ecan.getContext("2d");
 
   function openEditor(p, fromCam) {
@@ -707,6 +712,7 @@
     var sm = p.small, k = p.sk;
     ecan.width = sm.width; ecan.height = sm.height;
     ed.q = p.quad ? p.quad.map(function (pt) { return [pt[0] * k, pt[1] * k]; }) : fullQuad(sm);
+    ed.rect = !p.quad;
     $("eNext").hidden = !fromCam;
     $("editor").classList.add("on");
     drawEditor();
@@ -723,6 +729,17 @@
     ectx.fill("evenodd"); ectx.restore();
     ectx.lineWidth = 3 * ed.scale; ectx.strokeStyle = "#9b6bff"; ectx.beginPath();
     q.forEach(function (pt, i) { i ? ectx.lineTo(pt[0], pt[1]) : ectx.moveTo(pt[0], pt[1]); }); ectx.closePath(); ectx.stroke();
+    // المساطر في نص كل جنب
+    for (var e = 0; e < 4; e++) {
+      var a = q[EDGES[e][0]], b = q[EDGES[e][1]], m = edgeMid(e), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      var L = 46 * ed.scale, T = 14 * ed.scale;
+      ectx.save(); ectx.translate(m[0], m[1]); ectx.rotate(ang);
+      ectx.beginPath(); ectx.roundRect ? ectx.roundRect(-L / 2, -T / 2, L, T, T / 2) : ectx.rect(-L / 2, -T / 2, L, T);
+      ectx.fillStyle = "#fff"; ectx.fill(); ectx.lineWidth = 3 * ed.scale; ectx.strokeStyle = "#7b3fe4"; ectx.stroke();
+      ectx.strokeStyle = "#b99cf5"; ectx.lineWidth = 2 * ed.scale;
+      for (var t = -1; t <= 1; t++) { ectx.beginPath(); ectx.moveTo(t * 9 * ed.scale, -T / 4); ectx.lineTo(t * 9 * ed.scale, T / 4); ectx.stroke(); }
+      ectx.restore();
+    }
     q.forEach(function (pt) {
       ectx.beginPath(); ectx.arc(pt[0], pt[1], 13 * ed.scale, 0, 7); ectx.fillStyle = "#fff"; ectx.fill();
       ectx.lineWidth = 4 * ed.scale; ectx.strokeStyle = "#7b3fe4"; ectx.stroke();
@@ -735,22 +752,43 @@
   ecan.addEventListener("pointerdown", function (e) {
     var pt = evPt(e), bestD = 1e9, best = -1;
     ed.q.forEach(function (c, i) { var d = dist(c, pt); if (d < bestD) { bestD = d; best = i; } });
-    if (bestD < 45 * ed.scale) { ed.drag = best; ecan.setPointerCapture(e.pointerId); e.preventDefault(); }
+    for (var k2 = 0; k2 < 4; k2++) { var d2 = dist(edgeMid(k2), pt); if (d2 < bestD) { bestD = d2; best = 4 + k2; } }
+    if (bestD < 45 * ed.scale) {
+      ed.drag = best; ed.start = pt; ed.q0 = ed.q.map(function (c) { return c.slice(); });
+      ecan.setPointerCapture(e.pointerId); e.preventDefault();
+    }
   });
   ecan.addEventListener("pointermove", function (e) {
     if (ed.drag < 0) return;
-    var pt = evPt(e);
-    ed.q[ed.drag] = [Math.max(0, Math.min(ecan.width, pt[0])), Math.max(0, Math.min(ecan.height, pt[1]))];
+    var pt = evPt(e), W = ecan.width, H = ecan.height;
+    function cx(v) { return Math.max(0, Math.min(W, v)); }
+    function cy(v) { return Math.max(0, Math.min(H, v)); }
+    if (ed.drag >= 4) {
+      // مسطرة: الجنب كله يتحرك معدول (فوق/تحت يطلع وينزل، يمين/شمال يروح ويجي)
+      var E = EDGES[ed.drag - 4], dx = pt[0] - ed.start[0], dy = pt[1] - ed.start[1];
+      [E[0], E[1]].forEach(function (i) {
+        ed.q[i] = E[2] === "y" ? [ed.q0[i][0], cy(ed.q0[i][1] + dy)] : [cx(ed.q0[i][0] + dx), ed.q0[i][1]];
+      });
+    } else {
+      var i = ed.drag, nx = cx(pt[0]), ny = cy(pt[1]);
+      ed.q[i] = [nx, ny];
+      if (ed.rect) { ed.q[X_PARTNER[i]][0] = nx; ed.q[Y_PARTNER[i]][1] = ny; } // يفضل مستطيل بزوايا قائمة
+    }
     drawEditor(); e.preventDefault();
   });
   ["pointerup", "pointercancel"].forEach(function (t) { ecan.addEventListener(t, function () { ed.drag = -1; }); });
   window.addEventListener("resize", function () { if (ed.p && $("editor").classList.contains("on")) drawEditor(); });
 
   $("eAuto").addEventListener("click", function () {
-    var q = detectQuad(ed.p.small); ed.q = q || fullQuad(ed.p.small); drawEditor();
+    var q = detectQuad(ed.p.small); ed.q = q || fullQuad(ed.p.small); ed.rect = !q; drawEditor();
     if (!q) toast("مالقيتش حدود واضحة، حرّك النقط بإيدك");
   });
-  $("eFull").addEventListener("click", function () { ed.q = fullQuad(ed.p.small); drawEditor(); });
+  $("eFull").addEventListener("click", function () { ed.q = fullQuad(ed.p.small); ed.rect = true; drawEditor(); });
+  $("eRect").addEventListener("click", function () {
+    var q = ed.q, x1 = (q[0][0] + q[3][0]) / 2, x2 = (q[1][0] + q[2][0]) / 2, y1 = (q[0][1] + q[1][1]) / 2, y2 = (q[2][1] + q[3][1]) / 2;
+    ed.q = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]; ed.rect = true; drawEditor();
+    toast("▭ القص بقى مستطيل بزوايا قائمة");
+  });
   $("eRot").addEventListener("click", function () { ed.p.rot = (ed.p.rot + 90) % 360; toast("هتتلف في الـ PDF ↻ " + ed.p.rot + "°"); });
   function saveEditor() {
     var k = ed.p.sk;

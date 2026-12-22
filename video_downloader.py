@@ -1052,7 +1052,7 @@ def run_gui():
         win.configure(bg=C["bg"])
         win.transient(root)
         win.grab_set()
-        tk.Label(win, text="اسحب النقط البنفسجي على أطراف الورقة، وكل اللي بره هيتقص.",
+        tk.Label(win, text="اسحب النقط على الأركان، أو المساطر اللي على الجوانب ترفع وتنزّل الخط معدول.",
                  bg=C["bg"], fg=C["text"], font=F(11, "bold")).pack(pady=(12, 6), padx=16)
         PAD = 14
         cv = tk.Canvas(win, width=W + 2 * PAD, height=H + 2 * PAD, bg=C["card2"], highlightthickness=0)
@@ -1070,29 +1070,62 @@ def run_gui():
             return [(0.03, 0.03), (0.97, 0.03), (0.97, 0.97), (0.03, 0.97)]
 
         pts = [list(p_) for p_ in (pdf_items[i][2] or detected())]
-        drag = {"k": None}
+        drag = {"k": None, "start": None, "p0": None, "rect": False}
+        # المساطر: فوق (0-1)، يمين (1-2)، تحت (2-3)، شمال (3-0)
+        EDGES = ((0, 1, "y"), (1, 2, "x"), (2, 3, "y"), (3, 0, "x"))
+        X_PARTNER, Y_PARTNER = (3, 2, 1, 0), (1, 0, 3, 2)
+
+        def scr(p_):
+            return PAD + p_[0] * W, PAD + p_[1] * H
+
+        def mid(k):
+            a, b = scr(pts[EDGES[k][0]]), scr(pts[EDGES[k][1]])
+            return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0], b[1] - a[1]
 
         def draw():
             cv.delete("ov")
-            xy = [(PAD + x * W, PAD + y * H) for x, y in pts]
+            xy = [scr(p_) for p_ in pts]
             flat = [c_ for p_ in xy for c_ in p_]
             cv.create_polygon(*flat, outline=C["accent"], fill="", width=3, tags="ov")
+            for k in range(4):
+                mx, my, dx, dy = mid(k)
+                ln = max(1.0, (dx * dx + dy * dy) ** 0.5)
+                ux, uy = dx / ln * 22, dy / ln * 22
+                cv.create_line(mx - ux, my - uy, mx + ux, my + uy, width=16, fill=C["accent"], capstyle="round", tags="ov")
+                cv.create_line(mx - ux, my - uy, mx + ux, my + uy, width=10, fill="white", capstyle="round", tags="ov")
             for x, y in xy:
                 cv.create_oval(x - 11, y - 11, x + 11, y + 11, fill="white", outline=C["accent"], width=4, tags="ov")
 
         def press(e):
             best, bd = None, 30 ** 2
-            for k, (x, y) in enumerate(pts):
-                d2 = (PAD + x * W - e.x) ** 2 + (PAD + y * H - e.y) ** 2
+            for k, (x, y) in enumerate(xy_ := [scr(p_) for p_ in pts]):
+                d2 = (x - e.x) ** 2 + (y - e.y) ** 2
                 if d2 < bd:
                     best, bd = k, d2
-            drag["k"] = best
+            for k in range(4):
+                mx, my, _, _ = mid(k)
+                d2 = (mx - e.x) ** 2 + (my - e.y) ** 2
+                if d2 < bd:
+                    best, bd = 4 + k, d2
+            drag.update(k=best, start=(e.x, e.y), p0=[list(p_) for p_ in pts])
 
         def move_pt(e):
             k = drag["k"]
             if k is None:
                 return
-            pts[k] = [min(1, max(0, (e.x - PAD) / W)), min(1, max(0, (e.y - PAD) / H))]
+            cl = lambda v: min(1, max(0, v))  # noqa
+            if k >= 4:  # مسطرة: الجنب كله يتحرك معدول
+                a, b, axis = EDGES[k - 4]
+                dx, dy = (e.x - drag["start"][0]) / W, (e.y - drag["start"][1]) / H
+                for j in (a, b):
+                    x0, y0 = drag["p0"][j]
+                    pts[j] = [x0, cl(y0 + dy)] if axis == "y" else [cl(x0 + dx), y0]
+            else:
+                nx, ny = cl((e.x - PAD) / W), cl((e.y - PAD) / H)
+                pts[k] = [nx, ny]
+                if drag["rect"]:  # يفضل مستطيل بزوايا قائمة
+                    pts[X_PARTNER[k]][0] = nx
+                    pts[Y_PARTNER[k]][1] = ny
             draw()
 
         cv.bind("<ButtonPress-1>", press)
@@ -1100,9 +1133,15 @@ def run_gui():
         cv.bind("<ButtonRelease-1>", lambda e: drag.update(k=None))
         draw()
 
-        def set_pts(v):
+        def set_pts(v, rect=False):
             pts[:] = [list(p_) for p_ in v]
+            drag["rect"] = rect
             draw()
+
+        def make_rect():
+            x1, x2 = (pts[0][0] + pts[3][0]) / 2, (pts[1][0] + pts[2][0]) / 2
+            y1, y2 = (pts[0][1] + pts[1][1]) / 2, (pts[2][1] + pts[3][1]) / 2
+            set_pts([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], rect=True)
 
         def done():
             pdf_items[i][2] = [tuple(p_) for p_ in pts]
@@ -1118,7 +1157,8 @@ def run_gui():
         bar_.pack(fill="x", padx=16, pady=12)
         flat_btn(bar_, "✔  تم", done, bg=C["accent"], fg="white", hover=C["accent_h"], bold=True, padx=22).pack(side="right")
         flat_btn(bar_, "🔍 تلقائي", lambda: set_pts(detected()), padx=12).pack(side="right", padx=(8, 0))
-        flat_btn(bar_, "⬜ الصورة كاملة", lambda: set_pts([(0, 0), (1, 0), (1, 1), (0, 1)]), padx=12).pack(side="right", padx=(8, 0))
+        flat_btn(bar_, "▭ زوايا قائمة", make_rect, padx=12).pack(side="right", padx=(8, 0))
+        flat_btn(bar_, "⬜ الصورة كاملة", lambda: set_pts([(0, 0), (1, 0), (1, 1), (0, 1)], rect=True), padx=12).pack(side="right", padx=(8, 0))
         flat_btn(bar_, "إلغاء القص اليدوي", no_manual, padx=12).pack(side="left")
         win.update_idletasks()
         win.geometry(f"+{max(0, (sw - win.winfo_width()) // 2)}+{max(0, (sh_ - win.winfo_height()) // 3)}")
