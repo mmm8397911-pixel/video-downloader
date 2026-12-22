@@ -365,13 +365,17 @@ footer b{color:var(--navy)}
 @media(max-width:820px){.how3,.trust{grid-template-columns:1fr}}
 
 .safe{background:#eaf7ef;color:#16794a;padding:2px 12px;border-radius:999px}
+
+/* الاسم على أقصى اليمين خالص */
+.topband nav{width:100vw;max-width:none;margin-inline:calc(50% - 50vw)!important;padding-inline:28px!important;box-sizing:border-box}
+
 </style>
 </head>
 <body>
 <div class="topband">
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><img src="icon.png" alt="">برامج <b class="bn">مبروك</b></a>
+    <a class="brand" href="#"><span>برامج <b class="bn">مبروك</b></span><img src="icon.png" alt=""></a>
     <div class="links">
       <a href="#apps">البرامج</a>
       <a href="pdf/">تحويل الصور لـ PDF</a>
