@@ -261,6 +261,71 @@
 .appc .btn{align-self:stretch;text-align:center;margin-top:auto}
 .appc .hint{font-size:13px;color:#6b7591}
 @media(max-width:820px){.apps-g{grid-template-columns:1fr}.apps-t{font-size:28px}.shot{height:190px}}
+
+/* ====== تظبيط نهائي: هادي ومتناسق ====== */
+body{-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px}
+.topband nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:nowrap}
+.topband .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;white-space:nowrap;text-decoration:none}
+.topband .brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(28,53,112,.5)}
+.topband .brand .bn{background:var(--navy);color:var(--yellow);padding:0 12px;border-radius:999px}
+.topband nav .links{display:flex;gap:6px;flex-wrap:nowrap}
+.topband nav .links a{white-space:nowrap;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600;color:#41507a!important;transition:.15s}
+.topband nav .links a:hover{background:rgba(255,255,255,.8)}
+.topband nav .links a[href="pdf/"]{color:#41507a!important}
+@media(max-width:860px){.topband nav .links{display:none}.topband nav{justify-content:center}}
+/* مفيش حاجة مايلة */
+.app,.topband .app{transform:none!important}
+.topband h1 span,h1 span{transform:none!important}
+/* البرنامج في الهيرو بالكحلي */
+.app{border-radius:20px!important;box-shadow:0 24px 60px -28px rgba(28,53,112,.55)!important}
+.app-h .dot{background:var(--navy)!important}
+.app .chip.on{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.app .chip{border-color:#e1e6ef!important}
+.app .field{background:#f3f6fb!important;border-color:#e1e6ef!important}
+.app .dl{background:var(--navy)!important;color:#fff!important;border:0!important}
+.app .bar i{background:linear-gradient(90deg,var(--yellow),#ffdf80)!important}
+.app .badge{background:#eaf7ef!important;color:#16794a!important}
+.hero{padding:36px 0 50px;border-top:1px solid rgba(28,53,112,.08)}
+/* المميزات: أبيض متناسق وأيقونة ملونة */
+.grid .feat:nth-child(n){background:rgba(255,255,255,.88)!important;border:1px solid #e3e8f2!important;border-width:1px!important;box-shadow:0 10px 26px -18px rgba(28,53,112,.35)!important;transition:transform .15s}
+.grid .feat:hover{transform:translateY(-3px)}
+.grid .feat:nth-child(6n+1) .ic{background:linear-gradient(160deg,#ff6b6b,#d63031)!important}
+.grid .feat:nth-child(6n+2) .ic{background:linear-gradient(160deg,#3aa6ef,#1c3570)!important}
+.grid .feat:nth-child(6n+3) .ic{background:linear-gradient(160deg,#ffcf5a,#e08a1e)!important}
+.grid .feat:nth-child(6n+4) .ic{background:linear-gradient(160deg,#4fd08f,#17885a)!important}
+.grid .feat:nth-child(6n+5) .ic{background:linear-gradient(160deg,#8fb6ff,#3555c9)!important}
+.grid .feat:nth-child(6n+6) .ic{background:linear-gradient(160deg,#5fd3c9,#14857b)!important}
+section{padding-top:56px}
+h2{font-size:30px}
+.sub{color:#5b6788!important}
+details{border-radius:14px!important}
+.sites span{color:var(--navy)}
+footer{padding:36px 0 50px}
+footer b{color:var(--navy)}
+/* رسومات الكروت */
+.shot{position:relative;gap:14px;align-items:center;padding:22px!important;height:220px!important}
+.mk-phone{width:118px;height:190px;border-radius:22px;background:#1c2a4a;padding:9px;box-shadow:0 14px 28px -14px rgba(28,53,112,.7);flex:none}
+.mk-paper{position:relative;height:100%;border-radius:14px;background:#fff;padding:22px 14px;transform:perspective(300px) rotateX(8deg) rotate(-4deg)}
+.mk-paper i,.mk-a4 i{display:block;height:6px;border-radius:3px;background:#d9dfea;margin:0 0 9px}
+.mk-paper i.s,.mk-a4 i.s{width:60%}
+.mk-paper b{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 3px rgba(47,155,230,.25)}
+.mk-paper .c1{top:8px;right:8px}.mk-paper .c2{top:8px;left:8px}.mk-paper .c3{bottom:8px;right:8px}.mk-paper .c4{bottom:8px;left:8px}
+.mk-arrow{font-size:30px;color:var(--navy);font-weight:800;flex:none}
+.mk-a4{position:relative;width:138px;height:182px;background:#fff;border-radius:6px;padding:34px 16px 14px;box-shadow:0 14px 30px -14px rgba(28,53,112,.55);flex:none}
+.mk-pdf{position:absolute;top:10px;left:10px;background:#e53935;color:#fff;font-weight:800;font-size:12px;padding:1px 8px;border-radius:5px}
+.mk-a4 small{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:11px;color:#16794a;font-weight:700}
+.mk-win{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 16px 34px -16px rgba(28,53,112,.55)}
+.mk-top{display:flex;gap:6px;margin-bottom:10px}.mk-top span{width:10px;height:10px;border-radius:50%;background:#e1e6ef}
+.mk-top span:first-child{background:#ff6b6b}.mk-top span:nth-child(2){background:var(--yellow)}.mk-top span:nth-child(3){background:#4fd08f}
+.mk-url{direction:ltr;text-align:left;font-size:12px;color:#7a86a5;background:#f3f6fb;border:1px solid #e1e6ef;border-radius:10px;padding:7px 10px;margin-bottom:10px}
+.mk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mk-chips em{font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;background:#eef2f8;color:#41507a}
+.mk-chips em.on{background:var(--navy);color:#fff}
+.mk-btn{text-align:center;background:var(--navy);color:#fff;border:2px solid var(--yellow);border-radius:999px;padding:6px;font-weight:700;font-size:14px;margin-bottom:10px}
+.mk-prog{display:flex;justify-content:space-between;font-size:12px;color:#5b6788}.mk-prog b{color:var(--navy)}
+.mk-bar{height:8px;border-radius:99px;background:#eef2f8;overflow:hidden;margin-top:4px}.mk-bar i{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--yellow),#ffdf80);margin-inline-start:auto}
+@media(max-width:820px){.mk-phone{transform:scale(.85)}.mk-a4{transform:scale(.85)}}
 </style>
 </head>
 <body>
@@ -268,21 +333,24 @@
 <div class="freebar"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><img src="icon.png" alt="">مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف</a>
+    <a class="brand" href="#"><img src="icon.png" alt="">برامج <b class="bn">مبروك</b></a>
     <div class="links">
-      <a href="pdf/" style="color:var(--accent)">تحويل الصور لـ PDF</a>
-      <a href="#features">المميزات</a>
-      <a href="#how">طريقة الاستخدام</a>
+      <a href="#apps">البرامج</a>
+      <a href="pdf/">تحويل الصور لـ PDF</a>
+      <a href="#video">تنزيل الفيديوهات</a>
       <a href="#faq">أسئلة شائعة</a>
-      <a class="gh-link" href="#">GitHub</a>
     </div>
   </nav>
   <section class="apps" id="apps">
-    <h2 class="apps-t">برامج <span>مبروك</span></h2>
+    <h2 class="apps-t">اختار البرنامج اللي <span>محتاجه</span></h2>
     <p class="apps-s">مجانية • بدون إعلانات • بدون تسجيل</p>
     <div class="apps-g">
       <div class="appc">
-        <div class="shot"><img src="shot-pdf.png" alt="صورة برنامج تحويل الصور لـ PDF" loading="lazy"></div>
+        <div class="shot" aria-hidden="true">
+          <div class="mk-phone"><div class="mk-paper"><i></i><i></i><i class="s"></i><i></i><i class="s"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div></div>
+          <div class="mk-arrow">←</div>
+          <div class="mk-a4"><span class="mk-pdf">PDF</span><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><small>جاهز للطباعة ✔</small></div>
+        </div>
         <div class="appc-b">
           <div class="appc-h"><span class="ai a-pdf">📄</span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div></div>
           <p>صوّر الورق بالموبايل، وهو يقصّه ويعدّله ويطلعه PDF جاهز للطباعة. وفيه وضع <b>البطاقة الشخصية</b> على A4، وإرسال على <b>واتساب</b>.</p>
@@ -292,7 +360,16 @@
         </div>
       </div>
       <div class="appc">
-        <div class="shot"><img src="shot-video.png" alt="صورة برنامج تنزيل الفيديوهات" loading="lazy"></div>
+        <div class="shot" aria-hidden="true">
+          <div class="mk-win">
+            <div class="mk-top"><span></span><span></span><span></span></div>
+            <div class="mk-url">https://www.youtube.com/watch?v=…</div>
+            <div class="mk-chips"><em class="on">أفضل جودة</em><em>1080p</em><em>720p</em><em>🎵 MP3</em></div>
+            <div class="mk-btn">⬇ تنزيل</div>
+            <div class="mk-prog"><span>الدرس 4 من 12</span><b>64%</b></div>
+            <div class="mk-bar"><i></i></div>
+          </div>
+        </div>
         <div class="appc-b">
           <div class="appc-h"><span class="ai a-vid">⬇</span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
           <p>نزّل فيديو، أو قائمة تشغيل كاملة، بأي جودة لحد أعلى جودة، أو الصوت بس MP3. ومتأمّن ضد المواقع غير اللائقة.</p>
@@ -304,9 +381,9 @@
     </div>
   </section>
 
-  <header class="hero">
+  <header class="hero" id="video">
     <div>
-      <span class="pill">🎯 للفيديوهات الهادفة وللأغراض العلمية</span>
+      <span class="pill">⬇ برنامج تنزيل الفيديوهات • للفيديوهات الهادفة والأغراض العلمية</span>
       <h1 style="margin-top:4px">نزّل أي فيديو من <span>يوتيوب</span> وأي موقع بضغطة واحدة</h1>
       <p class="lead">فيديو واحد، قائمة تشغيل كاملة، أو قناة كاملة. اختار الجودة من 360p لحد أعلى جودة، أو نزّل الصوت بس MP3.</p>
       <div class="secure"><div class="sh">🛡</div><div><b>تم تأمين البرنامج</b>
@@ -334,17 +411,6 @@
 </div>
 <div class="wrap">
 
-  <section>
-    <h2>مبروك بيعمل إيه؟</h2>
-    <p class="sub">كل حاجة في مكان واحد، مجانًا.</p>
-    <div class="tiles">
-      <a class="tile t-green" href="#features"><span class="ti">⬇</span><b>تنزيل فيديوهات</b><span>يوتيوب وأكتر من 1000 موقع، بأي جودة أو MP3</span></a>
-      <a class="tile t-purple" href="pdf/"><span class="ti">📄</span><b>صور لـ PDF</b><span>زي السكانر، بيقص ويعدّل الورقة لوحده</span></a>
-      <a class="tile t-orange" href="pdf/"><span class="ti">🪪</span><b>بطاقة شخصية</b><span>وش وضهر على ورقة A4 بالمقاس الحقيقي</span></a>
-      <a class="tile t-blue" href="pdf/"><span class="ti">💬</span><b>واتساب</b><span>خُد الصور من واتساب وابعت الـ PDF عليه</span></a>
-    </div>
-  </section>
-
   <section id="features">
     <h2>كل اللي محتاجه في برنامج واحد</h2>
     <p class="sub">بسيط وسريع، ومبني على yt-dlp أقوى أداة تنزيل مفتوحة المصدر.</p>
@@ -364,17 +430,6 @@
     <div class="sites">
       <span>YouTube</span><span>Facebook</span><span>X / Twitter</span><span>Instagram</span><span>TikTok</span>
       <span>Vimeo</span><span>Dailymotion</span><span>Reddit</span><span>Twitch</span><span>SoundCloud</span><span>وغيرهم…</span>
-    </div>
-  </section>
-
-  <section>
-    <div class="final" style="text-align:right;display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-      <div style="flex:1;min-width:260px">
-        <span class="pill">أداة جديدة • من الموبايل على طول</span>
-        <h2 style="margin-top:12px">حوّل صور الموبايل لملف PDF للطباعة</h2>
-        <p class="sub" style="margin:0">اختار الصور، رتّبها، ونزّلها PDF بجودة عالية جدًا. وفيه «تحسين للطباعة» بيخلّي الورق أبيض والكتابة واضحة. الصور مابتترفعش على أي سيرفر.</p>
-      </div>
-      <a class="btn btn-main" href="pdf/">🖼 جرّبها دلوقتي</a>
     </div>
   </section>
 
@@ -418,7 +473,7 @@
     </div>
   </section>
 
-  <footer>مبروك لتنزيل الفيديوهات وتحويل الصور بي دي إف • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
+  <footer><b>برامج مبروك</b> • صُنع بحب بواسطة محمد مبروك • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
 </div>
 
 <script>
