@@ -54,8 +54,14 @@ ConfirmUninstall=عايز تمسح مبروك من الجهاز؟
 UninstalledAll=مبروك اتمسح من الجهاز.
 
 [Files]
-Source: "dist\VideoDownloader.exe"; DestDir: "{app}"; DestName: "مبروك.exe"; Flags: ignoreversion
+; البرنامج متثبت كفولدر جاهز (مش بيفك نفسه في Temp كل مرة)
+Source: "dist\Mabrouk\Mabrouk.exe"; DestDir: "{app}"; DestName: "مبروك.exe"; Flags: ignoreversion
+Source: "dist\Mabrouk\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "ffmpeg.exe"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; نشيل ملفات النسخة القديمة من الفولدر الداخلي قبل ما نحط الجديدة
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Icons]
 Name: "{autodesktop}\مبروك"; Filename: "{app}\مبروك.exe"

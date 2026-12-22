@@ -29,6 +29,9 @@ jobs:
       - name: Build exe
         run: pyinstaller --onefile --windowed --name VideoDownloader --icon assets/icon.ico --add-data "assets/icon.ico;assets" --add-data "assets/icon-48.png;assets" --add-data "assets/wa-22.png;assets" --add-data "assets/icon.png;assets" video_downloader.py
 
+      - name: Build app folder for the installer (no temp unpacking, starts reliably)
+        run: pyinstaller --onedir --windowed --noconfirm --name Mabrouk --icon assets/icon.ico --add-data "assets/icon.ico;assets" --add-data "assets/icon-48.png;assets" --add-data "assets/wa-22.png;assets" --add-data "assets/icon.png;assets" video_downloader.py
+
       - name: Get ffmpeg
         shell: pwsh
         run: |
