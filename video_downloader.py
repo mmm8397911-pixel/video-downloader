@@ -670,6 +670,8 @@ C = {
     "muted": "#625a7c",
     "accent": "#6a2fd8",   # بنفسجي غامق
     "accent_h": "#7c45ea",
+    "sky": "#0ea5e9",      # سماوي (زرار التحديث)
+    "sky_h": "#0284c7",
     "wa": "#25d366",       # أخضر واتساب
     "wa_h": "#1ebe5b",
     "ghost": "#eeecf3",
@@ -728,6 +730,8 @@ def run_gui():
             kind = "primary"
         if kind == "primary":
             on_bg, on_fg, hov, off_bg, off_fg = C["accent"], "white", C["accent_h"], "#d6d1e3", "white"
+        elif kind == "sky":
+            on_bg, on_fg, hov, off_bg, off_fg = C["sky"], "white", C["sky_h"], "#bfe6f7", "white"
         elif kind == "wa":
             on_bg, on_fg, hov, off_bg, off_fg = C["wa"], "white", C["wa_h"], "#cfe9da", "white"
         elif kind == "ghost":
@@ -1551,10 +1555,36 @@ def run_gui():
 
     # ---------- التحديث التلقائي: شريط صغير فوق ----------
     upd = {"path": None}
-    ubar = tk.Frame(root, bg="#1f9d63", padx=18, pady=7)
-    ulbl = tk.Label(ubar, text="", bg="#1f9d63", fg="white", font=F(10, "bold"), anchor="e")
-    ubtn = tk.Label(ubar, text="🔄  حدّث دلوقتي", bg="white", fg="#1f9d63", font=F(10, "bold"),
-                    padx=14, pady=3, cursor="hand2")
+    # شريط كحلي فوق: أيقونة + «تحديث جديد من مبروك» + شريط بيتملا، ولما يخلص زرار سماوي
+    UB = "#13245e"
+    ubar = tk.Frame(root, bg=UB, padx=18, pady=9)
+    try:
+        ub_img = tk.PhotoImage(file=resource("assets/icon-48.png")).subsample(1)
+        tk.Label(ubar, image=ub_img, bg=UB).pack(side="right")
+        ubar.img = ub_img
+    except Exception:  # noqa
+        pass
+    utx = tk.Frame(ubar, bg=UB)
+    utx.pack(side="right", padx=12)
+    ulbl = tk.Label(utx, text="تحديث جديد من مبروك", bg=UB, fg="white", font=F(12, "bold"), anchor="e")
+    ulbl.pack(fill="x")
+    usub = tk.Label(utx, text="بيتجهّز في الخلفية، وإنت كمّل شغلك عادي", bg=UB, fg="#c9d3ff", font=F(9), anchor="e")
+    usub.pack(fill="x")
+    uprog = tk.Frame(ubar, bg=UB)
+    uprog.pack(side="left")
+    upct = tk.Label(uprog, text="0%", bg=UB, fg="white", font=F(10, "bold"), width=5)
+    upct.pack(side="left")
+    ucv = tk.Canvas(uprog, width=260, height=12, bg=UB, highlightthickness=0)
+    ucv.pack(side="left", padx=(4, 0))
+    ubtns = tk.Frame(ubar, bg=UB)
+
+    def draw_prog(pct):
+        ucv.delete("all")
+        ucv.create_rectangle(0, 0, 260, 12, fill="#2a3b7a", outline="")
+        w_ = int(260 * pct / 100)
+        if w_:
+            ucv.create_rectangle(260 - w_, 0, 260, 12, fill="#ffd23f", outline="")  # بيتملا من اليمين
+        upct.configure(text=f"{pct}%")
 
     def show_bar():
         if not ubar.winfo_ismapped():
@@ -1563,16 +1593,22 @@ def run_gui():
     def ui_progress(ver, pct):
         def f():
             show_bar()
-            ulbl.configure(text=f"🎁 تحديث جديد من مبروك ({ver}) بيتجهّز… {pct}%")
+            draw_prog(pct)
         root.after(0, f)
 
     def ui_ready(ver, path):
         def f():
             upd["path"] = path
             show_bar()
-            ulbl.configure(text=f"🎁 تحديث جديد من مبروك ({ver}) جاهز")
-            ubtn.pack(side="left")
-            ulbl.pack_configure(padx=(10, 0))
+            uprog.pack_forget()
+            ulbl.configure(text=f"تحديث جديد من مبروك جاهز   •   النسخة {ver}")
+            usub.configure(text="البرنامج هيقفل ويفتح تاني لوحده في ثواني")
+            if not ubtns.winfo_children():
+                flat_btn(ubtns, "✔  حدّث دلوقتي", update_now, kind="sky", size=11, padx=18, pady=6).pack(side="left")
+                later = tk.Label(ubtns, text="بعدين", bg=UB, fg="#c9d3ff", font=F(10), padx=14, cursor="hand2")
+                later.pack(side="left", padx=(6, 0))
+                later.bind("<Button-1>", lambda e: ubar.pack_forget())
+            ubtns.pack(side="left")
             ask_update(ver)
         root.after(0, f)
 
@@ -1616,7 +1652,7 @@ def run_gui():
             dlg.destroy()
             update_now()
 
-        flat_btn(row, "✔   حدّث دلوقتي", yes, kind="wa", size=14, pady=11).pack(side="right", fill="x", expand=True)
+        flat_btn(row, "✔   حدّث دلوقتي", yes, kind="sky", size=14, pady=11).pack(side="right", fill="x", expand=True)
         flat_btn(row, "بعدين", dlg.destroy, kind="ghost", size=12, pady=11, padx=26).pack(side="right", padx=(0, 10))
         dlg.update_idletasks()
         x = root.winfo_rootx() + (root.winfo_width() - dlg.winfo_reqwidth()) // 2
@@ -1630,8 +1666,6 @@ def run_gui():
             run_installer(upd["path"], relaunch=True)
             root.destroy()
 
-    ulbl.pack(side="right", fill="x", expand=True)
-    ubtn.bind("<Button-1>", update_now)
     root.after(2500, lambda: check_and_download_update(ui_progress, ui_ready))
 
     poll()
