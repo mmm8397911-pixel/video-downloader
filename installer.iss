@@ -23,6 +23,9 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64compatible
+CloseApplications=force
+RestartApplications=no
+CloseApplicationsFilter=*.exe
 
 [LangOptions]
 RightToLeft=yes
@@ -45,6 +48,7 @@ FinishedLabel=البرنامج اتثبت، وهتلاقي أيقونة «مبر
 FinishedLabelNoIcons=البرنامج اتثبت.
 ClickFinish=دوس «إنهاء».
 ExitSetupTitle=إلغاء التثبيت
+ClosingApplicationsLabel=بيقفل النسخة القديمة من البرنامج...
 ExitSetupMessage=التثبيت لسه ما خلصش. عايز تخرج؟
 ConfirmUninstall=عايز تمسح مبروك من الجهاز؟
 UninstalledAll=مبروك اتمسح من الجهاز.
