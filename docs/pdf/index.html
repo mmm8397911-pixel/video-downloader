@@ -398,6 +398,10 @@
     var area = Math.abs(polyArea(quad)), full = src.width * src.height;
     if (area < full * 0.12) return null;
     if (area > full * 0.93) return null; // الورقة مالية الصورة: مافيش داعي للقص
+    // لو 3 أركان أو أكتر لازقين في أركان الصورة، يبقى الصورة متقصوصة أصلًا (زي كارنيه أو رخصة): خليها كاملة
+    var W = src.width, H = src.height, corners = [[0, 0], [W, 0], [W, H], [0, H]], near = 0;
+    for (var c = 0; c < 4; c++) if (Math.abs(quad[c][0] - corners[c][0]) < W * 0.05 && Math.abs(quad[c][1] - corners[c][1]) < H * 0.05) near++;
+    if (near >= 3) return null;
     return quad;
   }
   function polyArea(q) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return a / 2; }

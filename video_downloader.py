@@ -363,6 +363,12 @@ def detect_page(im):
     full = im.width * im.height
     if area < full * 0.12 or area > full * 0.93:
         return None
+    # لو 3 أركان أو أكتر لازقين في أركان الصورة، يبقى الصورة متقصوصة أصلًا (زي كارنيه أو رخصة)
+    corners = [(0, 0), (im.width, 0), (im.width, im.height), (0, im.height)]
+    near = sum(abs(q[0] - c[0]) < im.width * 0.05 and abs(q[1] - c[1]) < im.height * 0.05
+               for q, c in zip(quad, corners))
+    if near >= 3:
+        return None
     return quad
 
 
