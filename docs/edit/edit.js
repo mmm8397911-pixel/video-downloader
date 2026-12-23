@@ -508,6 +508,7 @@ function sampleColors(ctx, x, y, w, h) {
 let editing = null;
 function startEdit(rec, el, scale) {
   if (editing) finishEdit();
+  hideBar();
   const cur = state.edits.has(rec.id) ? state.edits.get(rec.id).text : rec.str;
   const inp = document.createElement("input");
   inp.type = "text";
@@ -547,7 +548,162 @@ function finishEdit(cancel) {
   else { state.edits.set(rec.id, { rec, text: v }); el.classList.add("done"); el.setAttribute("data-new", v); }
   updateBar();
   schedulePreview();
+  if (state.edits.has(rec.id)) showBar(rec, el); else hideBar();
 }
+
+// ---------- التظبيط: تلقائي (البرنامج بيراجع نفسه) + يدوي (أزرار)
+const ADJ0 = () => ({ k: 1, s: 0, dy: 0, bold: null });
+// الكلمة بعد التظبيط: حجمها وتخانتها ومكانها
+function T(r) {
+  const e = state.edits.get(r.id);
+  if (!e) return r;
+  const a = e.auto || ADJ0(), m = e.man || ADJ0();
+  const out = { ...r, size: r.size * a.k * m.k, strokePt: Math.max(0, (r.strokePt || 0) + a.s + m.s), dy: a.dy + m.dy };
+  if (m.bold !== null) out.bold = m.bold;
+  return out;
+}
+// قياس الحبر في حتة من الصفحة: التخانة، وخط القعدة، والطول
+function measureInk(ctx, x0, y0, x1, y1, bg, tc, ar) {
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+  const w = Math.ceil(x1) - x0, h = Math.ceil(y1) - y0;
+  if (w < 3 || h < 3) return null;
+  const d = ctx.getImageData(x0, y0, w, h).data;
+  const contrast = Math.abs(tc[0] - bg[0]) + Math.abs(tc[1] - bg[1]) + Math.abs(tc[2] - bg[2]);
+  if (contrast < 60) return null;
+  const thr = contrast * 0.45;
+  const M = new Uint8Array(w * h);
+  const rows = new Float64Array(h);
+  let n = 0;
+  for (let i = 0; i < M.length; i++) {
+    // الحبر لازم يبقى قريب من لون الكلام، مش أي حاجة غامقة
+    const db = Math.abs(d[i * 4] - bg[0]) + Math.abs(d[i * 4 + 1] - bg[1]) + Math.abs(d[i * 4 + 2] - bg[2]);
+    const dt = Math.abs(d[i * 4] - tc[0]) + Math.abs(d[i * 4 + 1] - tc[1]) + Math.abs(d[i * 4 + 2] - tc[2]);
+    if (db > thr && dt < contrast * 0.8) { M[i] = 1; n++; rows[(i / w) | 0]++; }
+  }
+  if (n < 15) return null;
+  let edge = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    if (M[i] && (!M[i - 1] || !M[i + 1] || !M[i - w] || !M[i + w])) edge++;
+  }
+  const sm = rows.map((v, y) => (rows[y - 1] || 0) + v + (rows[y + 1] || 0));
+  let my = 0;
+  for (let y = 0; y < h; y++) if (sm[y] > sm[my]) my = y;
+  let base;
+  if (ar) base = my;
+  else { base = my; for (let y = my; y < h; y++) if (rows[y] >= 0.3 * rows[my]) base = y; }
+  let acc = 0, p10 = 0, p90 = 0;
+  for (let y = 0; y < h; y++) { acc += rows[y]; if (acc < n * 0.1) p10 = y; if (acc < n * 0.9) p90 = y; }
+  return { thick: edge ? n / edge : 0, base: y0 + base, h: Math.max(1, p90 - p10) };
+}
+const median = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : null; };
+async function hiRender(pdfDoc, n, vpH) {
+  const pg = await pdfDoc.getPage(n);
+  const vp = pg.getViewport({ scale: vpH.scale, rotation: vpH.rotation });
+  const c = document.createElement("canvas");
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+  return ctx;
+}
+function lineBand(line) {
+  const y0 = Math.min(...line.recs.map((r) => r.hy0)), y1 = Math.max(...line.recs.map((r) => r.hy1));
+  const pad = (y1 - y0) * 0.2;
+  return [y0 - pad, y1 + pad];
+}
+// البرنامج بيراجع كل كلمة جديدة: يقارنها بجيرانها في نفس السطر ويصلّح لحد ما تبقى زيهم
+async function autoTune() {
+  const pend = [...state.edits.values()].filter((e) => e.rec.ocr && e.tunedFor !== e.text && e.text.trim());
+  if (!pend.length) return;
+  msg("🔍 بيراجع الكلمة الجديدة ويظبطها على اللي جنبها…");
+  state.hiOrig = state.hiOrig || new Map();
+  for (const e of pend) {
+    e.auto = ADJ0(); e.ok = false;
+    const r = e.rec, ar = ARABIC.test(e.text);
+    if (!state.hiOrig.has(r.page)) state.hiOrig.set(r.page, await hiRender(state.pdf, r.page, r.vpH));
+    const ctx = state.hiOrig.get(r.page);
+    const [y0, y1] = lineBand(r.line);
+    const ms = r.line.recs
+      .filter((x) => !state.edits.has(x.id) && ARABIC.test(x.str) === ar && x.str.length >= 2)
+      .map((x) => measureInk(ctx, x.hx0 - 1, y0, x.hx1 + 1, y1, x.bg, x.color, ar)).filter(Boolean);
+    e.target = ms.length ? { thick: median(ms.map((m) => m.thick)), base: median(ms.map((m) => m.base)), h: median(ms.map((m) => m.h)), n: ms.length } : null;
+    if (!e.target) e.ok = true;
+  }
+  for (let it = 0; it < 3 && pend.some((e) => !e.ok); it++) {
+    const { out } = await buildOutput();
+    const pdoc = await pdfjsLib.getDocument({ data: out, disableFontFace: true, standardFontDataUrl: "./lib/standard_fonts/" }).promise;
+    const pages = new Map();
+    for (const e of pend) {
+      if (e.ok || !e.placed) { e.ok = true; continue; }
+      const r = e.rec, t = e.target, hs = r.hs, ar = ARABIC.test(e.text);
+      if (!pages.has(r.page)) pages.set(r.page, await hiRender(pdoc, r.page, r.vpH));
+      const [y0, y1] = lineBand(r.line);
+      const m = measureInk(pages.get(r.page), e.placed.x0 - 1, y0, e.placed.x1 + 1, y1, r.bg, r.color, ar);
+      if (!m) { e.ok = true; continue; }
+      let changed = false;
+      const a = e.auto;
+      // الطول (بس لو الفرق كبير، عشان الحروف بتختلف من كلمة لكلمة)
+      if (t.n >= 2 && e.text.trim().length >= 3) {
+        const ratio = t.h / m.h;
+        if (Math.abs(1 - ratio) > 0.2) { a.k = Math.min(1.1, Math.max(0.93, a.k * Math.min(1.05, Math.max(0.95, ratio)))); changed = true; }
+      }
+      // التخانة
+      const dth = t.thick - m.thick;
+      if (Math.abs(dth) > 0.18) {
+        const ns = Math.min(r.size * 0.08, Math.max(-(r.strokePt || 0), a.s + (dth * 2 * 0.8) / hs));
+        if (Math.abs(ns - a.s) > 0.005) { a.s = ns; changed = true; }
+      }
+      // خط القعدة
+      const db = t.base - m.base;
+      if (Math.abs(db) > 1.2) { a.dy = Math.max(-r.size * 0.3, Math.min(r.size * 0.3, a.dy + (db * 0.8) / hs)); changed = true; }
+      if (!changed) e.ok = true;
+    }
+    pdoc.destroy();
+  }
+  pend.forEach((e) => { e.tunedFor = e.text; });
+  msg("✔ الكلمة اتظبطت على اللي جنبها. لو عايز تعدّل أكتر، استخدم الأزرار اللي تحت الكلمة.");
+}
+
+// أزرار التظبيط اليدوي تحت الكلمة
+let bar = null;
+function hideBar() { if (bar) { bar.remove(); bar = null; } }
+function showBar(rec, el) {
+  hideBar();
+  const e = state.edits.get(rec.id);
+  if (!e) return;
+  bar = document.createElement("div");
+  bar.className = "tune";
+  bar.dir = "rtl";
+  const B = [
+    ["＋ أكبر", (m) => { m.k *= 1.04; }], ["－ أصغر", (m) => { m.k /= 1.04; }],
+    ["أتقل", (m) => { if (m.bold === false) m.bold = null; else m.s += rec.size * 0.012; }],
+    ["أرفع", (m) => { const tot = (rec.strokePt || 0) + (e.auto ? e.auto.s : 0) + m.s; if (tot > 0.01) m.s -= Math.min(tot, rec.size * 0.012); else if (rec.bold) m.bold = false; }],
+    ["▲ فوق", (m) => { m.dy -= rec.size * 0.03; }], ["▼ تحت", (m) => { m.dy += rec.size * 0.03; }],
+    ["↺", (m) => { Object.assign(m, ADJ0()); }],
+  ];
+  for (const [label, fn] of B) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label;
+    if (label === "↺") b.title = "رجّع التظبيط التلقائي";
+    b.addEventListener("pointerdown", (ev) => ev.preventDefault());
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      e.man = e.man || ADJ0();
+      fn(e.man);
+      schedulePreview();
+    });
+    bar.appendChild(b);
+  }
+  bar.style.top = rec.box.top + rec.box.h + 8 + "px";
+  const pw = el.parentNode.clientWidth;
+  const left = Math.min(Math.max(0, rec.box.left + rec.box.w / 2 - 170), pw - 340);
+  bar.style.left = Math.max(0, left) + "px";
+  el.parentNode.appendChild(bar);
+}
+document.addEventListener("pointerdown", (ev) => {
+  if (bar && !bar.contains(ev.target) && !(ev.target.classList && ev.target.classList.contains("ti"))) hideBar();
+});
 
 // ---------- المعاينة: الصفحة على الشاشة بتوريك النتيجة الحقيقية (نفس اللي هيتحفظ)
 let previewTimer = null, previewRun = 0;
@@ -561,6 +717,8 @@ async function refreshPreview() {
   try {
     let pdoc = null;
     if (state.edits.size) {
+      await autoTune();
+      if (run !== previewRun) return;
       const { out } = await buildOutput();
       if (run !== previewRun) return;
       pdoc = await pdfjsLib.getDocument({ data: out, disableFontFace: true, standardFontDataUrl: "./lib/standard_fonts/" }).promise;
@@ -587,6 +745,7 @@ function updateBar() {
 $("#reset").addEventListener("click", () => {
   state.edits.forEach(({ rec }) => { rec.el.classList.remove("done"); rec.el.removeAttribute("data-new"); });
   state.edits.clear();
+  hideBar();
   updateBar();
   schedulePreview();
   msg("رجّعنا كل حاجة زي الأصل.");
@@ -681,6 +840,7 @@ async function save() {
   $("#save").disabled = true;
   msg("بيجهّز الملف…");
   try {
+    await autoTune();
     const { out, notes } = await buildOutput();
     const blob = state.image ? await pdfToImage(out) : new Blob([out], { type: "application/pdf" });
     state.lastBlob = blob;
@@ -816,7 +976,7 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
   for (let i = f; i <= e; i++) {
     if (edits[i] === null) { preps.push(null); continue; }
     const t = edits[i].trim();
-    const prep = t ? await prepText(doc, embedded, recs[i], t) : null;
+    const prep = t ? await prepText(doc, embedded, T(recs[i]), t) : null;
     recs[i].used = prep ? prep.used : "";
     preps.push(prep);
   }
@@ -857,6 +1017,7 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
       if (over > 2 && notes) notes.push("في سطر الكلام الجديد فيه أطول من المكان، فطلع بره شوية — جرّب كلمة أقصر.");
     }
   }
+  for (const p of plan) if (p.edited && state.edits.has(p.r.id)) state.edits.get(p.r.id).placed = { x0: p.x0, x1: p.x0 + p.w };
   // هامش حوالين كل كلمة: نص المسافة اللي جنبها (عشان الحروف الرفيعة ماتتقصّش)
   const cap = r0.size * hs * 0.45;
   plan.forEach((p, k) => {
@@ -913,8 +1074,9 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
       // نفس المسافة بين أول الحبر وبداية الكلمة زي الأصل
       const lead = rtl ? r.hx1 - r.rx : r.ox - r.hx0;
       const startHi = rtl ? p.x0 - lead : p.x0 + lead;
-      const at = (offPt) => P(startHi + offPt * hs, r.by);
-      drawPrepared(page, p.prep, r, at, dirDeg, 0, p.sq);
+      const tr = T(r);
+      const at = (offPt) => P(startHi + offPt * hs, r.by + (tr.dy || 0) * hs);
+      drawPrepared(page, p.prep, tr, at, dirDeg, 0, p.sq);
     }
   }
 }
@@ -957,7 +1119,7 @@ async function recomposeTextLine(doc, embedded, L, notes) {
     const edited = state.edits.has(r.id);
     if (!edited && Math.abs(shift) < 0.3) continue;
     const text = edited ? state.edits.get(r.id).text : r.str;
-    const prep = text.trim() ? await prepText(doc, embedded, r, text) : null;
+    const prep = text.trim() ? await prepText(doc, embedded, edited ? T(r) : r, text) : null;
     if (edited) r.used = prep ? prep.used : "";
     const nw = prep ? prep.nw : 0;
     // الإنجليزي بيبدأ من الشمال، والعربي بيخلص عند اليمين
@@ -972,7 +1134,8 @@ async function recomposeTextLine(doc, embedded, L, notes) {
   for (const j of jobs) {
     if (!j.prep) continue;
     const G = geometry(j.r);
-    drawPrepared(page, j.prep, j.r, (off) => G.at(off), 0, j.start);
+    const tr = T(j.r);
+    drawPrepared(page, j.prep, tr, (off) => { const q = G.at(off); return { x: q.x, y: q.y - (tr.dy || 0) }; }, 0, j.start);
   }
   if (shift > 0.5) {
     const { width } = page.getSize();

@@ -33,6 +33,9 @@ h1 span{background:linear-gradient(135deg,var(--gold1),var(--gold2));padding:0 1
 .ti{position:absolute;border-radius:3px;cursor:text;transition:background .1s}
 .ti:hover{background:rgba(47,155,230,.16);outline:1px dashed rgba(47,155,230,.7)}
 .ti.done{outline:1.5px dashed #e6b422;outline-offset:1px}
+.tune{position:absolute;z-index:6;display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:1.5px solid #e6b422;border-radius:12px;padding:5px;box-shadow:0 6px 18px rgba(30,50,90,.18);max-width:340px}
+.tune button{font:inherit;font-size:13px;font-weight:700;border:1px solid #d8e0ee;background:#f6f8fc;color:#1f3b73;border-radius:8px;padding:5px 8px;cursor:pointer}
+.tune button:hover{background:#fff4d6;border-color:#e6b422}
 .pg.busy::after{content:"📷 بنقرا الكلام…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);font-weight:800;color:#2a4a8c;font-size:20px}
 .edit-in{position:absolute;z-index:5;border:2px solid #e6b422;border-radius:6px;padding:0 6px;background:#fffef6;font-family:inherit;box-shadow:0 8px 20px -8px rgba(42,74,140,.5);outline:none}
 .bar{position:fixed;bottom:0;inset-inline:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid #e6eaf2;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:900}
