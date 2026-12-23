@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طباعة الشيكات مجانًا مع كتابة المبلغ بالحروف — برامج مبروك</title>
+<meta name="description" content="حط أماكن الكتابة على صورة الشيك الفاضي، واكتب البيانات، والبرنامج يكتب المبلغ بالحروف ويطبع كل حاجة على خط الشيك بالظبط. مجاني ومن غير تسجيل.">
+<link rel="canonical" href="https://mmm8397911-pixel.github.io/video-downloader/cheque/">
+<link rel="icon" href="../icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"ChqNaskh";src:url(../edit/fonts/NotoNaskhArabic-Regular.ttf)}
+@font-face{font-family:"ChqNaskh";font-weight:700;src:url(../edit/fonts/NotoNaskhArabic-Bold.ttf)}
+:root{--ink:#2a4a8c;--gold1:#f9d976;--gold2:#e6b422}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,sans-serif;color:#33405f;line-height:1.7;background:#faf7f1 url(../bg.jpg) center top/cover fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+h1{color:var(--ink);text-align:center;font-size:32px;margin:18px 0 0}
+h1 span{background:linear-gradient(135deg,var(--gold1),var(--gold2));padding:0 14px;border-radius:14px}
+.lead{text-align:center;color:#5b6788;margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.card{background:rgba(255,255,255,.94);border:1px solid #e3e8f2;border-radius:18px;padding:16px;box-shadow:0 10px 26px -18px rgba(42,74,140,.35)}
+.card h2{margin:0 0 8px;font-size:18px;color:var(--ink)}
+label{display:block;font-weight:700;font-size:14px;color:#41507a;margin:9px 0 3px}
+input[type=text],input[type=date],input[type=number],select{width:100%;font:inherit;font-size:16px;padding:7px 10px;border:1px solid #d5dcea;border-radius:10px;background:#fff;color:#1d2b4f}
+input:focus,select:focus{outline:2px solid #e6b422;border-color:#e6b422}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.words{background:#fffbea;border:1px dashed #e6c35a;border-radius:10px;padding:7px 10px;font-family:"ChqNaskh",serif;font-size:15px;color:#1d2b4f;min-height:40px;margin-top:4px}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600;font-size:14px}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:17px;padding:10px 22px;border-radius:999px;background:linear-gradient(135deg,var(--gold1),var(--gold2) 60%,#f3cd5c);color:var(--ink);box-shadow:0 12px 26px -12px rgba(214,160,20,.85)}
+.btn.ghost{background:#fff;border:1px solid #e3e8f2;box-shadow:none;font-size:14px;padding:7px 14px;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stage{background:#eef2f9;border-radius:14px;padding:22px 14px 14px;margin-top:10px}
+#chq{display:block;width:100%;height:auto;background:#fff;box-shadow:0 8px 24px -12px rgba(0,0,0,.35);border-radius:4px;touch-action:none;overflow:visible;user-select:none}
+#chq g.fr{cursor:move}
+#chq .handle{cursor:nesw-resize}
+#chq g.fr:not(.sel) .handle{opacity:.0}
+#chq g.fr:hover .handle{opacity:1}
+#chq g.fr.sel .frame{stroke-width:.55;stroke-dasharray:none}
+#tray{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font:inherit;font-weight:700;font-size:14px;background:#fff;border:2px solid;border-radius:999px;padding:5px 14px;cursor:pointer;color:#33405f}
+.nudge{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.nudge button{min-width:36px;height:34px;border-radius:9px;border:1px solid #d5dcea;background:#fff;cursor:pointer;font:inherit;font-size:15px}
+.note{background:#eaf4ff;color:var(--ink);border-radius:12px;padding:9px 13px;margin:10px 0 0;font-size:14px}
+.note.bad,#warn{background:#fdecea;color:#a12a20}
+#selInfo{font-size:14px;color:#41507a;font-weight:600;margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+#print{display:none}
+@media print{
+  body{background:none!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  html,body{margin:0!important;padding:0!important;height:auto!important}
+  #print svg{display:block;page-break-after:avoid;break-after:avoid}
+}
+/* شريط التنقل الثابت فوق في كل الصفحات */
+.mlogo{flex:none}.mlogo img{width:50px;height:50px;border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55);display:block}
+.mbar-in .mlinks{flex:1;justify-content:center}
+.mbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6eaf2;box-shadow:0 6px 20px -16px rgba(42,74,140,.5)}
+.mbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 24px}
+.mbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#2a4a8c;font-weight:800;font-size:21px;white-space:nowrap;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mbrand b{background:linear-gradient(135deg,#f9d976,#e6b422);color:#2a4a8c;padding:0 10px;border-radius:999px}
+.mbrand img{width:46px;height:46px;border-radius:13px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55)}
+.mlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mlinks::-webkit-scrollbar{display:none}
+.mlinks a{white-space:nowrap;padding:7px 14px;border-radius:999px;text-decoration:none;color:#41507a;font-weight:600;font-size:15px}
+.mlinks a:hover{background:#f1f5fb}
+.mlinks a.on{background:linear-gradient(135deg,#f9d976,#e6b422);color:#2a4a8c}
+@media(max-width:760px){.mlogo{position:absolute;left:12px;top:6px}.mlogo img{width:40px;height:40px}.mbar-in{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px}.mbrand{justify-content:flex-start;font-size:19px}.mbrand img{width:38px;height:38px}.mlinks a{font-size:14px;padding:6px 12px}}
+
+/* برامج مبروك كلها دهبي والخط أبيض */
+.mbrand span{background:linear-gradient(135deg,#e9b733,#c9900e);color:#fff;padding:3px 18px;border-radius:999px;text-shadow:0 1px 2px rgba(120,80,0,.45);box-shadow:0 8px 18px -10px rgba(201,144,14,.9)}
+.mbrand span b{background:none!important;color:#fff!important;padding:0!important}
+
+</style>
+<style id="pagesize">@page{size:176mm 80mm;margin:0}</style>
+</head>
+<body>
+<header class="mbar"><div class="mbar-in">
+  <a class="mbrand" href="../"><span>برامج <b>مبروك</b></span></a>
+  <nav class="mlinks"><a href="../">الرئيسية</a><a href="../pdf/">تحويل الصور لـ PDF</a><a href="../edit/">تعديل PDF</a><a href="./" class="on">طباعة الشيكات</a><a href="../#video">تنزيل الفيديوهات</a><a href="../#install">طريقة التنزيل</a><a href="../about/">حول</a></nav>
+  <a class="mlogo" href="../"><img src="../icon.png" alt="برامج مبروك"></a>
+</div></header>
+<div class="wrap">
+  <h1>طباعة <span>الشيكات</span></h1>
+  <p class="lead">حط أماكن الكتابة على صورة الشيك الفاضي مرة واحدة، وبعد كده اكتب البيانات واطبع على الشيك على طول.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>✍️ بيانات الشيك</h2>
+      <label>المستفيد</label>
+      <input type="text" id="payee" placeholder="اسم المستفيد">
+      <div class="row2">
+        <div><label>قيمة الشيك</label><input type="text" id="amount" inputmode="decimal" placeholder="12900.50"></div>
+        <div><label>العملة</label><select id="cur"><option value="EGP">جنيه مصري</option><option value="USD">دولار أمريكي</option><option value="EUR">يورو</option><option value="SAR">ريال سعودي</option></select></div>
+      </div>
+      <label>مبلغًا وقدره (بيتكتب لوحده)</label>
+      <div class="words" id="wordsBox">—</div>
+      <div class="row2">
+        <div><label>التاريخ</label><input type="date" id="date"></div>
+        <div><label>شكل التاريخ</label><select id="dfmt"><option value="dmy">23/12/2026</option><option value="dmy-ar">٢٣/١٢/٢٠٢٦</option><option value="ymd">2026/12/23</option></select></div>
+      </div>
+      <label>الاسم</label>
+      <input type="text" id="name" placeholder="الاسم">
+      <label class="chk"><input type="checkbox" id="fillers" checked> اقفل باقي سطر «مبلغًا وقدره» بخط</label>
+      <label class="chk"><input type="checkbox" id="stars" checked> علامة # حوالين قيمة الشيك</label>
+      <div class="btns">
+        <button class="btn" id="printBtn">🖨️ اطبع الشيك</button>
+        <button class="btn ghost" id="clearBtn">مسح البيانات</button>
+      </div>
+      <p class="note">🔒 بيانات الشيك مابتتحفظش ومابتترفعش على أي سيرفر. اللي بيتحفظ على جهازك بس: صورة الشيك الفاضي وأماكن الكتابة.</p>
+    </div>
+
+    <div class="card">
+      <h2>📐 أماكن الكتابة على الشيك</h2>
+      <div class="row2">
+        <div><label>البنك / الدفتر</label><select id="profile"></select></div>
+        <div style="display:flex;gap:6px;align-items:flex-end"><button class="btn ghost" id="newProf">+ دفتر جديد</button><button class="btn ghost" id="delProf">حذف</button></div>
+      </div>
+      <label>1) صورة شيك فاضي (سكانر أو صورة مفرودة — غطّي رقم الحساب)</label>
+      <input type="file" id="bgFile" accept="image/*">
+      <div class="row3">
+        <div><label>عرض الشيك (مم)</label><input type="number" id="cw" min="80" max="300" step="0.5"></div>
+        <div><label>طول الشيك (مم)</label><input type="number" id="ch" min="40" max="150" step="0.5"></div>
+        <div><label>حجم الخط</label><input type="number" id="fs" min="7" max="20" step="0.5"></div>
+      </div>
+      <label>2) دوس على كل خانة واسحبها لمكانها على الشيك</label>
+      <div id="tray"></div>
+      <div class="stage"><svg id="chq" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div id="selInfo"></div>
+      <div class="note" id="warn" hidden></div>
+      <div class="nudge">
+        <span style="font-weight:700;color:#41507a">حرّك الخانة:</span>
+        <button data-d="0,-0.5">▲</button><button data-d="0,0.5">▼</button><button data-d="0.5,0">▶</button><button data-d="-0.5,0">◀</button>
+        <button id="removeF" style="padding:0 10px">✕ شيل الخانة</button>
+      </div>
+      <label>3) ظبط الطابعة</label>
+      <div class="row3">
+        <div><label style="margin:0">الورقة</label><select id="paper"><option value="cheque">الشيك لوحده</option><option value="a4">A4 (فوق في النص)</option></select></div>
+        <div><label style="margin:0">زق لليمين (مم)</label><input type="number" id="offx" step="0.5"></div>
+        <div><label style="margin:0">زق لتحت (مم)</label><input type="number" id="offy" step="0.5"></div>
+      </div>
+      <div class="btns"><button class="btn ghost" id="testBtn">🧪 اطبع صفحة تجربة على ورقة عادية</button></div>
+      <p class="note">💡 أول مرة: اطبع صفحة تجربة على ورقة عادية، وحطها فوق الشيك قدام النور. لو الكلام مش قاعد على الخطوط، زق الطباعة بالمليمتر لحد ما يظبط. الإعدادات بتتحفظ لكل دفتر.</p>
+      <div class="note" id="msg" hidden></div>
+    </div>
+  </div>
+</div>
+<div id="print"></div>
+<script src="cheque.js"></script>
+</body>
+</html>
