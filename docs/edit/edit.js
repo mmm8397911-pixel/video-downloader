@@ -229,6 +229,7 @@ async function ocrPage(pg) {
   const { data } = await worker.recognize(cv, {}, { blocks: true, text: false });
   const k = pg.scale / hs; // من بكسلات الصورة الكبيرة لبكسلات الشاشة
   let wi = 0;
+  const rawLines = [];
   for (const b of data.blocks || []) for (const para of b.paragraphs || []) for (const line of para.lines || []) {
     const lineText = (line.text || "").replace(BIDI_MARKS, "").trim();
     const lineRtl = ARABIC.test(lineText);
@@ -248,7 +249,25 @@ async function ocrPage(pg) {
       word.cands = word.conf >= 60 && [...t].length >= 2 ? matchShapes(ctx, word) : [];
       words.push(word);
     }
-    if (!words.length) continue;
+    if (words.length) rawLines.push({ words, lineRtl, line });
+  }
+  // ساعات القارئ بيلزق سطرين في سطر واحد: بنفصلهم حسب مكان كل كلمة من فوق لتحت
+  const hts = rawLines.flatMap((L) => L.words.filter((w) => [...w.t].length >= 2).map((w) => w.bb.y1 - w.bb.y0)).sort((a, b) => a - b);
+  const H = hts.length ? hts[hts.length >> 1] : 30;
+  const groups = [];
+  for (const L of rawLines) {
+    const ws = L.words.slice().sort((a, b) => (a.bb.y0 + a.bb.y1) - (b.bb.y0 + b.bb.y1));
+    let g = null;
+    for (const w of ws) {
+      const cy = (w.bb.y0 + w.bb.y1) / 2;
+      if (!g || cy - g.cy > H * 0.6) { g = { words: [], cy, n: 0 }; groups.push({ g, L }); }
+      g.words.push(w); g.n++; g.cy += (cy - g.cy) / g.n;
+    }
+  }
+  for (const { g, L } of groups) {
+    const words = g.words, lineRtl = L.lineRtl;
+    const gb = { x0: Math.min(...words.map((w) => w.bb.x0)), y0: Math.min(...words.map((w) => w.bb.y0)), x1: Math.max(...words.map((w) => w.bb.x1)), y1: Math.max(...words.map((w) => w.bb.y1)) };
+    const line = groups.filter((x) => x.L === L).length > 1 ? { bbox: gb, rowAttributes: null } : L.line;
     // نتفق على خط واحد ووزن واحد للسطر كله: كل كلمة بتدّي صوتها لأقرب خط ليها
     const vote = (ar) => {
       const sc = new Map();
@@ -277,7 +296,10 @@ async function ocrPage(pg) {
     let sizes = words.filter((w) => w.pick && w.pick.score > 0.8).map((w) => w.pick.size);
     if (!sizes.length) sizes = words.filter((w) => w.pick && w.pick.score > 0.45).map((w) => w.pick.size);
     sizes.sort((a, b) => a - b);
-    const medSize = sizes.length ? sizes[sizes.length >> 1] : Math.max(10, (line.rowAttributes && line.rowAttributes.rowHeight) / 1.15 || (line.bbox.y1 - line.bbox.y0) / 1.25);
+    let medSize = sizes.length ? sizes[sizes.length >> 1] : Math.max(10, (line.rowAttributes && line.rowAttributes.rowHeight) / 1.15 || (line.bbox.y1 - line.bbox.y0) / 1.25);
+    // الكلمات في السطر ده مش أطول من العادي، فالحجم مايبقاش أكبر بكتير من العادي
+    const lineH = words.map((w) => w.bb.y1 - w.bb.y0).sort((a, b) => a - b)[words.length >> 1];
+    if (medSize > Math.max(lineH, H) * 1.6) medSize = Math.max(lineH, H) * 1.15;
     const lineRecs = [];
     // تخانة الخط للسطر كله (من الكلمات اللي اتقرت كويس)
     const th = words.filter((w) => w.pick && w.pick.score > 0.6).map((w) => w.pick.thick).sort((a, b) => a - b);
@@ -925,7 +947,22 @@ async function prepText(doc, embedded, rec, text) {
   } else {
     runs = [{ draw: text, font }];
   }
-  for (const r of runs) r.w = r.font.widthOfTextAtSize(r.draw, rec.size);
+  for (const r of runs) {
+    // العربي بنرسمه شكل بالظبط زي ما الخط بيركّبه (عشان «لا» والحروف المركّبة ماتتفكّش)
+    const fk = !r.ltr && r.font.embedder && r.font.embedder.font;
+    if (fk && fk.layout) {
+      const lay = fk.layout(r.draw);
+      let pen = 0;
+      r.glyphs = lay.glyphs.map((g, i) => {
+        const pos = lay.positions[i];
+        const o = { cmds: g.path.commands, x: pen + pos.xOffset, y: pos.yOffset };
+        pen += pos.xAdvance;
+        return o;
+      });
+      r.upm = fk.unitsPerEm;
+      r.w = (pen * rec.size) / r.upm;
+    } else r.w = r.font.widthOfTextAtSize(r.draw, rec.size);
+  }
   return { runs, nw: runs.reduce((a, r) => a + r.w, 0), used };
 }
 function drawPrepared(page, prep, rec, at, deg, start, sq = 1) {
@@ -939,7 +976,17 @@ function drawPrepared(page, prep, rec, at, deg, start, sq = 1) {
   let off = rec.rtl ? start + prep.nw * sq : start;
   for (const r of prep.runs) {
     if (rec.rtl) off -= r.w * sq;
-    page.drawText(r.draw, { ...at(off), size: rec.size, font: r.font, color, rotate: degrees(deg) });
+    if (r.glyphs) {
+      const u = rec.size / r.upm, f = (v) => Math.round(v * 1000) / 1000;
+      let d = "";
+      for (const g of r.glyphs) for (const c of g.cmds) {
+        const a = c.args, P = [];
+        for (let i = 0; i < a.length; i += 2) P.push(f((g.x + a[i]) * u * sq) + " " + f(-(g.y + a[i + 1]) * u));
+        d += { moveTo: "M", lineTo: "L", quadraticCurveTo: "Q", bezierCurveTo: "C", closePath: "Z" }[c.command] + P.join(" ") + " ";
+      }
+      const sw = rec.strokePt > 0.02 ? rec.strokePt : 0;
+      if (d) page.drawSvgPath(d, { ...at(off), color, borderColor: sw ? color : undefined, borderWidth: sw, rotate: degrees(deg) });
+    } else page.drawText(r.draw, { ...at(off), size: rec.size, font: r.font, color, rotate: degrees(deg) });
     if (!rec.rtl) off += r.w * sq;
   }
   if (fx) page.pushOperators(popGraphicsState());
