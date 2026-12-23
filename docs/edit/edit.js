@@ -1,7 +1,7 @@
 // تعديل كلام PDF — بنفس الخط والحجم واللون والمكان. كل حاجة على جهازك، مفيش رفع لأي سيرفر.
 import * as pdfjsLib from "./lib/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/pdf.worker.min.mjs";
-const { PDFDocument, rgb, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream } = window.PDFLib;
+const { PDFDocument, rgb, degrees, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream } = window.PDFLib;
 const fontkit = window.fontkit;
 
 const $ = (s) => document.querySelector(s);
@@ -14,8 +14,16 @@ const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFE
 $("#file").addEventListener("change", async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  state.name = f.name.replace(/\.pdf$/i, "") || "file";
-  state.bytes = new Uint8Array(await f.arrayBuffer());
+  state.name = f.name.replace(/\.[a-z0-9]+$/i, "") || "file";
+  state.image = null;
+  const isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+  if (!isPdf) {
+    msg("بيجهّز الصورة…");
+    try { state.bytes = await imageToPdf(f); }
+    catch (_) { msg("مش قادر أفتح الصورة دي. جرّب صورة JPG أو PNG.", true); return; }
+  } else {
+    state.bytes = new Uint8Array(await f.arrayBuffer());
+  }
   state.edits.clear();
   await openPdf();
 });
@@ -35,17 +43,29 @@ async function openPdf() {
     return;
   }
   state.pages = [];
-  let textCount = 0;
   for (let n = 1; n <= state.pdf.numPages; n++) {
     const pg = await renderPage(n);
-    textCount += pg.items.length;
     state.pages.push(pg);
   }
   $("#start").hidden = true;
   $("#bar").hidden = false;
+  $("#save").textContent = state.image ? "💾 حفظ الصورة" : "💾 حفظ الـ PDF";
   updateBar();
-  if (!textCount) {
-    msg("الملف ده مفيهوش كلام مكتوب بالكمبيوتر (غالبًا صورة أو سكانر)، فمش هينفع يتعدّل هنا.", true);
+  // الصفحات اللي هي صورة (سكانر): نقرا الكلام اللي فيها
+  const scanned = state.pages.filter((pg) => !pg.items.length);
+  let ocrFail = false;
+  for (let i = 0; i < scanned.length; i++) {
+    const pg = scanned[i];
+    msg((state.image ? "📷 بنقرا الكلام اللي في الصورة…" : `📷 الصفحة دي صورة، بنقرا الكلام اللي فيها… (${i + 1} من ${scanned.length})`) + (i ? "" : " — أول مرة بتاخد شوية وقت"));
+    pg.wrap.classList.add("busy");
+    try { await ocrPage(pg); } catch (err) { console.error(err); ocrFail = true; }
+    pg.wrap.classList.remove("busy");
+  }
+  const total = state.pages.reduce((a, pg) => a + pg.items.length, 0);
+  if (!total) {
+    msg(ocrFail ? "مقدرناش نقرا الكلام من الصورة. جرّب تاني أو جرّب على كمبيوتر." : "مالقيناش كلام في الملف ده نقدر نعدّله.", true);
+  } else if (scanned.length) {
+    msg("دوس على أي كلمة عشان تعدّلها ✍️ • الملف متصوّر، فهنكتب بأقرب خط وحجم ولون للأصل.");
   } else {
     msg("دوس على أي كلام عشان تعدّله ✍️");
   }
@@ -110,20 +130,247 @@ async function renderPage(n) {
     };
     const col = sampleColors(ctx, left * dpr, top * dpr, w * dpr, h * 1.15 * dpr);
     rec.color = col.text; rec.bg = col.bg;
-    const el = document.createElement("div");
-    el.className = "ti";
-    Object.assign(el.style, { left: left + "px", top: top + "px", width: Math.max(w, 6) + "px", height: h * 1.15 + "px" });
-    el.title = "دوس عشان تعدّل";
-    el.addEventListener("click", () => startEdit(rec, el, scale));
-    layer.appendChild(el);
-    rec.el = el;
+    addOverlay(rec, layer, scale);
     items.push(rec);
   });
-  return { n, items, scale, wrap };
+  return { n, items, scale, wrap, layer, page, vp };
 }
 
+function addOverlay(rec, layer, scale) {
+  const { left, top, w, h } = rec.box;
+  const el = document.createElement("div");
+  el.className = "ti";
+  Object.assign(el.style, { left: left + "px", top: top + "px", width: Math.max(w, 6) + "px", height: h * 1.15 + "px" });
+  el.title = "دوس عشان تعدّل";
+  el.addEventListener("click", () => startEdit(rec, el, scale));
+  layer.appendChild(el);
+  rec.el = el;
+}
 
+// الصورة العادية (JPG/PNG): بنحطها في صفحة PDF عشان نعدّلها، وفي الآخر بنرجّعها صورة زي ما كانت
+async function imageToPdf(file) {
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = url; });
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  cv.getContext("2d").drawImage(img, 0, 0);
+  URL.revokeObjectURL(url);
+  const png = /png|gif|webp|bmp/i.test(file.type);
+  const type = png ? "image/png" : "image/jpeg";
+  const bytes = await new Promise((ok) => cv.toBlob((b) => b.arrayBuffer().then(ok), type, 0.95));
+  cv.width = cv.height = 0;
+  const doc = await PDFDocument.create();
+  const im = png ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+  const pw = W / 2.5, ph = H / 2.5; // كل 2.5 بكسل = نقطة، عشان القراية تبقى بدقة الصورة نفسها
+  doc.addPage([pw, ph]).drawImage(im, { x: 0, y: 0, width: pw, height: ph });
+  state.image = { W, H, type, ext: png ? "png" : "jpg" };
+  return new Uint8Array(await doc.save());
+}
+async function pdfToImage(bytes) {
+  const d = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: true, standardFontDataUrl: "./lib/standard_fonts/" }).promise;
+  const pg = await d.getPage(1);
+  const vp = pg.getViewport({ scale: state.image.W / pg.getViewport({ scale: 1 }).width });
+  const cv = document.createElement("canvas");
+  cv.width = state.image.W; cv.height = state.image.H;
+  const c = cv.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
+  await pg.render({ canvasContext: c, viewport: vp }).promise;
+  const blob = await new Promise((ok) => cv.toBlob(ok, state.image.type, 0.95));
+  cv.width = cv.height = 0;
+  return blob;
+}
 
+// ================= الملفات المتصوّرة (سكانر) =================
+let ocrWorker = null;
+function loadScript(src) {
+  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+}
+async function getOcr() {
+  if (!ocrWorker) {
+    ocrWorker = (async () => {
+      if (!window.Tesseract) await loadScript("./ocr/tesseract.min.js");
+      const base = new URL("./ocr/", location.href).href;
+      return window.Tesseract.createWorker(["ara", "eng"], 1, {
+        workerPath: base + "worker.min.js", corePath: base + "core/", langPath: base + "lang",
+        workerBlobURL: false,
+      });
+    })();
+  }
+  return ocrWorker;
+}
+
+// الخطوط اللي بنقارن بيها شكل الحروف
+const CANDS = { latin: ["sans", "serif", "calibri", "cambria"], arabic: ["naskh", "arsans", "kufi"] };
+let matchFontsReady = null;
+function loadMatchFonts() {
+  if (!matchFontsReady) {
+    const jobs = [];
+    for (const fam of [...CANDS.latin, ...CANDS.arabic]) for (const w of [0, 1]) {
+      const ff = new FontFace(`mbk-${fam}-${w}`, `url(./fonts/${FONTS[fam][w]}.ttf)`);
+      jobs.push(ff.load().then((f) => document.fonts.add(f)).catch(() => {}));
+    }
+    matchFontsReady = Promise.all(jobs);
+  }
+  return matchFontsReady;
+}
+
+const BIDI_MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+async function ocrPage(pg) {
+  const base = pg.page.getViewport({ scale: 1 });
+  const hs = Math.min(3, Math.max(2, 2200 / base.width)); // حوالي 200-300 نقطة في البوصة
+  const vpH = pg.page.getViewport({ scale: hs });
+  const cv = document.createElement("canvas");
+  cv.width = Math.floor(vpH.width); cv.height = Math.floor(vpH.height);
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  await pg.page.render({ canvasContext: ctx, viewport: vpH }).promise;
+  const [worker] = await Promise.all([getOcr(), loadMatchFonts()]);
+  const { data } = await worker.recognize(cv, {}, { blocks: true, text: false });
+  const k = pg.scale / hs; // من بكسلات الصورة الكبيرة لبكسلات الشاشة
+  let wi = 0;
+  for (const b of data.blocks || []) for (const para of b.paragraphs || []) for (const line of para.lines || []) {
+    const lineText = (line.text || "").replace(BIDI_MARKS, "").trim();
+    const lineRtl = ARABIC.test(lineText);
+    const bl = line.baseline;
+    const words = [];
+    for (const w of line.words || []) {
+      const t = (w.text || "").replace(BIDI_MARKS, "").trim();
+      if (!t) continue;
+      const bb = w.bbox;
+      if (bb.x1 - bb.x0 < 3 || bb.y1 - bb.y0 < 4) continue;
+      const cx = (bb.x0 + bb.x1) / 2;
+      const by = bl && bl.x1 !== bl.x0 ? bl.y0 + ((bl.y1 - bl.y0) * (cx - bl.x0)) / (bl.x1 - bl.x0) : bb.y1;
+      const col = sampleColors(ctx, bb.x0 - 2, bb.y0 - 2, bb.x1 - bb.x0 + 4, bb.y1 - bb.y0 + 4);
+      const word = { t, bb, conf: w.confidence || 0, by, col, ar: ARABIC.test(t) };
+      word.cands = word.conf >= 60 && [...t].length >= 2 ? matchShapes(ctx, word) : [];
+      words.push(word);
+    }
+    if (!words.length) continue;
+    // نتفق على خط واحد ووزن واحد للسطر كله: كل كلمة بتدّي صوتها لأقرب خط ليها
+    const vote = (ar) => {
+      const sc = new Map();
+      for (const w of words) if (w.ar === ar && w.cands.length) {
+        const top = w.cands.reduce((a, b) => (b.score > a.score ? b : a));
+        const key = top.fam + "|" + (top.bold ? 1 : 0);
+        sc.set(key, (sc.get(key) || 0) + [...w.t].length * top.score);
+      }
+      let best = null, bv = -1;
+      for (const [f, v] of sc) if (v > bv) { bv = v; best = f; }
+      return best ? { fam: best.split("|")[0], bold: best.endsWith("|1") } : null;
+    };
+    const vAr = vote(true), vLa = vote(false);
+    const famAr = (vAr && vAr.fam) || "naskh", famLa = (vLa && vLa.fam) || "serif";
+    const sizes = [];
+    for (const w of words) {
+      const fam = w.ar ? famAr : famLa;
+      const lineB = w.ar ? !!(vAr && vAr.bold) : !!(vLa && vLa.bold);
+      const inFam = w.cands.filter((c) => c.fam === fam);
+      const asLine = inFam.find((c) => c.bold === lineB);
+      const other = inFam.find((c) => c.bold !== lineB);
+      // الكلمة تبقى عريضة/عادية لوحدها بس لو الفرق واضح
+      w.pick = asLine && other && other.score - asLine.score > 0.08 ? other : asLine || other || null;
+      w.lineB = lineB;
+      if (w.pick && w.pick.score > 0.45) sizes.push(w.pick.size);
+    }
+    sizes.sort((a, b) => a - b);
+    const medSize = sizes.length ? sizes[sizes.length >> 1] : Math.max(10, (line.rowAttributes && line.rowAttributes.rowHeight) / 1.15 || (line.bbox.y1 - line.bbox.y0) / 1.25);
+    const lineRecs = [];
+    for (const w of words) {
+      const fam = w.ar ? famAr : famLa;
+      const good = w.pick && w.pick.score > 0.45;
+      let size = good ? w.pick.size : medSize;
+      size = Math.min(Math.max(size, medSize * 0.88), medSize * 1.12);
+      const bb = w.bb;
+      const rec = {
+        id: pg.n + ":o" + wi++, page: pg.n, str: w.t, ocr: true, conf: w.conf, cands: w.cands,
+        rtl: w.ar || (lineRtl && !/[A-Za-z]/.test(w.t)),
+        fontName: "", ocrFam: fam, ocrFamAr: famAr, ocrFamLa: famLa,
+        bold: good ? w.pick.bold : w.lineB, italic: false, serif: fam === "serif" || fam === "naskh" || fam === "cambria",
+        color: w.col.text, bg: w.col.bg,
+        hs, vpH,
+        hx0: bb.x0, hx1: bb.x1, hy0: bb.y0, hy1: bb.y1,
+        ox: good ? w.pick.ox : bb.x0, rx: good ? w.pick.rx : bb.x1, by: good ? w.pick.by : w.by,
+        size: size / hs,
+        box: { left: bb.x0 * k, top: bb.y0 * k, w: (bb.x1 - bb.x0) * k, h: (bb.y1 - bb.y0) * k },
+      };
+      addOverlay(rec, pg.layer, pg.scale);
+      pg.items.push(rec);
+      lineRecs.push(rec);
+    }
+    lineRecs.sort((a, b) => (lineRtl ? b.hx1 - a.hx1 : a.hx0 - b.hx0));
+    const lineObj = { recs: lineRecs, rtl: lineRtl };
+    lineRecs.forEach((r) => { r.line = lineObj; });
+  }
+  cv.width = cv.height = 0;
+}
+
+// نقارن شكل الكلمة في الصورة بكل خط عندنا (عادي وعريض) ونختار الأقرب
+const mctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+function matchShapes(ctx, word) {
+  const { bb, col, t, ar } = word;
+  const pad = 4;
+  const R = { x: Math.max(0, Math.floor(bb.x0 - pad)), y: Math.max(0, Math.floor(bb.y0 - pad)) };
+  R.w = Math.ceil(bb.x1 + pad) - R.x; R.h = Math.ceil(bb.y1 + pad) - R.y;
+  if (R.w * R.h > 400000) return [];
+  const src = ctx.getImageData(R.x, R.y, R.w, R.h).data;
+  const bg = col.bg, tc = col.text;
+  const contrast = Math.abs(tc[0] - bg[0]) + Math.abs(tc[1] - bg[1]) + Math.abs(tc[2] - bg[2]);
+  if (contrast < 60) return [];
+  const thr = contrast * 0.45;
+  const A = new Uint8Array(R.w * R.h);
+  let aN = 0;
+  for (let i = 0; i < A.length; i++) {
+    const d = Math.abs(src[i * 4] - bg[0]) + Math.abs(src[i * 4 + 1] - bg[1]) + Math.abs(src[i * 4 + 2] - bg[2]);
+    if (d > thr) { A[i] = 1; aN++; }
+  }
+  if (aN < 8) return [];
+  const cv = mctx.canvas;
+  if (cv.width < R.w || cv.height < R.h) { cv.width = Math.max(cv.width, R.w); cv.height = Math.max(cv.height, R.h); }
+  const out = [];
+  const bw = bb.x1 - bb.x0;
+  for (const fam of ar ? CANDS.arabic : CANDS.latin) for (const wgt of [0, 1]) {
+    const fname = `"mbk-${fam}-${wgt}"`;
+    mctx.direction = ar ? "rtl" : "ltr";
+    mctx.textAlign = "left";
+    mctx.textBaseline = "alphabetic";
+    mctx.font = `100px ${fname}`;
+    const m = mctx.measureText(t);
+    const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    if (!(inkW > 1)) continue;
+    const size = (100 * bw) / inkW;
+    mctx.font = `${size}px ${fname}`;
+    const mm = mctx.measureText(t);
+    const ox = bb.x0 + mm.actualBoundingBoxLeft;      // بداية الكلمة
+    const by = bb.y0 + mm.actualBoundingBoxAscent;     // السطر اللي الكلام قاعد عليه
+    mctx.setTransform(1, 0, 0, 1, 0, 0);
+    mctx.fillStyle = "#fff"; mctx.fillRect(0, 0, R.w, R.h);
+    mctx.fillStyle = "#000";
+    mctx.fillText(t, ox - R.x, by - R.y);
+    const ren = mctx.getImageData(0, 0, R.w, R.h).data;
+    const B = new Uint8Array(R.w * R.h);
+    let bN = 0;
+    for (let i = 0; i < B.length; i++) if (ren[i * 4] < 128) { B[i] = 1; bN++; }
+    if (!bN) continue;
+    const near = (M, x, y) => {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < R.w && yy < R.h && M[yy * R.w + xx]) return true;
+      }
+      return false;
+    };
+    let hitB = 0, hitA = 0;
+    for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) {
+      const i = y * R.w + x;
+      if (B[i] && near(A, x, y)) hitB++;
+      if (A[i] && near(B, x, y)) hitA++;
+    }
+    const prec = hitB / bN, rec = hitA / aN;
+    const score = prec + rec ? (2 * prec * rec) / (prec + rec) : 0;
+    out.push({ fam, bold: !!wgt, size, score, ox, by, rx: ox + mm.width });
+  }
+  return out;
+}
 
 // القارئ بيقلب الحروف المركّبة (زي «لا») لما يعكس السطر العربي.
 // بنقرا الحروف واحد واحد من جوه الملف ونرتّب الكلام صح.
@@ -232,7 +479,7 @@ function sampleColors(ctx, x, y, w, h) {
   const bg = bn ? bs.map((v) => Math.round(v / bn)) : [255, 255, 255];
   const dist = (p) => Math.abs(p[0] - bg[0]) + Math.abs(p[1] - bg[1]) + Math.abs(p[2] - bg[2]);
   far.sort((p, q) => dist(q) - dist(p));
-  const top = far.slice(0, Math.max(1, Math.floor(far.length * 0.25)));
+  const top = far.slice(0, Math.max(1, Math.floor(far.length * 0.12)));
   if (!top.length || dist(top[0]) < 60) return { text: [0, 0, 0], bg };
   const t = [0, 0, 0];
   top.forEach((p) => { t[0] += p[0]; t[1] += p[1]; t[2] += p[2]; });
@@ -310,6 +557,12 @@ const FONTS = {
   kufi: ["NotoKufiArabic-Regular", "NotoKufiArabic-Bold", "NotoKufiArabic-Regular", "NotoKufiArabic-Bold"],
 };
 function family(rec, text) {
+  if (rec.ocr) {
+    const ar = ARABIC.test(text);
+    const arFam = CANDS.arabic.includes(rec.ocrFam) ? rec.ocrFam : rec.ocrFamAr || "naskh";
+    const laFam = CANDS.latin.includes(rec.ocrFam) ? rec.ocrFam : rec.ocrFamLa || "serif";
+    return ar ? arFam : laFam;
+  }
   const n = rec.fontName.replace(/^[A-Z]{6}\+/, "").toLowerCase();
   const ar = ARABIC.test(text) || ARABIC.test(rec.str);
   if (ar) {
@@ -384,91 +637,279 @@ async function save() {
     doc.registerFontkit(fontkit);
     const embedded = new Map();
     const notes = [];
-    for (const { rec, text } of state.edits.values()) {
-      const page = doc.getPage(rec.page - 1);
-      // 1) نغطي الكلام القديم بلون الخلفية نفسها
-      const pad = rec.size * 0.08;
-      page.drawRectangle({
-        x: rec.x - pad, y: rec.y - rec.size * 0.3, width: rec.w + pad * 2, height: rec.size * 1.28,
-        color: rgb(rec.bg[0] / 255, rec.bg[1] / 255, rec.bg[2] / 255), borderWidth: 0,
-      });
-      if (!text.trim()) continue;
-      // 2) نختار الخط: الأصلي لو ينفع، وإلا أقرب خط ليه
-      let font = null, used = "";
-      const isAr = ARABIC.test(text);
-      if (!isAr && rec.fontName) {
-        const key = "orig:" + rec.fontName;
-        if (!embedded.has(key)) {
-          const prog = originalFontProgram(doc, rec.page - 1, rec.fontName);
-          let entry = null;
-          if (prog) {
-            try { const fk = fontkit.create(prog); entry = { fk, pdf: null, prog }; } catch (_) {}
-          }
-          embedded.set(key, entry);
-        }
-        const e = embedded.get(key);
-        if (e && covers(e.fk, text)) {
-          if (!e.pdf) e.pdf = await doc.embedFont(e.prog, { subset: false });
-          font = e.pdf; used = "نفس خط الملف";
-        }
-      }
-      if (!font) {
-        const fam = family(rec, text);
-        const file = FONTS[fam][styleIdx(rec)];
-        const key = "sub:" + file;
-        if (!embedded.has(key)) embedded.set(key, await doc.embedFont(await fontBytes(file), { subset: false }));
-        font = embedded.get(key);
-        used = "أقرب خط مطابق";
-      }
-      // 3) نكتب الجديد في نفس المكان وبنفس الحجم واللون
-      const color = rgb(rec.color[0] / 255, rec.color[1] / 255, rec.color[2] / 255);
-      let nw;
-      if (rec.rtl) {
-        // سطر عربي: الأرقام والإنجليزي جواه بيتكتبوا من الشمال لليمين، والباقي من اليمين للشمال
-        const runs = bidiRuns(text);
-        // كل جزء بخط فيه حروفه (لو الخط الأساسي ناقصه رمز زي الأقواس)
-        for (const r of runs) {
-          if (!r.ltr) r.draw = mirror(r.draw);
-          r.font = font;
-          if (!covers(font.embedder.font, r.draw)) {
-            for (const alt of [FONTS.arsans[styleIdx(rec) & 1], FONTS.sans[styleIdx(rec)]]) {
-              const k = "sub:" + alt;
-              if (!embedded.has(k)) embedded.set(k, await doc.embedFont(await fontBytes(alt), { subset: false }));
-              if (covers(embedded.get(k).embedder.font, r.draw)) { r.font = embedded.get(k); break; }
-            }
-          }
-        }
-        const widths = runs.map((r) => r.font.widthOfTextAtSize(r.draw, rec.size));
-        nw = widths.reduce((a, b) => a + b, 0);
-        let xr = rec.x + rec.w;
-        runs.forEach((r, i) => {
-          xr -= widths[i];
-          page.drawText(r.draw, { x: xr, y: rec.y, size: rec.size, font: r.font, color });
-        });
-      } else {
-        nw = font.widthOfTextAtSize(text, rec.size);
-        page.drawText(text, { x: rec.x, y: rec.y, size: rec.size, font, color });
-      }
-      if (nw > rec.w * 1.03 && rec.w > 0) notes.push(`«${short(text)}» أطول من الأصل، ممكن يقرّب من الكلام اللي جنبه.`);
-      rec.used = used;
+    const ocrLines = new Map();
+    const textLines = new Map();
+    for (const { rec } of state.edits.values()) {
+      if (rec.ocr) { ocrLines.set(rec.line, true); continue; }
+      const L = textLineOf(rec);
+      textLines.set(L.key, L);
     }
+    for (const L of textLines.values()) await recomposeTextLine(doc, embedded, L, notes);
+    // الملفات المتصوّرة: نعيد ترتيب السطر عشان المسافات تفضل زي ما هي
+    const hiCache = new Map();
+    for (const line of ocrLines.keys()) await recomposeLine(doc, embedded, line, hiCache);
+    hiCache.forEach((c) => { c.width = c.height = 0; });
     const out = await doc.save();
-    const blob = new Blob([out], { type: "application/pdf" });
+    const blob = state.image ? await pdfToImage(out) : new Blob([out], { type: "application/pdf" });
     state.lastBlob = blob;
-    const fname = state.name + "-معدّل.pdf";
+    const fname = state.name + "-edited." + (state.image ? state.image.ext : "pdf");
     state.lastName = fname;
     download(blob, fname);
     const subs = [...state.edits.values()].filter((e) => e.rec.used === "أقرب خط مطابق").length;
     let m = "✔ الملف اتحفظ: " + fname;
-    if (subs) m += ` • ${subs} تعديل اتكتب بأقرب خط مطابق لأن خط الملف الأصلي مش فيه الحروف دي.`;
+    const ocrN = [...state.edits.values()].filter((e) => e.rec.ocr).length;
+    if (subs - ocrN > 0) m += ` • ${subs - ocrN} تعديل اتكتب بأقرب خط مطابق لأن خط الملف الأصلي مش فيه الحروف دي.`;
     if (notes.length) m += " • " + notes.join(" ");
     msg(m);
-    $("#share").hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], fname, { type: "application/pdf" })] }));
+    $("#share").hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], fname, { type: blob.type })] }));
   } catch (err) {
     console.error(err);
     msg("حصلت مشكلة وإحنا بنحفظ. جرّب تاني، ولو اتكررت ابعتلنا الملف.", true);
   }
   $("#save").disabled = false;
+}
+
+// نختار الخط ونجهّز الكلام (عربي/إنجليزي/أرقام) للكتابة
+async function prepText(doc, embedded, rec, text) {
+  let font = null, used = "";
+  const isAr = ARABIC.test(text);
+  if (!isAr && rec.fontName) {
+    const key = "orig:" + rec.fontName;
+    if (!embedded.has(key)) {
+      const prog = originalFontProgram(doc, rec.page - 1, rec.fontName);
+      let entry = null;
+      if (prog) { try { entry = { fk: fontkit.create(prog), pdf: null, prog }; } catch (_) {} }
+      embedded.set(key, entry);
+    }
+    const e = embedded.get(key);
+    if (e && covers(e.fk, text)) {
+      if (!e.pdf) e.pdf = await doc.embedFont(e.prog, { subset: false });
+      font = e.pdf; used = "نفس خط الملف";
+    }
+  }
+  const sub = async (file) => {
+    const key = "sub:" + file;
+    if (!embedded.has(key)) embedded.set(key, await doc.embedFont(await fontBytes(file), { subset: false }));
+    return embedded.get(key);
+  };
+  if (!font) { font = await sub(FONTS[family(rec, text)][styleIdx(rec)]); used = "أقرب خط مطابق"; }
+  let runs;
+  if (rec.rtl) {
+    // سطر عربي: الأرقام والإنجليزي جواه بيتكتبوا من الشمال لليمين، والباقي من اليمين للشمال
+    runs = bidiRuns(text);
+    for (const r of runs) {
+      if (!r.ltr) r.draw = mirror(r.draw);
+      r.font = font;
+      if (!covers(font.embedder.font, r.draw)) {
+        for (const alt of [FONTS.arsans[styleIdx(rec) & 1], FONTS.sans[styleIdx(rec)]]) {
+          const f2 = await sub(alt);
+          if (covers(f2.embedder.font, r.draw)) { r.font = f2; break; }
+        }
+      }
+    }
+  } else {
+    runs = [{ draw: text, font }];
+  }
+  for (const r of runs) r.w = r.font.widthOfTextAtSize(r.draw, rec.size);
+  return { runs, nw: runs.reduce((a, r) => a + r.w, 0), used };
+}
+function drawPrepared(page, prep, rec, at, deg, start) {
+  const color = rgb(rec.color[0] / 255, rec.color[1] / 255, rec.color[2] / 255);
+  let off = rec.rtl ? start + prep.nw : start;
+  for (const r of prep.runs) {
+    if (rec.rtl) off -= r.w;
+    page.drawText(r.draw, { ...at(off), size: rec.size, font: r.font, color, rotate: degrees(deg) });
+    if (!rec.rtl) off += r.w;
+  }
+}
+
+// سطر في صفحة متصوّرة: الكلمات اللي اتعدّلت بتتكتب، واللي بعدها بتتزق بنفس المسافات الأصلية
+async function recomposeLine(doc, embedded, line, hiCache) {
+  const recs = line.recs, rtl = line.rtl;
+  const r0 = recs[0];
+  const page = doc.getPage(r0.page - 1);
+  const vpH = r0.vpH, hs = r0.hs;
+  const P = (x, y) => { const [a, b] = vpH.convertToPdfPoint(x, y); return { x: a, y: b }; };
+  const dirDeg = (() => { const a = P(0, 0), b = P(100, 0); return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI; })();
+  const edits = recs.map((r) => (state.edits.has(r.id) ? state.edits.get(r.id).text : null));
+  const f = edits.findIndex((t) => t !== null);
+  if (f < 0) return;
+  const gapAfter = (i) => (rtl ? recs[i].hx0 - recs[i + 1].hx1 : recs[i + 1].hx0 - recs[i].hx1);
+  const gaps = recs.slice(0, -1).map((_, i) => gapAfter(i)).filter((g) => g > 0).sort((a, b) => a - b);
+  const medGap = gaps.length ? gaps[gaps.length >> 1] : 10;
+  // منطقة التعديل: لحد أول فراغ كبير (عمود تاني في جدول مثلًا)
+  let e = recs.length - 1;
+  for (let i = f; i < recs.length - 1; i++) {
+    if (gapAfter(i) > Math.max(medGap * 3, r0.size * hs * 2.5)) { if (edits.slice(i + 1).some((t) => t !== null)) continue; e = i; break; }
+  }
+  // نجهّز الكلام الجديد
+  const plan = [];
+  let cur = rtl ? recs[f].hx1 : recs[f].hx0;
+  for (let i = f; i <= e; i++) {
+    const r = recs[i];
+    const bw = r.hx1 - r.hx0;
+    let w, item;
+    if (edits[i] !== null) {
+      const t = edits[i].trim();
+      const prep = t ? await prepText(doc, embedded, r, t) : null;
+      w = prep ? prep.nw * hs : 0;
+      item = { r, prep, x0: rtl ? cur - w : cur, w, edited: true };
+      r.used = prep ? prep.used : "";
+    } else {
+      w = bw;
+      const x0 = rtl ? cur - w : cur;
+      item = { r, x0, w, edited: false, moved: Math.abs(x0 - r.hx0) > 0.6 };
+    }
+    plan.push(item);
+    const g = i < e ? gapAfter(i) : 0;
+    const step = w + (w > 0 || i === f ? g : 0);
+    cur += rtl ? -step : step;
+  }
+  // هامش حوالين كل كلمة: نص المسافة اللي جنبها (عشان الحروف الرفيعة ماتتقصّش)
+  const cap = r0.size * hs * 0.45;
+  plan.forEach((p, k) => {
+    const i = f + k, r = p.r;
+    const before = i > 0 ? Math.max(0, rtl ? recs[i - 1].hx0 - r.hx1 : r.hx0 - recs[i - 1].hx1) : 4;
+    const after = i < recs.length - 1 ? Math.max(0, gapAfter(i)) : 4;
+    const mB = Math.min(cap, Math.max(1, before / 2 - 1)), mA = Math.min(cap, Math.max(1, after / 2 - 1));
+    p.mL = rtl ? mA : mB; p.mR = rtl ? mB : mA; // يمين وشمال الكلمة على الشاشة
+    p.mT = 3; p.mBo = 3;
+  });
+  // 1) نصوّر الكلمات اللي هتتزق قبل ما نغطيها
+  const need = plan.filter((p) => !p.edited && p.moved);
+  if (need.length) {
+    let hi = hiCache.get(r0.page);
+    if (!hi) {
+      hi = document.createElement("canvas");
+      hi.width = Math.floor(vpH.width); hi.height = Math.floor(vpH.height);
+      const c = hi.getContext("2d");
+      c.fillStyle = "#fff"; c.fillRect(0, 0, hi.width, hi.height);
+      const pdfPage = await state.pdf.getPage(r0.page);
+      await pdfPage.render({ canvasContext: c, viewport: vpH }).promise;
+      hiCache.set(r0.page, hi);
+    }
+    for (const p of need) {
+      const r = p.r;
+      const sx = Math.max(0, Math.floor(r.hx0 - p.mL)), sy = Math.max(0, Math.floor(r.hy0 - p.mT));
+      const sw = Math.ceil(r.hx1 + p.mR) - sx, sh = Math.ceil(r.hy1 + p.mBo) - sy;
+      const cc = document.createElement("canvas");
+      cc.width = sw; cc.height = sh;
+      cc.getContext("2d").drawImage(hi, sx, sy, sw, sh, 0, 0, sw, sh);
+      const png = await new Promise((ok) => cc.toBlob((b) => b.arrayBuffer().then(ok), "image/png"));
+      p.img = await doc.embedPng(png);
+      p.crop = { dx: sx - r.hx0, sy, sw, sh };
+    }
+  }
+  // 2) نغطي الكلمات القديمة (اللي اتعدّلت واللي هتتزق)
+  for (const p of plan) {
+    if (!p.edited && !p.moved) continue;
+    const r = p.r;
+    const c0 = P(r.hx0 - p.mL, r.hy1 + p.mBo), c1 = P(r.hx1 + p.mR, r.hy1 + p.mBo), c2 = P(r.hx0 - p.mL, r.hy0 - p.mT);
+    page.drawRectangle({
+      x: c0.x, y: c0.y, width: Math.hypot(c1.x - c0.x, c1.y - c0.y), height: Math.hypot(c2.x - c0.x, c2.y - c0.y),
+      rotate: degrees(dirDeg), color: rgb(r.bg[0] / 255, r.bg[1] / 255, r.bg[2] / 255), borderWidth: 0,
+    });
+  }
+  // 3) نحط الكلمات المتزقوقة زي ما هي، ونكتب الجديد
+  for (const p of plan) {
+    const r = p.r;
+    if (!p.edited && p.moved) {
+      const x = p.x0 + p.crop.dx;
+      const bl = P(x, p.crop.sy + p.crop.sh), br = P(x + p.crop.sw, p.crop.sy + p.crop.sh), tl = P(x, p.crop.sy);
+      page.drawImage(p.img, { x: bl.x, y: bl.y, width: Math.hypot(br.x - bl.x, br.y - bl.y), height: Math.hypot(tl.x - bl.x, tl.y - bl.y), rotate: degrees(dirDeg) });
+    } else if (p.edited && p.prep) {
+      // نفس المسافة بين أول الحبر وبداية الكلمة زي الأصل
+      const lead = rtl ? r.hx1 - r.rx : r.ox - r.hx0;
+      const startHi = rtl ? p.x0 - lead : p.x0 + lead;
+      const at = (offPt) => P(startHi + offPt * hs, r.by);
+      drawPrepared(page, p.prep, r, at, dirDeg, 0);
+    }
+  }
+}
+
+// سطر في ملف مكتوب بالكمبيوتر: كل الكلام اللي على نفس السطر في نفس الصفحة، مترتب بترتيب القراية
+function textLineOf(rec) {
+  const pg = state.pages[rec.page - 1];
+  if (!pg.tlines) {
+    // نقسّم كلام الصفحة لسطور مرة واحدة بس
+    const items = pg.items.filter((r) => !r.ocr).sort((a, b) => b.y - a.y);
+    pg.tlines = [];
+    for (const r of items) {
+      let L = pg.tlines.find((l) => Math.abs(l.y - r.y) < Math.min(l.size, r.size) * 0.35);
+      if (!L) { L = { y: r.y, size: r.size, recs: [] }; pg.tlines.push(L); }
+      L.recs.push(r);
+      r.tline = L;
+    }
+    pg.tlines.forEach((L, k) => {
+      L.key = rec.page + ":L" + k;
+      const ar = L.recs.filter((r) => r.rtl).reduce((a, r) => a + r.w, 0);
+      const all = L.recs.reduce((a, r) => a + r.w, 0);
+      L.rtl = ar * 2 >= all;
+      L.recs.sort((a, b) => (L.rtl ? b.x + b.w - (a.x + a.w) : a.x - b.x));
+    });
+  }
+  return rec.tline;
+}
+async function recomposeTextLine(doc, embedded, L, notes) {
+  const { recs, rtl } = L;
+  const page = doc.getPage(recs[0].page - 1);
+  const jobs = [];
+  let shift = 0; // كام نقطة اتزق باقي السطر في اتجاه القراية
+  for (let i = 0; i < recs.length; i++) {
+    const r = recs[i];
+    if (i > 0 && shift !== 0) {
+      const prev = recs[i - 1];
+      const gap = rtl ? prev.x - (r.x + r.w) : r.x - (prev.x + prev.w);
+      if (gap > Math.max(r.size, prev.size) * 3) shift = 0; // عمود تاني (جدول مثلًا): مانزقّوش
+    }
+    const edited = state.edits.has(r.id);
+    if (!edited && Math.abs(shift) < 0.3) continue;
+    const text = edited ? state.edits.get(r.id).text : r.str;
+    const prep = text.trim() ? await prepText(doc, embedded, r, text) : null;
+    if (edited) r.used = prep ? prep.used : "";
+    const nw = prep ? prep.nw : 0;
+    // الإنجليزي بيبدأ من الشمال، والعربي بيخلص عند اليمين
+    jobs.push({ r, prep, start: rtl ? r.w - nw - shift : shift });
+    if (edited) shift += nw - r.w;
+  }
+  // الأول نغطي كل القديم، وبعدين نكتب (عشان الغطا مايمسحش كلام جديد)
+  for (const j of jobs) {
+    const G = geometry(j.r);
+    page.drawRectangle({ x: G.rect.x, y: G.rect.y, width: G.rect.w, height: G.rect.h, color: rgb(j.r.bg[0] / 255, j.r.bg[1] / 255, j.r.bg[2] / 255), borderWidth: 0 });
+  }
+  for (const j of jobs) {
+    if (!j.prep) continue;
+    const G = geometry(j.r);
+    drawPrepared(page, j.prep, j.r, (off) => G.at(off), 0, j.start);
+  }
+  if (shift > 0.5) {
+    const { width } = page.getSize();
+    const last = recs[recs.length - 1];
+    const edge = rtl ? last.x - shift : last.x + last.w + shift;
+    if (edge < 0 || edge > width) notes.push("السطر بقى أطول من الصفحة، جرّب كلام أقصر.");
+  }
+}
+
+// مكان الكلام في الصفحة: نقطة البداية على السطر، واتجاه الكتابة، والعرض، والمستطيل اللي بيغطي القديم
+function geometry(rec) {
+  if (!rec.ocr) {
+    const pad = rec.size * 0.08;
+    return {
+      w: rec.w, deg: 0, at: (off) => ({ x: rec.x + off, y: rec.y }),
+      rect: { x: rec.x - pad, y: rec.y - rec.size * 0.3, w: rec.w + pad * 2, h: rec.size * 1.28 },
+    };
+  }
+  const P = (x, y) => { const [a, b] = rec.vpH.convertToPdfPoint(x, y); return { x: a, y: b }; };
+  const b0 = P(rec.ox, rec.by), b1 = P(rec.rx, rec.by);
+  const len = Math.hypot(b1.x - b0.x, b1.y - b0.y) || 1;
+  const u = { x: (b1.x - b0.x) / len, y: (b1.y - b0.y) / len };
+  const pad = 2;
+  const c0 = P(rec.hx0 - pad, rec.hy1 + pad), c1 = P(rec.hx1 + pad, rec.hy1 + pad), c2 = P(rec.hx0 - pad, rec.hy0 - pad);
+  return {
+    w: len, deg: (Math.atan2(u.y, u.x) * 180) / Math.PI,
+    at: (off) => ({ x: b0.x + u.x * off, y: b0.y + u.y * off }),
+    rect: { x: c0.x, y: c0.y, w: Math.hypot(c1.x - c0.x, c1.y - c0.y), h: Math.hypot(c2.x - c0.x, c2.y - c0.y) },
+  };
 }
 
 // تقسيم السطر العربي لأجزاء: عربي (بيتعكس لوحده جوه الخط) وأرقام/إنجليزي (لازم يفضلوا بالترتيب)
@@ -509,7 +950,7 @@ function download(blob, name) {
 }
 $("#share").addEventListener("click", async () => {
   if (!state.lastBlob) return;
-  try { await navigator.share({ files: [new File([state.lastBlob], state.lastName, { type: "application/pdf" })] }); } catch (_) {}
+  try { await navigator.share({ files: [new File([state.lastBlob], state.lastName, { type: state.lastBlob.type })] }); } catch (_) {}
 });
 
 function msg(t, bad) {
