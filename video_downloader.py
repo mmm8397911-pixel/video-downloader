@@ -1438,6 +1438,15 @@ def run_gui():
     view_btn.pack(side="left", padx=(0, 8))
     view_btn.set_enabled(False)
 
+    # جديد: تعديل الكلام جوه PDF أو صورة (بيفتح صفحة التعديل على الموقع)
+    def open_editor():
+        import webbrowser
+        webbrowser.open("https://mmm8397911-pixel.github.io/video-downloader/edit/")
+    tk.Frame(pdfb, bg=C["bg"], height=8).pack()
+    edit_btn = flat_btn(pdfb, "✍️   جديد: عدّل كلام جوه PDF أو صورة بنفس الخط", open_editor,
+                        size=12, bold=True, pady=9, kind="ghost")
+    edit_btn.pack(fill="x")
+
     def to_whatsapp():
         if not pdf_state["last"]:
             return
