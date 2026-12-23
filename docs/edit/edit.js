@@ -133,7 +133,7 @@ async function renderPage(n) {
     addOverlay(rec, layer, scale);
     items.push(rec);
   });
-  return { n, items, scale, wrap, layer, page, vp };
+  return { n, items, scale, wrap, layer, page, vp, cv, dpr };
 }
 
 function addOverlay(rec, layer, scale) {
@@ -235,7 +235,9 @@ async function ocrPage(pg) {
     const bl = line.baseline;
     const words = [];
     for (const w of line.words || []) {
-      const t = (w.text || "").replace(BIDI_MARKS, "").trim();
+      let t = (w.text || "").replace(BIDI_MARKS, "").trim();
+      // تنضيف علامات بيقراها غلط جنب الكلام العربي (زي «,؛» بدل «،»)
+      if (ARABIC.test(t)) t = t.replace(/,/g, "،").replace(/[،؛,.]{2,}/g, (m) => m[0]).replace(/^[،؛]+/, "");
       if (!t) continue;
       const bb = w.bbox;
       if (bb.x1 - bb.x0 < 3 || bb.y1 - bb.y0 < 4) continue;
@@ -261,7 +263,6 @@ async function ocrPage(pg) {
     };
     const vAr = vote(true), vLa = vote(false);
     const famAr = (vAr && vAr.fam) || "naskh", famLa = (vLa && vLa.fam) || "serif";
-    const sizes = [];
     for (const w of words) {
       const fam = w.ar ? famAr : famLa;
       const lineB = w.ar ? !!(vAr && vAr.bold) : !!(vLa && vLa.bold);
@@ -271,16 +272,18 @@ async function ocrPage(pg) {
       // الكلمة تبقى عريضة/عادية لوحدها بس لو الفرق واضح
       w.pick = asLine && other && other.score - asLine.score > 0.08 ? other : asLine || other || null;
       w.lineB = lineB;
-      if (w.pick && w.pick.score > 0.45) sizes.push(w.pick.size);
     }
+    // الحجم بناخده من الكلمات اللي اتقرت كويس بس (الكلمة اللي جنبها علامات زيادة بتلخبط القياس)
+    let sizes = words.filter((w) => w.pick && w.pick.score > 0.8).map((w) => w.pick.size);
+    if (!sizes.length) sizes = words.filter((w) => w.pick && w.pick.score > 0.45).map((w) => w.pick.size);
     sizes.sort((a, b) => a - b);
     const medSize = sizes.length ? sizes[sizes.length >> 1] : Math.max(10, (line.rowAttributes && line.rowAttributes.rowHeight) / 1.15 || (line.bbox.y1 - line.bbox.y0) / 1.25);
     const lineRecs = [];
     for (const w of words) {
       const fam = w.ar ? famAr : famLa;
-      const good = w.pick && w.pick.score > 0.45;
+      const good = w.pick && w.pick.score > 0.8;
       let size = good ? w.pick.size : medSize;
-      size = Math.min(Math.max(size, medSize * 0.88), medSize * 1.12);
+      size = Math.min(Math.max(size, medSize * 0.94), medSize * 1.06);
       const bb = w.bb;
       const rec = {
         id: pg.n + ":o" + wi++, page: pg.n, str: w.t, ocr: true, conf: w.conf, cands: w.cands,
@@ -528,6 +531,35 @@ function finishEdit(cancel) {
   if (v === rec.str) { state.edits.delete(rec.id); el.classList.remove("done"); el.removeAttribute("data-new"); }
   else { state.edits.set(rec.id, { rec, text: v }); el.classList.add("done"); el.setAttribute("data-new", v); }
   updateBar();
+  schedulePreview();
+}
+
+// ---------- المعاينة: الصفحة على الشاشة بتوريك النتيجة الحقيقية (نفس اللي هيتحفظ)
+let previewTimer = null, previewRun = 0;
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshPreview, 250);
+}
+async function refreshPreview() {
+  const run = ++previewRun;
+  const touched = new Set([...state.edits.values()].map((e) => e.rec.page));
+  try {
+    let pdoc = null;
+    if (state.edits.size) {
+      const { out } = await buildOutput();
+      if (run !== previewRun) return;
+      pdoc = await pdfjsLib.getDocument({ data: out, disableFontFace: true, standardFontDataUrl: "./lib/standard_fonts/" }).promise;
+    }
+    for (const pg of state.pages) {
+      if (!touched.has(pg.n) && !pg.previewed) continue;
+      const src = touched.has(pg.n) ? await pdoc.getPage(pg.n) : pg.page;
+      const c = pg.cv.getContext("2d");
+      await src.render({ canvasContext: c, viewport: pg.vp, transform: pg.dpr !== 1 ? [pg.dpr, 0, 0, pg.dpr, 0, 0] : null }).promise;
+      if (run !== previewRun) return;
+      pg.previewed = touched.has(pg.n);
+    }
+    if (pdoc) pdoc.destroy();
+  } catch (err) { console.error(err); }
 }
 
 function updateBar() {
@@ -541,6 +573,7 @@ $("#reset").addEventListener("click", () => {
   state.edits.forEach(({ rec }) => { rec.el.classList.remove("done"); rec.el.removeAttribute("data-new"); });
   state.edits.clear();
   updateBar();
+  schedulePreview();
   msg("رجّعنا كل حاجة زي الأصل.");
 });
 $("#other").addEventListener("click", () => $("#file").click());
@@ -633,23 +666,7 @@ async function save() {
   $("#save").disabled = true;
   msg("بيجهّز الملف…");
   try {
-    const doc = await PDFDocument.load(state.bytes, { ignoreEncryption: true, updateMetadata: false });
-    doc.registerFontkit(fontkit);
-    const embedded = new Map();
-    const notes = [];
-    const ocrLines = new Map();
-    const textLines = new Map();
-    for (const { rec } of state.edits.values()) {
-      if (rec.ocr) { ocrLines.set(rec.line, true); continue; }
-      const L = textLineOf(rec);
-      textLines.set(L.key, L);
-    }
-    for (const L of textLines.values()) await recomposeTextLine(doc, embedded, L, notes);
-    // الملفات المتصوّرة: نعيد ترتيب السطر عشان المسافات تفضل زي ما هي
-    const hiCache = new Map();
-    for (const line of ocrLines.keys()) await recomposeLine(doc, embedded, line, hiCache);
-    hiCache.forEach((c) => { c.width = c.height = 0; });
-    const out = await doc.save();
+    const { out, notes } = await buildOutput();
     const blob = state.image ? await pdfToImage(out) : new Blob([out], { type: "application/pdf" });
     state.lastBlob = blob;
     const fname = state.name + "-edited." + (state.image ? state.image.ext : "pdf");
@@ -667,6 +684,29 @@ async function save() {
     msg("حصلت مشكلة وإحنا بنحفظ. جرّب تاني، ولو اتكررت ابعتلنا الملف.", true);
   }
   $("#save").disabled = false;
+}
+
+async function buildOutput() {
+  {
+    const doc = await PDFDocument.load(state.bytes, { ignoreEncryption: true, updateMetadata: false });
+    doc.registerFontkit(fontkit);
+    const embedded = new Map();
+    const notes = [];
+    const ocrLines = new Map();
+    const textLines = new Map();
+    for (const { rec } of state.edits.values()) {
+      if (rec.ocr) { ocrLines.set(rec.line, true); continue; }
+      const L = textLineOf(rec);
+      textLines.set(L.key, L);
+    }
+    for (const L of textLines.values()) await recomposeTextLine(doc, embedded, L, notes);
+    // الملفات المتصوّرة: نعيد ترتيب السطر عشان المسافات تفضل زي ما هي
+    const hiCache = new Map();
+    for (const line of ocrLines.keys()) await recomposeLine(doc, embedded, line, hiCache);
+    hiCache.forEach((c) => { c.width = c.height = 0; });
+    const out = await doc.save();
+    return { out, notes };
+  }
 }
 
 // نختار الخط ونجهّز الكلام (عربي/إنجليزي/أرقام) للكتابة
