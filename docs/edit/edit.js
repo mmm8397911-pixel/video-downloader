@@ -970,7 +970,7 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
   // حدود الكلام في الصفحة (عشان السطر الأخير في الفقرة يقدر ياخد المكان الفاضي)
   const pageRecs = state.pages[r0.page - 1].items.filter((x) => x.ocr && !junk(x) && x.str.length > 1);
   const pMin = Math.min(...pageRecs.map((x) => x.hx0)), pMax = Math.max(...pageRecs.map((x) => x.hx1));
-  const limit = e < recs.length - 1 ? (rtl ? recs[e + 1].hx1 + Math.min(gapAfter(e), medGap) : recs[e + 1].hx0 - Math.min(gapAfter(e), medGap)) : (rtl ? Math.min(recs[e].hx0, pMin) : Math.max(recs[e].hx1, pMax));
+  const limit = e < recs.length - 1 ? (rtl ? recs[e + 1].hx1 + Math.min(gapAfter(e), medGap) : recs[e + 1].hx0 - Math.min(gapAfter(e), medGap)) : (rtl ? (recs[e].hx0 - pMin < r0.size * hs * 2.5 ? recs[e].hx0 : pMin) : (pMax - recs[e].hx1 < r0.size * hs * 2.5 ? recs[e].hx1 : pMax));
   // نجهّز الكلام الجديد
   const preps = [];
   for (let i = f; i <= e; i++) {
@@ -1008,7 +1008,7 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
   let { plan, over } = lay(1, 1);
   if (over > 0.5) {
     const gapsSum = recs.slice(f, e).reduce((a, r, k) => a + Math.max(0, gapAfter(f + k)), 0);
-    const gs = Math.max(0.45, 1 - over / Math.max(1, gapsSum));
+    const gs = Math.max(0.65, 1 - over / Math.max(1, gapsSum));
     ({ plan, over } = lay(gs, 1));
     if (over > 0.5) {
       const ew = preps.reduce((a, p) => a + (p ? p.nw * hs : 0), 0);
@@ -1020,6 +1020,7 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
   for (const p of plan) if (p.edited && state.edits.has(p.r.id)) state.edits.get(p.r.id).placed = { x0: p.x0, x1: p.x0 + p.w };
   // هامش حوالين كل كلمة: نص المسافة اللي جنبها (عشان الحروف الرفيعة ماتتقصّش)
   const cap = r0.size * hs * 0.45;
+  const others = state.pages[r0.page - 1].items.filter((x) => x.ocr && x.line !== line);
   plan.forEach((p, k) => {
     const i = f + k, r = p.r;
     const before = i > 0 ? Math.max(0, rtl ? recs[i - 1].hx0 - r.hx1 : r.hx0 - recs[i - 1].hx1) : 4;
@@ -1027,6 +1028,13 @@ async function recomposeLine(doc, embedded, line, hiCache, notes) {
     const mB = Math.min(cap, Math.max(1, before / 2 - 1)), mA = Math.min(cap, Math.max(1, after / 2 - 1));
     p.mL = rtl ? mA : mB; p.mR = rtl ? mB : mA; // يمين وشمال الكلمة على الشاشة
     p.mT = 3; p.mBo = 3;
+    // مانلمسش السطر اللي فوق أو اللي تحت
+    const xa = r.hx0 - p.mL, xb = r.hx1 + p.mR, mid = (r.hy0 + r.hy1) / 2;
+    for (const o of others) {
+      if (o.hx1 < xa || o.hx0 > xb) continue;
+      if (o.hy1 <= mid) { const lim = o.hy1 <= r.hy0 ? o.hy1 + 1 : (o.hy1 + r.hy0) / 2; p.mT = Math.min(p.mT, r.hy0 - lim); }
+      else if (o.hy0 >= mid) { const lim = o.hy0 >= r.hy1 ? o.hy0 - 1 : (o.hy0 + r.hy1) / 2; p.mBo = Math.min(p.mBo, lim - r.hy1); }
+    }
   });
   // 1) نصوّر الكلمات اللي هتتزق قبل ما نغطيها
   const need = plan.filter((p) => !p.edited && p.moved);
