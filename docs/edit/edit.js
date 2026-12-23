@@ -1,7 +1,7 @@
 // تعديل كلام PDF — بنفس الخط والحجم واللون والمكان. كل حاجة على جهازك، مفيش رفع لأي سيرفر.
 import * as pdfjsLib from "./lib/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "./lib/pdf.worker.min.mjs";
-const { PDFDocument, rgb, degrees, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream } = window.PDFLib;
+const { PDFDocument, rgb, degrees, PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream, pushGraphicsState, popGraphicsState, setTextRenderingMode, TextRenderingMode, setLineWidth, setStrokingColor, setCharacterSqueeze } = window.PDFLib;
 const fontkit = window.fontkit;
 
 const $ = (s) => document.querySelector(s);
@@ -279,9 +279,16 @@ async function ocrPage(pg) {
     sizes.sort((a, b) => a - b);
     const medSize = sizes.length ? sizes[sizes.length >> 1] : Math.max(10, (line.rowAttributes && line.rowAttributes.rowHeight) / 1.15 || (line.bbox.y1 - line.bbox.y0) / 1.25);
     const lineRecs = [];
+    // تخانة الخط للسطر كله (من الكلمات اللي اتقرت كويس)
+    const th = words.filter((w) => w.pick && w.pick.score > 0.6).map((w) => w.pick.thick).sort((a, b) => a - b);
+    const lineThick = th.length ? th[th.length >> 1] : 0;
+    // السطر كله قاعد على خط واحد: بناخد الوسط بتاع الكلمات اللي اتقرت كويس
+    const bys = words.filter((w) => w.pick && w.pick.score > 0.6).map((w) => w.pick.by).sort((a, b) => a - b);
+    const lineBy = bys.length ? bys[bys.length >> 1] : null;
     for (const w of words) {
       const fam = w.ar ? famAr : famLa;
       const good = w.pick && w.pick.score > 0.8;
+      const okPos = w.pick && w.pick.score > 0.45; // مكان السطر بنثق فيه حتى لو القراءة مش مية مية
       let size = good ? w.pick.size : medSize;
       size = Math.min(Math.max(size, medSize * 0.94), medSize * 1.06);
       const bb = w.bb;
@@ -293,8 +300,9 @@ async function ocrPage(pg) {
         color: w.col.text, bg: w.col.bg,
         hs, vpH,
         hx0: bb.x0, hx1: bb.x1, hy0: bb.y0, hy1: bb.y1,
-        ox: good ? w.pick.ox : bb.x0, rx: good ? w.pick.rx : bb.x1, by: good ? w.pick.by : w.by,
+        ox: okPos ? w.pick.ox : bb.x0, rx: okPos ? w.pick.rx : bb.x1, by: lineBy !== null && Math.abs((okPos ? w.pick.by : w.by) - lineBy) < medSize * 0.25 ? lineBy : okPos ? w.pick.by : w.by,
         size: size / hs,
+        strokePt: lineThick > 0.25 ? Math.min(lineThick, (size * 0.05)) * 2 / hs : 0,
         box: { left: bb.x0 * k, top: bb.y0 * k, w: (bb.x1 - bb.x0) * k, h: (bb.y1 - bb.y0) * k },
       };
       addOverlay(rec, pg.layer, pg.scale);
@@ -370,7 +378,14 @@ function matchShapes(ctx, word) {
     }
     const prec = hitB / bN, rec = hitA / aN;
     const score = prec + rec ? (2 * prec * rec) / (prec + rec) : 0;
-    out.push({ fam, bold: !!wgt, size, score, ox, by, rx: ox + mm.width });
+    // سُمك الحروف: لو الأصل أتقل من الخط ده، بنعرف نزوّد قد إيه
+    let edge = 0;
+    for (let y = 1; y < R.h - 1; y++) for (let x = 1; x < R.w - 1; x++) {
+      const i = y * R.w + x;
+      if (B[i] && (!B[i - 1] || !B[i + 1] || !B[i - R.w] || !B[i + R.w])) edge++;
+    }
+    const thick = edge ? (aN - bN) / edge : 0; // بالبكسل من كل ناحية
+    out.push({ fam, bold: !!wgt, size, score, ox, by, rx: ox + mm.width, thick });
   }
   return out;
 }
@@ -702,7 +717,7 @@ async function buildOutput() {
     for (const L of textLines.values()) await recomposeTextLine(doc, embedded, L, notes);
     // الملفات المتصوّرة: نعيد ترتيب السطر عشان المسافات تفضل زي ما هي
     const hiCache = new Map();
-    for (const line of ocrLines.keys()) await recomposeLine(doc, embedded, line, hiCache);
+    for (const line of ocrLines.keys()) await recomposeLine(doc, embedded, line, hiCache, notes);
     hiCache.forEach((c) => { c.width = c.height = 0; });
     const out = await doc.save();
     return { out, notes };
@@ -753,18 +768,25 @@ async function prepText(doc, embedded, rec, text) {
   for (const r of runs) r.w = r.font.widthOfTextAtSize(r.draw, rec.size);
   return { runs, nw: runs.reduce((a, r) => a + r.w, 0), used };
 }
-function drawPrepared(page, prep, rec, at, deg, start) {
+function drawPrepared(page, prep, rec, at, deg, start, sq = 1) {
   const color = rgb(rec.color[0] / 255, rec.color[1] / 255, rec.color[2] / 255);
-  let off = rec.rtl ? start + prep.nw : start;
-  for (const r of prep.runs) {
-    if (rec.rtl) off -= r.w;
-    page.drawText(r.draw, { ...at(off), size: rec.size, font: r.font, color, rotate: degrees(deg) });
-    if (!rec.rtl) off += r.w;
+  const fx = rec.strokePt > 0.02 || sq < 0.999;
+  if (fx) {
+    page.pushOperators(pushGraphicsState());
+    if (sq < 0.999) page.pushOperators(setCharacterSqueeze(sq * 100));
+    if (rec.strokePt > 0.02) page.pushOperators(setTextRenderingMode(TextRenderingMode.FillAndOutline), setLineWidth(rec.strokePt), setStrokingColor(color));
   }
+  let off = rec.rtl ? start + prep.nw * sq : start;
+  for (const r of prep.runs) {
+    if (rec.rtl) off -= r.w * sq;
+    page.drawText(r.draw, { ...at(off), size: rec.size, font: r.font, color, rotate: degrees(deg) });
+    if (!rec.rtl) off += r.w * sq;
+  }
+  if (fx) page.pushOperators(popGraphicsState());
 }
 
 // سطر في صفحة متصوّرة: الكلمات اللي اتعدّلت بتتكتب، واللي بعدها بتتزق بنفس المسافات الأصلية
-async function recomposeLine(doc, embedded, line, hiCache) {
+async function recomposeLine(doc, embedded, line, hiCache, notes) {
   const recs = line.recs, rtl = line.rtl;
   const r0 = recs[0];
   const page = doc.getPage(r0.page - 1);
@@ -777,33 +799,63 @@ async function recomposeLine(doc, embedded, line, hiCache) {
   const gapAfter = (i) => (rtl ? recs[i].hx0 - recs[i + 1].hx1 : recs[i + 1].hx0 - recs[i].hx1);
   const gaps = recs.slice(0, -1).map((_, i) => gapAfter(i)).filter((g) => g > 0).sort((a, b) => a - b);
   const medGap = gaps.length ? gaps[gaps.length >> 1] : 10;
-  // منطقة التعديل: لحد أول فراغ كبير (عمود تاني في جدول مثلًا)
+  // منطقة التعديل: لحد أول فراغ كبير (عمود تاني في جدول مثلًا) أو حاجة مش كلام (زي إطار الصفحة)
+  const junk = (r) => !/[\p{L}\p{N}]/u.test(r.str) || (!ARABIC.test(r.str) && !(r.cands || []).some((c) => c.score > 0.3));
   let e = recs.length - 1;
   for (let i = f; i < recs.length - 1; i++) {
+    if (junk(recs[i + 1]) && edits[i + 1] === null) { e = i; break; }
     if (gapAfter(i) > Math.max(medGap * 3, r0.size * hs * 2.5)) { if (edits.slice(i + 1).some((t) => t !== null)) continue; e = i; break; }
   }
+  // آخر مكان مسموح للسطر يوصله: نهايته الأصلية (أو أول حاجة ثابتة بعده)
+  // حدود الكلام في الصفحة (عشان السطر الأخير في الفقرة يقدر ياخد المكان الفاضي)
+  const pageRecs = state.pages[r0.page - 1].items.filter((x) => x.ocr && !junk(x) && x.str.length > 1);
+  const pMin = Math.min(...pageRecs.map((x) => x.hx0)), pMax = Math.max(...pageRecs.map((x) => x.hx1));
+  const limit = e < recs.length - 1 ? (rtl ? recs[e + 1].hx1 + Math.min(gapAfter(e), medGap) : recs[e + 1].hx0 - Math.min(gapAfter(e), medGap)) : (rtl ? Math.min(recs[e].hx0, pMin) : Math.max(recs[e].hx1, pMax));
   // نجهّز الكلام الجديد
-  const plan = [];
-  let cur = rtl ? recs[f].hx1 : recs[f].hx0;
+  const preps = [];
   for (let i = f; i <= e; i++) {
-    const r = recs[i];
-    const bw = r.hx1 - r.hx0;
-    let w, item;
-    if (edits[i] !== null) {
-      const t = edits[i].trim();
-      const prep = t ? await prepText(doc, embedded, r, t) : null;
-      w = prep ? prep.nw * hs : 0;
-      item = { r, prep, x0: rtl ? cur - w : cur, w, edited: true };
-      r.used = prep ? prep.used : "";
-    } else {
-      w = bw;
-      const x0 = rtl ? cur - w : cur;
-      item = { r, x0, w, edited: false, moved: Math.abs(x0 - r.hx0) > 0.6 };
+    if (edits[i] === null) { preps.push(null); continue; }
+    const t = edits[i].trim();
+    const prep = t ? await prepText(doc, embedded, recs[i], t) : null;
+    recs[i].used = prep ? prep.used : "";
+    preps.push(prep);
+  }
+  const lay = (gs, sq) => {
+    const plan = [];
+    let cur = rtl ? recs[f].hx1 : recs[f].hx0;
+    for (let i = f; i <= e; i++) {
+      const r = recs[i];
+      let w, item;
+      if (edits[i] !== null) {
+        const prep = preps[i - f];
+        w = prep ? prep.nw * hs * sq : 0;
+        item = { r, prep, x0: rtl ? cur - w : cur, w, edited: true, sq };
+      } else {
+        w = r.hx1 - r.hx0;
+        const x0 = rtl ? cur - w : cur;
+        item = { r, x0, w, edited: false, moved: Math.abs(x0 - r.hx0) > 0.6 };
+      }
+      plan.push(item);
+      const g = i < e ? Math.max(0, gapAfter(i)) * (edits[i] !== null || edits[i + 1] !== null ? 1 : gs) : 0;
+      const step = w + (w > 0 || i === f ? g : 0);
+      cur += rtl ? -step : step;
     }
-    plan.push(item);
-    const g = i < e ? gapAfter(i) : 0;
-    const step = w + (w > 0 || i === f ? g : 0);
-    cur += rtl ? -step : step;
+    const last = plan[plan.length - 1];
+    const over = rtl ? limit - last.x0 : last.x0 + last.w - limit;
+    return { plan, over };
+  };
+  // لو الكلام الجديد أطول من المكان: نقرّب المسافات شوية، وبعدين نضيّق الكلمة الجديدة
+  let { plan, over } = lay(1, 1);
+  if (over > 0.5) {
+    const gapsSum = recs.slice(f, e).reduce((a, r, k) => a + Math.max(0, gapAfter(f + k)), 0);
+    const gs = Math.max(0.45, 1 - over / Math.max(1, gapsSum));
+    ({ plan, over } = lay(gs, 1));
+    if (over > 0.5) {
+      const ew = preps.reduce((a, p) => a + (p ? p.nw * hs : 0), 0);
+      const sq = Math.max(0.85, 1 - over / Math.max(1, ew));
+      ({ plan, over } = lay(gs, sq));
+      if (over > 2 && notes) notes.push("في سطر الكلام الجديد فيه أطول من المكان، فطلع بره شوية — جرّب كلمة أقصر.");
+    }
   }
   // هامش حوالين كل كلمة: نص المسافة اللي جنبها (عشان الحروف الرفيعة ماتتقصّش)
   const cap = r0.size * hs * 0.45;
@@ -862,7 +914,7 @@ async function recomposeLine(doc, embedded, line, hiCache) {
       const lead = rtl ? r.hx1 - r.rx : r.ox - r.hx0;
       const startHi = rtl ? p.x0 - lead : p.x0 + lead;
       const at = (offPt) => P(startHi + offPt * hs, r.by);
-      drawPrepared(page, p.prep, r, at, dirDeg, 0);
+      drawPrepared(page, p.prep, r, at, dirDeg, 0, p.sq);
     }
   }
 }
