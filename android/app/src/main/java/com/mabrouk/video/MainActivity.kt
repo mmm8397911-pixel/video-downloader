@@ -253,7 +253,7 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun save(f: File, audio: Boolean): Uri {
         val mime = if (audio) "audio/mpeg" else "video/mp4"
-        val sub = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
+        val sub = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_DCIM // DCIM بيظهر في كل الاستوديوهات
         if (Build.VERSION.SDK_INT >= 29) {
             val coll = if (audio) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
                        else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
