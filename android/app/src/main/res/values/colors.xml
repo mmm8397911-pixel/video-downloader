@@ -1,0 +1,13 @@
+<resources>
+    <color name="gold">#E6B422</color>
+    <color name="gold_dark">#C99A12</color>
+    <color name="navy">#1F3B73</color>
+    <color name="navy_soft">#2A4A8C</color>
+    <color name="ink">#22324F</color>
+    <color name="muted">#6B7A95</color>
+    <color name="bg">#F4F7FC</color>
+    <color name="card">#FFFFFF</color>
+    <color name="line">#D8E0EE</color>
+    <color name="ok">#1E8E3E</color>
+    <color name="err">#C0392B</color>
+</resources>

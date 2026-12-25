@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.Mabrouk" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/navy</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="colorSecondaryContainer">#FFF1C7</item>
+        <item name="colorOnSecondaryContainer">@color/navy</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

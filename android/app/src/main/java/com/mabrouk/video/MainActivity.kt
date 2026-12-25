@@ -1,0 +1,299 @@
+package com.mabrouk.video
+
+import android.Manifest
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.view.View
+import android.view.WindowManager
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.textfield.TextInputEditText
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.coroutines.resume
+
+class MainActivity : AppCompatActivity() {
+
+    // نفس اختيارات برنامج الكمبيوتر: الاسم -> (صيغة yt-dlp، صوت بس؟)
+    private val qualities = linkedMapOf(
+        "أفضل جودة" to ("bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b" to false),
+        "1080p" to ("bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b" to false),
+        "720p" to ("bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]/b" to false),
+        "480p" to ("bv*[height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480]/b" to false),
+        "360p" to ("bv*[height<=360][ext=mp4]+ba[ext=m4a]/bv*[height<=360]+ba/b[height<=360]/b" to false),
+        "🎵 صوت MP3" to ("ba/b" to true),
+    )
+
+    private lateinit var url: TextInputEditText
+    private lateinit var quality: ChipGroup
+    private lateinit var download: MaterialButton
+    private lateinit var progress: LinearProgressIndicator
+    private lateinit var status: android.widget.TextView
+    private lateinit var actions: View
+    private lateinit var cancel: MaterialButton
+    private lateinit var version: android.widget.TextView
+    private lateinit var updateEngine: MaterialButton
+
+    private val prefs by lazy { getSharedPreferences("mabrouk", Context.MODE_PRIVATE) }
+    private var busy = false
+    private var lastUri: Uri? = null
+    private var lastMime = "video/mp4"
+    private val processId = "mabrouk-dl"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        url = findViewById(R.id.url)
+        quality = findViewById(R.id.quality)
+        download = findViewById(R.id.download)
+        progress = findViewById(R.id.progress)
+        status = findViewById(R.id.status)
+        actions = findViewById(R.id.actions)
+        cancel = findViewById(R.id.cancel)
+        version = findViewById(R.id.version)
+        updateEngine = findViewById(R.id.updateEngine)
+
+        val saved = prefs.getString("quality", "أفضل جودة")
+        for (name in qualities.keys) {
+            val c = Chip(this).apply {
+                text = name
+                isCheckable = true
+                isChecked = name == saved
+                id = View.generateViewId()
+                tag = name
+            }
+            quality.addView(c)
+        }
+        if (quality.checkedChipId == View.NO_ID) (quality.getChildAt(0) as Chip).isChecked = true
+
+        findViewById<MaterialButton>(R.id.paste).setOnClickListener { pasteLink() }
+        download.setOnClickListener { startDownload() }
+        cancel.setOnClickListener {
+            YoutubeDL.getInstance().destroyProcessById(processId)
+            setStatus("اتوقّف التنزيل.")
+        }
+        findViewById<MaterialButton>(R.id.open).setOnClickListener { openResult() }
+        findViewById<MaterialButton>(R.id.share).setOnClickListener { shareResult() }
+        updateEngine.setOnClickListener { updateEngineNow(manual = true) }
+
+        handleShare(intent)
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { App.ready.await() }
+                showVersion()
+                // محرك التنزيل بيتحدّث لوحده كل كام يوم (المواقع بتتغير كتير)
+                if (System.currentTimeMillis() - prefs.getLong("engineChecked", 0) > 3L * 24 * 3600 * 1000) updateEngineNow(manual = false)
+            } catch (e: Exception) {
+                setStatus("حصلت مشكلة وإحنا بنجهّز التطبيق. اقفله وافتحه تاني.", error = true)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShare(intent)
+    }
+
+    private fun handleShare(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        val link = findLink(text) ?: return
+        url.setText(link)
+        if (!busy) setStatus("✔ اللينك جاهز. اختار الجودة ودوس «نزّل».")
+    }
+
+    private fun findLink(text: String): String? =
+        Regex("https?://\\S+").find(text)?.value?.trimEnd(')', ']', '.', ',', '»', '"')
+
+    private fun pasteLink() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val t = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        val link = t?.let { findLink(it) }
+        if (link == null) setStatus("مفيش لينك متنسخ. انسخ لينك الفيديو الأول.", error = true)
+        else { url.setText(link); setStatus("✔ اللينك اتلصق.") }
+    }
+
+    private fun setStatus(msg: String, error: Boolean = false, ok: Boolean = false) {
+        status.text = msg
+        status.setTextColor(ContextCompat.getColor(this, if (error) R.color.err else if (ok) R.color.ok else R.color.ink))
+    }
+
+    private fun setBusy(b: Boolean) {
+        busy = b
+        download.isEnabled = !b
+        updateEngine.isEnabled = !b
+        cancel.visibility = if (b) View.VISIBLE else View.GONE
+        progress.visibility = if (b) View.VISIBLE else View.GONE
+        if (b) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun showVersion() {
+        val app = packageManager.getPackageInfo(packageName, 0).versionName
+        val eng = YoutubeDL.getInstance().versionName(this) ?: "—"
+        version.text = "النسخة $app • المحرك $eng"
+    }
+
+    private fun startDownload() {
+        val link = findLink(url.text?.toString().orEmpty())
+        if (link == null) { setStatus("حط لينك الفيديو الأول (بيبدأ بـ https).", error = true); return }
+        if (Build.VERSION.SDK_INT < 29 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 7)
+            setStatus("وافق على إذن الحفظ وبعدين دوس «نزّل» تاني.")
+            return
+        }
+        val chip = findViewById<Chip>(quality.checkedChipId)
+        val qName = chip?.tag as? String ?: "أفضل جودة"
+        prefs.edit().putString("quality", qName).apply()
+        val (fmt, audio) = qualities.getValue(qName)
+
+        actions.visibility = View.GONE
+        setBusy(true)
+        progress.isIndeterminate = true
+        setStatus("⏳ بيجهّز… (أول مرة بتاخد ثواني)")
+
+        lifecycleScope.launch {
+            val tmp = File(cacheDir, "dl").apply { deleteRecursively(); mkdirs() }
+            try {
+                withContext(Dispatchers.IO) { App.ready.await() }
+                val req = YoutubeDLRequest(link).apply {
+                    addOption("-f", fmt)
+                    addOption("--no-playlist")
+                    addOption("--no-mtime")
+                    addOption("-o", File(tmp, "%(title).80B.%(ext)s").absolutePath)
+                    if (audio) {
+                        addOption("-x"); addOption("--audio-format", "mp3"); addOption("--audio-quality", "192K")
+                    } else addOption("--merge-output-format", "mp4")
+                }
+                withContext(Dispatchers.IO) {
+                    YoutubeDL.getInstance().execute(req, processId) { p, eta, _ ->
+                        runOnUiThread {
+                            if (p > 0) {
+                                progress.isIndeterminate = false
+                                progress.setProgressCompat(p.toInt(), true)
+                                val left = if (eta > 0) " • فاضل ${eta / 60}:${"%02d".format(eta % 60)}" else ""
+                                setStatus("⬇ بينزّل… ${p.toInt()}%$left")
+                            }
+                        }
+                    }
+                }
+                val file = tmp.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }?.maxByOrNull { it.length() }
+                    ?: throw IllegalStateException("no file")
+                progress.isIndeterminate = true
+                setStatus("💾 بيحفظ في الموبايل…")
+                val uri = withContext(Dispatchers.IO) { save(file, audio) }
+                lastUri = uri
+                lastMime = if (audio) "audio/mpeg" else "video/mp4"
+                setStatus(if (audio) "✔ الصوت اتحفظ في الموسيقى (فولدر Mabrouk)\n${file.name}"
+                          else "✔ الفيديو اتحفظ في الاستوديو (فولدر Mabrouk)\n${file.name}", ok = true)
+                actions.visibility = View.VISIBLE
+            } catch (e: YoutubeDL.CanceledException) {
+                setStatus("اتوقّف التنزيل.")
+            } catch (e: Exception) {
+                setStatus(explain(e.message.orEmpty()), error = true)
+            } finally {
+                tmp.deleteRecursively()
+                setBusy(false)
+            }
+        }
+    }
+
+    // نترجم رسايل الغلط لكلام مفهوم
+    private fun explain(m: String): String {
+        val s = m.lowercase()
+        return when {
+            "unsupported url" in s -> "اللينك ده مش مدعوم. اتأكد إنه لينك فيديو."
+            "private" in s || "login" in s || "sign in" in s || "cookies" in s ->
+                "الفيديو ده خاص أو محتاج تسجيل دخول، فمش هينفع ينزل."
+            "unable to download" in s && ("network" in s || "timed out" in s || "resolve" in s) || "connection" in s ->
+                "في مشكلة في النت. اتأكد إنك متصل وجرّب تاني."
+            "no space" in s -> "المساحة في الموبايل خلصت. فضّي مساحة وجرّب تاني."
+            "requested format" in s -> "الجودة دي مش موجودة للفيديو ده. اختار «أفضل جودة» وجرّب."
+            else -> "مقدرناش ننزّل الفيديو ده. دوس «🔄 حدّث محرك التنزيل» تحت وجرّب تاني."
+        }
+    }
+
+    private suspend fun save(f: File, audio: Boolean): Uri {
+        val mime = if (audio) "audio/mpeg" else "video/mp4"
+        val sub = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
+        if (Build.VERSION.SDK_INT >= 29) {
+            val coll = if (audio) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                       else MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val v = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, f.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "$sub/Mabrouk")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(coll, v) ?: throw IllegalStateException("insert")
+            contentResolver.openOutputStream(uri)!!.use { out -> f.inputStream().use { it.copyTo(out) } }
+            v.clear(); v.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            contentResolver.update(uri, v, null, null)
+            return uri
+        }
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(sub), "Mabrouk").apply { mkdirs() }
+        var dest = File(dir, f.name)
+        var i = 1
+        while (dest.exists()) dest = File(dir, "${f.nameWithoutExtension} ($i).${f.extension}").also { i++ }
+        f.copyTo(dest)
+        return suspendCancellableCoroutine { c ->
+            MediaScannerConnection.scanFile(this, arrayOf(dest.absolutePath), arrayOf(mime)) { _, u ->
+                c.resume(u ?: Uri.fromFile(dest))
+            }
+        }
+    }
+
+    private fun openResult() {
+        val u = lastUri ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, lastMime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (e: Exception) { setStatus("مفيش برنامج يفتح الملف ده.", error = true) }
+    }
+
+    private fun shareResult() {
+        val u = lastUri ?: return
+        val i = Intent(Intent.ACTION_SEND).setType(lastMime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(i, "ابعت لـ"))
+    }
+
+    private fun updateEngineNow(manual: Boolean) {
+        if (manual) { setStatus("🔄 بيحدّث محرك التنزيل…"); updateEngine.isEnabled = false }
+        lifecycleScope.launch {
+            try {
+                val st = withContext(Dispatchers.IO) {
+                    App.ready.await()
+                    YoutubeDL.getInstance().updateYoutubeDL(this@MainActivity, YoutubeDL.UpdateChannel.STABLE)
+                }
+                prefs.edit().putLong("engineChecked", System.currentTimeMillis()).apply()
+                showVersion()
+                if (manual) setStatus(if (st == YoutubeDL.UpdateStatus.DONE) "✔ المحرك اتحدّث. جرّب التنزيل تاني." else "✔ المحرك محدّث أصلًا.", ok = true)
+            } catch (e: Exception) {
+                if (manual) setStatus("مقدرناش نحدّث دلوقتي. اتأكد من النت وجرّب تاني.", error = true)
+            } finally {
+                if (!busy) updateEngine.isEnabled = true
+            }
+        }
+    }
+}
