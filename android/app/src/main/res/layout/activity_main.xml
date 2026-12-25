@@ -59,6 +59,16 @@
             android:textColor="@color/muted"
             android:textSize="14sp" />
 
+        <ImageView
+            android:id="@+id/owner"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:contentDescription="محمد مبروك"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

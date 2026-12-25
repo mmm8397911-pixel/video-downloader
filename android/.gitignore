@@ -3,3 +3,6 @@ local.properties
 build/
 app/build/
 *.jks
+.kotlin/
+# صور شخصية للنسخ الخاصة — ماتترفعش على GitHub
+app/src/private/

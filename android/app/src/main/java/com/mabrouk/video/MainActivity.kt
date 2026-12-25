@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         updateEngine.setOnClickListener { updateEngineNow(manual = true) }
 
         handleShare(intent)
+        showOwnerPhoto()
         Updater.check(this, lifecycleScope)
         lifecycleScope.launch {
             try {
@@ -311,5 +312,14 @@ class MainActivity : AppCompatActivity() {
                 if (!busy) updateEngine.isEnabled = true
             }
         }
+    }
+
+    // الصورة بتظهر في النسخة الخاصة بس (النسخة العامة مفيهاش صورة)
+    private fun showOwnerPhoto() {
+        val id = resources.getIdentifier("owner_photo", "drawable", packageName)
+        if (id == 0) return
+        val bmp = android.graphics.BitmapFactory.decodeResource(resources, id) ?: return
+        val d = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true }
+        findViewById<android.widget.ImageView>(R.id.owner).apply { setImageDrawable(d); visibility = android.view.View.VISIBLE }
     }
 }

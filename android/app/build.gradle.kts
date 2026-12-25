@@ -8,11 +8,16 @@ val vCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
 val vName = System.getenv("APP_VERSION_NAME") ?: "1.0.0"
 
 android {
+    if (project.findProperty("private") != null) {
+        sourceSets.getByName("main").res.srcDir("src/private/res")
+    }
     namespace = "com.mabrouk.video"
     compileSdk = 34
 
     defaultConfig {
         applicationId = "com.mabrouk.video"
+        // نسخة خاصة (مثلاً لسوسو): -Pprivate=soso — تطبيق منفصل ومابيتحدّثش من الموقع
+        (project.findProperty("private") as String?)?.let { applicationIdSuffix = ".$it" }
         minSdk = 24
         targetSdk = 34
         versionCode = vCode
