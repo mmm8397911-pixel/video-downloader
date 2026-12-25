@@ -94,6 +94,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:id="@+id/step1"
                 android:text="1) حط لينك الفيديو"
                 android:textColor="@color/ink"
                 android:textSize="16sp"
@@ -130,6 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
+                android:id="@+id/step2"
                 android:text="2) اختار الجودة"
                 android:textColor="@color/ink"
                 android:textSize="16sp"
@@ -209,6 +211,22 @@
                 android:text="✕ وقّف التنزيل"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/inlineTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:textColor="@color/navy"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/inlineVideos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/myVideos"

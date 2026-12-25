@@ -231,6 +231,7 @@ class MainActivity : AppCompatActivity() {
                 setStatus(if (audio) "✔ الصوت اتحفظ في الموسيقى (فولدر Mabrouk)\n${file.name}"
                           else "✔ الفيديو اتحفظ في الاستوديو (فولدر Mabrouk)\n${file.name}", ok = true)
                 actions.visibility = View.VISIBLE
+                refreshInline()
             } catch (e: YoutubeDL.CanceledException) {
                 setStatus("اتوقّف التنزيل.")
             } catch (e: Exception) {
@@ -399,13 +400,11 @@ class MainActivity : AppCompatActivity() {
         showMyFiles(asked = true)
     }
 
-    private fun showMyFiles(asked: Boolean = false) {
-        val missing = readPerms().filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty() && !asked && !prefs.getBoolean("askedRead", false)) {
-            prefs.edit().putBoolean("askedRead", true).apply()
-            askRead.launch(missing.toTypedArray()); return
-        }
-        data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
+    private data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
+
+    private fun canRead() = readPerms().all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+
+    private fun queryItems(): List<Item> {
         val items = mutableListOf<Item>()
         val sources = listOf(
             MediaStore.Video.Media.EXTERNAL_CONTENT_URI to mimeOf(false),
@@ -422,23 +421,21 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) { }
         }
-        items.sortByDescending { it.date }
-        if (items.isEmpty()) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
-            return
-        }
+        return items.sortedByDescending { it.date }
+    }
+
+    // صف لكل فيديو: صورته الصغيرة + اسمه، ولما تدوس عليه يفتح (من غير نت)
+    private fun buildRows(into: android.widget.LinearLayout, items: List<Item>, onOpen: () -> Unit = {}) {
+        into.removeAllViews()
         val dp = resources.displayMetrics.density
         val kid = isKid()
         val tw = ((if (kid) 150 else 112) * dp).toInt(); val th = tw * 9 / 16
-        val list = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt()) }
-        var dlg: androidx.appcompat.app.AlertDialog? = null
         for (it in items) {
             val row = android.widget.LinearLayout(this).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
                 background = ContextCompat.getDrawable(context, android.R.drawable.list_selector_background)
-                setOnClickListener { _ -> dlg?.dismiss(); openFile(it.uri, it.mime) }
+                setOnClickListener { _ -> onOpen(); openFile(it.uri, it.mime) }
             }
             val thumb = android.widget.ImageView(this).apply {
                 layoutParams = android.widget.LinearLayout.LayoutParams(tw, th)
@@ -455,8 +452,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = if (kid) 17f else 14f; maxLines = if (kid) 3 else 2; ellipsize = android.text.TextUtils.TruncateAt.END
                 setTextColor(ContextCompat.getColor(context, R.color.ink))
             }
-            row.addView(thumb); row.addView(name); list.addView(row)
-            // الصورة الصغيرة للفيديو (من غير نت)
+            row.addView(thumb); row.addView(name); into.addView(row)
             lifecycleScope.launch {
                 val bmp = withContext(Dispatchers.IO) {
                     try {
@@ -467,11 +463,40 @@ class MainActivity : AppCompatActivity() {
                     } catch (e: Exception) { null }
                 }
                 if (bmp != null) thumb.setImageBitmap(bmp)
-                else { thumb.setImageResource(if (it.mime.startsWith("audio")) android.R.drawable.ic_media_play else android.R.drawable.ic_media_play); thumb.scaleType = android.widget.ImageView.ScaleType.CENTER }
+                else { thumb.setImageResource(android.R.drawable.ic_media_play); thumb.scaleType = android.widget.ImageView.ScaleType.CENTER }
             }
         }
+    }
+
+    // نسخة سوسو: الفيديوهات تحت على طول في الشاشة، من غير ما تدوس على زرار
+    private fun refreshInline() {
+        if (!isKid()) return
+        val box = findViewById<android.widget.LinearLayout>(R.id.inlineVideos)
+        val title = findViewById<android.widget.TextView>(R.id.inlineTitle)
+        val items = queryItems()
+        title.visibility = View.VISIBLE
+        title.text = if (items.isEmpty()) "🐰 لسه مفيش فيديوهات" else "🐰 الفيديوهات"
+        buildRows(box, items)
+    }
+
+    private fun showMyFiles(asked: Boolean = false) {
+        if (!canRead() && !asked && !prefs.getBoolean("askedRead", false)) {
+            prefs.edit().putBoolean("askedRead", true).apply()
+            askRead.launch(readPerms()); return
+        }
+        if (isKid()) { refreshInline(); return }
+        val items = queryItems()
+        if (items.isEmpty()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
+            return
+        }
+        val dp = resources.displayMetrics.density
+        val list = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt()) }
+        var dlg: androidx.appcompat.app.AlertDialog? = null
+        buildRows(list, items) { dlg?.dismiss() }
         dlg = MaterialAlertDialogBuilder(this)
-            .setTitle(if (kid) "🐰 الفيديوهات" else "📁 الفيديوهات اللي نزلتها (${items.size})")
+            .setTitle("📁 الفيديوهات اللي نزلتها (${items.size})")
             .setView(android.widget.ScrollView(this).apply { addView(list) })
             .setNegativeButton("اقفل", null)
             .show()
@@ -482,6 +507,16 @@ class MainActivity : AppCompatActivity() {
         if (!isKid()) return
         val dp = resources.displayMetrics.density
         status.textSize = 19f
+        // الشاشة بسيطة: مربع اللينك (والصق جوّاه) وزرار التنزيل بس — والجودة أفضل جودة لوحدها
+        for (v in listOf(R.id.step1, R.id.step2, R.id.quality, R.id.paste)) findViewById<View>(v).visibility = View.GONE
+        (quality.getChildAt(0) as? Chip)?.isChecked = true
+        findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.urlBox).apply {
+            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_CUSTOM
+            endIconDrawable = ContextCompat.getDrawable(context, R.drawable.ic_paste)
+            endIconContentDescription = "الصق"
+            setEndIconOnClickListener { pasteLink() }
+            hint = "📋 دوس هنا والصق اللينك"
+        }
         val rabbit = R.drawable.kid_rabbit
         findViewById<MaterialButton>(R.id.open).apply {
             setIconResource(rabbit); iconTint = null; iconSize = (56 * dp).toInt()
@@ -500,10 +535,8 @@ class MainActivity : AppCompatActivity() {
             }.also { layoutParams = it }
             insetTop = 0; insetBottom = 0; setPadding(0, 0, 0, 0)
         }
-        findViewById<MaterialButton>(R.id.myVideos).apply {
-            setIconResource(rabbit); iconTint = null; iconSize = (52 * dp).toInt()
-            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
-            textSize = 18f; layoutParams = layoutParams.apply { height = (84 * dp).toInt() }
-        }
+        // الفيديوهات بتظهر تحت على طول، فالزرار مش محتاجينه
+        findViewById<MaterialButton>(R.id.myVideos).visibility = View.GONE
+        showMyFiles()
     }
 }
