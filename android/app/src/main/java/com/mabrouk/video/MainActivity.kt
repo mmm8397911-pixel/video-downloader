@@ -196,7 +196,8 @@ class MainActivity : AppCompatActivity() {
                 } ?: throw IllegalStateException("no info")
                 val v = Safety.checkInfo(info)
                 if (v is Safety.Verdict.Blocked) { setStatus(v.reason, error = true); return@launch }
-                setStatus("⏳ بيبدأ التنزيل…")
+                val title = info.optString("title").ifBlank { info.optString("fulltitle") }
+                setStatus("🎬 هينزّل: $title")
                 val req = YoutubeDLRequest(link).apply {
                     addOption("--age-limit", "17")
                     addOption("-f", fmt)
@@ -214,7 +215,7 @@ class MainActivity : AppCompatActivity() {
                                 progress.isIndeterminate = false
                                 progress.setProgressCompat(p.toInt(), true)
                                 val left = if (eta > 0) " • فاضل ${eta / 60}:${"%02d".format(eta % 60)}" else ""
-                                setStatus("⬇ بينزّل… ${p.toInt()}%$left")
+                                setStatus("🎬 $title\n⬇ بينزّل… ${p.toInt()}%$left")
                             }
                         }
                     }
@@ -335,7 +336,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     // قايمة باللي اتنزل — بتشتغل من غير نت لأن الملفات على الموبايل نفسه
-    private fun showMyFiles() {
+    private fun readPerms(): Array<String> =
+        if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO)
+        else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+
+    // أول مرة: نطلب إذن نشوف كل الفيديوهات في فولدر Mabrouk (حتى اللي نزلت من نسخة تانية)
+    private val askRead = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) {
+        showMyFiles(asked = true)
+    }
+
+    private fun showMyFiles(asked: Boolean = false) {
+        val missing = readPerms().filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty() && !asked && !prefs.getBoolean("askedRead", false)) {
+            prefs.edit().putBoolean("askedRead", true).apply()
+            askRead.launch(missing.toTypedArray()); return
+        }
         data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
         val items = mutableListOf<Item>()
         val sources = listOf(
@@ -378,8 +393,18 @@ class MainActivity : AppCompatActivity() {
             textSize = 22f; minHeight = (88 * dp).toInt()
         }
         findViewById<MaterialButton>(R.id.share).apply { textSize = 13f }
+        // «نزّل» أيقونة صغيرة في النص
         findViewById<MaterialButton>(R.id.download).apply {
-            textSize = 16f; layoutParams = layoutParams.apply { height = (50 * dp).toInt() }
+            text = "⬇"; textSize = 26f
+            (layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+                width = (84 * dp).toInt(); height = (64 * dp).toInt(); gravity = android.view.Gravity.CENTER_HORIZONTAL
+            }.also { layoutParams = it }
+        }
+        // «الفيديوهات اللي نزلتها» كبير وعليه أرنب
+        findViewById<MaterialButton>(R.id.myVideos).apply {
+            setIconResource(id); iconTint = null; iconSize = (52 * dp).toInt()
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            textSize = 18f; layoutParams = layoutParams.apply { height = (84 * dp).toInt() }
         }
     }
 }

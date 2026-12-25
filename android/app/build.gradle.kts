@@ -17,7 +17,12 @@ android {
     defaultConfig {
         applicationId = "com.mabrouk.video"
         // نسخة خاصة (مثلاً لسوسو): -Pprivate=soso — تطبيق منفصل ومابيتحدّثش من الموقع
-        (project.findProperty("private") as String?)?.let { applicationIdSuffix = ".$it" }
+        val priv = project.findProperty("private") as String?
+        priv?.let { applicationIdSuffix = ".$it" }
+        // النسخة الخاصة اسمها مختلف عشان تتفرق عن العامة على الشاشة
+        // أيقونة النسخة الخاصة (صورة) بتتحط في src/private ومابتترفعش
+        manifestPlaceholders["appIcon"] = if (priv == "soso") "@mipmap/ic_soso" else "@mipmap/ic_launcher"
+        manifestPlaceholders["appLabel"] = if (priv == "soso") "مبروك 🐰 سوسو" else if (priv != null) "مبروك ($priv)" else "@string/app_name"
         minSdk = 24
         targetSdk = 34
         versionCode = vCode
