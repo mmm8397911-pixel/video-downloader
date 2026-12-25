@@ -79,26 +79,41 @@ object Updater {
             .setTitle("⬇ بينزّل التحديث…").setView(bar).setCancelable(false).show()
         scope.launch {
             val f = withContext(Dispatchers.IO) {
-                try {
-                    val dir = File(a.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
-                    val out = File(dir, "update.apk")
-                    val c = open(BASE + apkName())
-                    val total = c.contentLengthLong
-                    c.inputStream.use { inp ->
-                        out.outputStream().use { o ->
-                            val buf = ByteArray(64 * 1024)
-                            var done = 0L
-                            while (true) {
-                                val n = inp.read(buf); if (n < 0) break
-                                o.write(buf, 0, n); done += n
-                                if (total > 0) withContext(Dispatchers.Main) {
-                                    bar.isIndeterminate = false; bar.setProgressCompat((done * 100 / total).toInt(), true)
+                // لو النت فصل في النص، بيكمّل من المكان اللي وقف عنده (لحد 8 مرات)
+                val dir = File(a.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
+                val out = File(dir, "update.apk")
+                var total = -1L
+                var ok = false
+                for (attempt in 1..8) {
+                    try {
+                        val c = open(BASE + apkName())
+                        c.readTimeout = 60000
+                        val have = out.length()
+                        if (have > 0) c.setRequestProperty("Range", "bytes=$have-")
+                        val code = c.responseCode
+                        val append = have > 0 && code == 206
+                        if (!append && have > 0) out.delete()
+                        if (total < 0 || !append) total = (if (append) have else 0L) + c.contentLengthLong
+                        c.inputStream.use { inp ->
+                            java.io.FileOutputStream(out, append).use { o ->
+                                val buf = ByteArray(64 * 1024)
+                                var done = out.length()
+                                while (true) {
+                                    val n = inp.read(buf); if (n < 0) break
+                                    o.write(buf, 0, n); done += n
+                                    if (total > 0) withContext(Dispatchers.Main) {
+                                        bar.isIndeterminate = false; bar.setProgressCompat((done * 100 / total).toInt(), true)
+                                    }
                                 }
                             }
                         }
+                        if (total <= 0 || out.length() >= total) { ok = true; break }
+                    } catch (e: Exception) {
+                        withContext(Dispatchers.Main) { dlg.setTitle("⏳ النت فصل… بيكمّل تاني ($attempt)") }
+                        kotlinx.coroutines.delay(3000L * attempt)
                     }
-                    out
-                } catch (e: Exception) { null }
+                }
+                if (ok) out else null
             }
             dlg.dismiss()
             if (f == null) {
