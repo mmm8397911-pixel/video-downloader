@@ -53,8 +53,8 @@ object Updater {
             if (code <= currentCode(a)) { onNone?.invoke(); return@launch }
             if (a.isFinishing) return@launch
             MaterialAlertDialogBuilder(a)
-                .setTitle("🎉 في نسخة جديدة")
-                .setMessage("النسخة $name من «مبروك فيديو» نزلت.\nحدّث دلوقتي عشان تاخد آخر التصليحات.")
+                .setTitle("🎉 تحديث جديد من محمد مبروك")
+                .setMessage("النسخة $name من «مبروك فيديو» نزلت.\nبرامج مبروك • محمد مبروك\nحدّث دلوقتي عشان تاخد آخر التصليحات.")
                 .setPositiveButton("⬇ حدّث") { _, _ -> download(a, scope) }
                 .setNegativeButton("بعدين", null)
                 .show()
