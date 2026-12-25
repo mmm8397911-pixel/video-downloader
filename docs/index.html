@@ -450,9 +450,11 @@ footer b{color:var(--navy)}
         <span>مابينزّلش من المواقع غير اللائقة، وبيتخطى أي فيديو مصنف +18.</span></div></div>
       <div class="cta">
         <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+        <a class="btn btn-main apk-link" href="#">📱 تنزيل للأندرويد</a>
         <a class="btn btn-ghost gh-link" href="#">الكود على GitHub</a>
       </div>
       <p class="small">Windows 10 / 11 • ملف تثبيت واحد، وبيتحدّث لوحده بإذنك</p>
+      <p class="small">📱 تطبيق الأندرويد «التنزيل الآمن»: من غير أغاني وموسيقى، والأناشيد والقرآن والدروس مسموحة. أول مرة الموبايل هيطلب «السماح بالتثبيت من المصدر ده» — ده طبيعي.</p>
     </div>
 
     <div class="app" aria-hidden="true">
@@ -497,6 +499,7 @@ footer b{color:var(--navy)}
       <p class="sub" style="margin-bottom:6px">برنامج معمول لتنزيل الفيديوهات الهادفة وللأغراض العلمية: دروس، محاضرات، كورسات، وكل محتوى مفيد.</p>
       <p class="sub">مجاني تمامًا، من غير إعلانات ومن غير تسجيل.</p>
       <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
+      <a class="btn btn-main apk-link" href="#" style="margin-inline-start:8px">📱 تنزيل للأندرويد</a>
       <button class="btn share-app" type="button" style="margin-inline-start:8px;cursor:pointer;font:inherit">📤 شارك البرنامج مع صحابك</button>
     </div>
   </section>
@@ -515,12 +518,15 @@ footer b{color:var(--navy)}
     document.querySelectorAll(".dl-link").forEach(function (a) {
       a.href = gh + "/releases/latest/download/Mabrouk-Setup.exe";
     });
+    document.querySelectorAll(".apk-link").forEach(function (a) {
+      a.href = gh + "/releases/download/android/Mabrouk-Video-Android.apk";
+    });
   })();
 
   // ---------- شارك البرنامج (لينك مشاركة) ----------
   (function () {
     var home = new URL(location.pathname.indexOf("/pdf") >= 0 ? "../" : "./", location.href).href;
-    var msg = "🎁 برنامج «مبروك» مجاني وبدون إعلانات\n⬇ تنزيل فيديوهات من يوتيوب وأي موقع (على الكمبيوتر)\n📄 تحويل صور الموبايل لـ PDF زي السكانر\nادخل من هنا:";
+    var msg = "🎁 برنامج «مبروك» مجاني وبدون إعلانات\n⬇ تنزيل فيديوهات من يوتيوب وأي موقع (على الكمبيوتر والأندرويد)\n📄 تحويل صور الموبايل لـ PDF زي السكانر\nادخل من هنا:";
     document.querySelectorAll(".share-app").forEach(function (b) {
       b.addEventListener("click", function () {
         if (navigator.share) {
