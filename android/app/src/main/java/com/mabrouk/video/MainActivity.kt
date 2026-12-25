@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.yausername.youtubedl_android.YoutubeDL
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("mabrouk", Context.MODE_PRIVATE) }
     private var busy = false
+    private var engineUpdating = false
     private var lastUri: Uri? = null
     private var lastMime = "video/mp4"
     private val processId = "mabrouk-dl"
@@ -98,6 +100,7 @@ class MainActivity : AppCompatActivity() {
 
         handleShare(intent)
         showOwnerPhoto()
+        kidStyle()
         Updater.check(this, lifecycleScope)
         lifecycleScope.launch {
             try {
@@ -143,7 +146,7 @@ class MainActivity : AppCompatActivity() {
     private fun setBusy(b: Boolean) {
         busy = b
         download.isEnabled = !b
-        updateEngine.isEnabled = !b
+        updateEngine.isEnabled = !b && !engineUpdating
         cancel.visibility = if (b) View.VISIBLE else View.GONE
         progress.visibility = if (b) View.VISIBLE else View.GONE
         if (b) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -222,7 +225,7 @@ class MainActivity : AppCompatActivity() {
                 setStatus("💾 بيحفظ في الموبايل…")
                 val uri = withContext(Dispatchers.IO) { save(file, audio) }
                 lastUri = uri
-                lastMime = if (audio) "audio/mpeg" else "video/mp4"
+                lastMime = mimeOf(audio)
                 setStatus(if (audio) "✔ الصوت اتحفظ في الموسيقى (فولدر Mabrouk)\n${file.name}"
                           else "✔ الفيديو اتحفظ في الاستوديو (فولدر Mabrouk)\n${file.name}", ok = true)
                 actions.visibility = View.VISIBLE
@@ -252,8 +255,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun mimeOf(audio: Boolean) = if (audio) "audio/mpeg" else "video/mp4"
+
     private suspend fun save(f: File, audio: Boolean): Uri {
-        val mime = if (audio) "audio/mpeg" else "video/mp4"
+        val mime = mimeOf(audio)
         val sub = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_DCIM // DCIM بيظهر في كل الاستوديوهات
         if (Build.VERSION.SDK_INT >= 29) {
             val coll = if (audio) MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -283,10 +288,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openResult() {
-        val u = lastUri ?: return
+    private fun openResult() { lastUri?.let { openFile(it, lastMime) } }
+
+    private fun openFile(u: Uri, mime: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, lastMime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         } catch (e: Exception) { setStatus("مفيش برنامج يفتح الملف ده.", error = true) }
     }
 
@@ -297,7 +303,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateEngineNow(manual: Boolean) {
-        if (manual) { setStatus("🔄 بيحدّث محرك التنزيل…"); updateEngine.isEnabled = false }
+        if (engineUpdating) return
+        engineUpdating = true
+        updateEngine.isEnabled = false
+        if (manual) setStatus("🔄 بيحدّث محرك التنزيل…")
         lifecycleScope.launch {
             try {
                 val st = withContext(Dispatchers.IO) {
@@ -310,6 +319,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 if (manual) setStatus("مقدرناش نحدّث دلوقتي. اتأكد من النت وجرّب تاني.", error = true)
             } finally {
+                engineUpdating = false
                 if (!busy) updateEngine.isEnabled = true
             }
         }
@@ -321,7 +331,7 @@ class MainActivity : AppCompatActivity() {
         if (id == 0) return
         val bmp = android.graphics.BitmapFactory.decodeResource(resources, id) ?: return
         val d = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true }
-        findViewById<android.widget.ImageView>(R.id.owner).apply { setImageDrawable(d); visibility = android.view.View.VISIBLE }
+        findViewById<android.widget.ImageView>(R.id.owner).apply { setImageDrawable(d); visibility = View.VISIBLE }
     }
 
     // قايمة باللي اتنزل — بتشتغل من غير نت لأن الملفات على الموبايل نفسه
@@ -329,8 +339,8 @@ class MainActivity : AppCompatActivity() {
         data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
         val items = mutableListOf<Item>()
         val sources = listOf(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "video/mp4",
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to "audio/mpeg",
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI to mimeOf(false),
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to mimeOf(true),
         )
         for ((coll, mime) in sources) {
             val (sel, args) = if (Build.VERSION.SDK_INT >= 29)
@@ -345,20 +355,31 @@ class MainActivity : AppCompatActivity() {
         }
         items.sortByDescending { it.date }
         if (items.isEmpty()) {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
             return
         }
         val labels = items.map { (if (it.mime.startsWith("audio")) "🎵 " else "🎬 ") + it.name.substringBeforeLast('.') }.toTypedArray()
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("📁 الفيديوهات اللي نزلتها (${items.size})")
-            .setItems(labels) { _, i ->
-                val it = items[i]
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(it.uri, it.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                } catch (e: Exception) { setStatus("مفيش برنامج يفتح الملف ده.", error = true) }
-            }
+            .setItems(labels) { _, i -> openFile(items[i].uri, items[i].mime) }
             .setNegativeButton("اقفل", null)
             .show()
+    }
+
+    // نسخة سوسو: زرار «افتح» كبير وعليه أرنب، و«ابعته» و«نزّل» أصغر شوية
+    private fun kidStyle() {
+        val id = resources.getIdentifier("kid_rabbit", "drawable", packageName)
+        if (id == 0) return
+        val dp = resources.displayMetrics.density
+        findViewById<MaterialButton>(R.id.open).apply {
+            setIconResource(id); iconTint = null; iconSize = (56 * dp).toInt()
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            textSize = 22f; minHeight = (88 * dp).toInt()
+        }
+        findViewById<MaterialButton>(R.id.share).apply { textSize = 13f }
+        findViewById<MaterialButton>(R.id.download).apply {
+            textSize = 16f; layoutParams = layoutParams.apply { height = (50 * dp).toInt() }
+        }
     }
 }
