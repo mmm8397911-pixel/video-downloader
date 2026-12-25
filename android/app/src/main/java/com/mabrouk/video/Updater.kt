@@ -41,7 +41,6 @@ object Updater {
     }
 
     fun check(a: Activity, scope: CoroutineScope, manual: Boolean = false, onNone: (() -> Unit)? = null) {
-        if (a.packageName != "com.mabrouk.video") return // النسخة الخاصة مابتتحدّثش من الموقع
         if (asked && !manual) return
         asked = true
         scope.launch {

@@ -8,6 +8,8 @@ val vCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
 val vName = System.getenv("APP_VERSION_NAME") ?: "1.0.0"
 
 android {
+    // نسخة سوسو: -Pprivate=soso — نفس التطبيق، بس جواه صورة بتتحفظ على الموبايل أول مرة
+    // (الصورة في src/private ومابتترفعش على GitHub). بعد كده بتتحدّث من الموقع عادي.
     if (project.findProperty("private") != null) {
         sourceSets.getByName("main").res.srcDir("src/private/res")
     }
@@ -16,13 +18,6 @@ android {
 
     defaultConfig {
         applicationId = "com.mabrouk.video"
-        // نسخة خاصة (مثلاً لسوسو): -Pprivate=soso — تطبيق منفصل ومابيتحدّثش من الموقع
-        val priv = project.findProperty("private") as String?
-        priv?.let { applicationIdSuffix = ".$it" }
-        // النسخة الخاصة اسمها مختلف عشان تتفرق عن العامة على الشاشة
-        // أيقونة النسخة الخاصة (صورة) بتتحط في src/private ومابتترفعش
-        manifestPlaceholders["appIcon"] = if (priv == "soso") "@mipmap/ic_soso" else "@mipmap/ic_launcher"
-        manifestPlaceholders["appLabel"] = if (priv == "soso") "مبروك 🐰 سوسو" else if (priv != null) "مبروك ($priv)" else "@string/app_name"
         minSdk = 24
         targetSdk = 34
         versionCode = vCode

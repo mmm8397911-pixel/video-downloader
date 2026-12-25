@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        setupKid()
         url = findViewById(R.id.url)
         quality = findViewById(R.id.quality)
         download = findViewById(R.id.download)
@@ -326,11 +327,64 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // الصورة بتظهر في النسخة الخاصة بس (النسخة العامة مفيهاش صورة)
-    private fun showOwnerPhoto() {
+    // ---------- نسخة سوسو ----------
+    // الصورة بتيجي جوه نسخة سوسو بس، وأول مرة بتتحفظ على الموبايل نفسه،
+    // فلما التطبيق يتحدّث من الموقع (من غير صورة) الصورة والأرنب بيفضلوا.
+    private val ownerFile by lazy { File(filesDir, "owner.jpg") }
+    private fun isKid() = prefs.getBoolean("kid", false)
+
+    private fun setupKid() {
         val id = resources.getIdentifier("owner_photo", "drawable", packageName)
-        if (id == 0) return
-        val bmp = android.graphics.BitmapFactory.decodeResource(resources, id) ?: return
+        if (id != 0) {
+            try {
+                resources.openRawResource(id).use { i -> ownerFile.outputStream().use { i.copyTo(it) } }
+                prefs.edit().putBoolean("kid", true).apply()
+            } catch (e: Exception) { }
+        }
+        if (isKid() && !prefs.getBoolean("kidIcon", false)) {
+            // أيقونة الأرنب واسم «مبروك 🐰 سوسو» على الشاشة
+            val pm = packageManager
+            pm.setComponentEnabledSetting(android.content.ComponentName(this, "com.mabrouk.video.KidLauncher"),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            pm.setComponentEnabledSetting(android.content.ComponentName(this, "com.mabrouk.video.Launcher"),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            prefs.edit().putBoolean("kidIcon", true).apply()
+        }
+        if (isKid() && !prefs.getBoolean("kidShortcut", false)) pinPhotoShortcut()
+    }
+
+    // أيقونة بصورتك على الشاشة الرئيسية — معمولة من الصورة اللي على الموبايل،
+    // فمابتتمسحش لما التطبيق يتحدّث، ومش متنشرة في أي حتة
+    private fun pinPhotoShortcut() {
+        if (Build.VERSION.SDK_INT < 26 || !ownerFile.exists()) return
+        val sm = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
+        if (!sm.isRequestPinShortcutSupported) return
+        val src = android.graphics.BitmapFactory.decodeFile(ownerFile.absolutePath) ?: return
+        // أيقونة متكيّفة: الصورة في النص بهامش عشان ماتتقصش
+        val size = 432; val inner = 288
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val m = (size - inner) / 2
+        val sq = minOf(src.width, src.height)
+        c.drawBitmap(src, android.graphics.Rect((src.width - sq) / 2, 0, (src.width + sq) / 2, sq),
+            android.graphics.Rect(0, 0, size, size), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        val gold = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE6B422.toInt() }
+        val white = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE }
+        val navy = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1F3B73.toInt() }
+        val cx = m + inner * 0.78f; val cy = m + inner * 0.78f; val r = inner * 0.15f
+        c.drawCircle(cx, cy, r + 6, white); c.drawCircle(cx, cy, r, gold)
+        c.drawPath(android.graphics.Path().apply { moveTo(cx - r * 0.32f, cy - r * 0.45f); lineTo(cx + r * 0.5f, cy); lineTo(cx - r * 0.32f, cy + r * 0.45f); close() }, navy)
+        val info = android.content.pm.ShortcutInfo.Builder(this, "soso-photo")
+            .setShortLabel("مبروك 🐰 سوسو")
+            .setIcon(android.graphics.drawable.Icon.createWithAdaptiveBitmap(bmp))
+            .setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
+            .build()
+        try { if (sm.requestPinShortcut(info, null)) prefs.edit().putBoolean("kidShortcut", true).apply() } catch (e: Exception) { }
+    }
+
+    private fun showOwnerPhoto() {
+        if (!ownerFile.exists()) return
+        val bmp = android.graphics.BitmapFactory.decodeFile(ownerFile.absolutePath) ?: return
         val d = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true }
         findViewById<android.widget.ImageView>(R.id.owner).apply { setImageDrawable(d); visibility = View.VISIBLE }
     }
@@ -374,35 +428,80 @@ class MainActivity : AppCompatActivity() {
                 .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
             return
         }
-        val labels = items.map { (if (it.mime.startsWith("audio")) "🎵 " else "🎬 ") + it.name.substringBeforeLast('.') }.toTypedArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle("📁 الفيديوهات اللي نزلتها (${items.size})")
-            .setItems(labels) { _, i -> openFile(items[i].uri, items[i].mime) }
+        val dp = resources.displayMetrics.density
+        val kid = isKid()
+        val tw = ((if (kid) 150 else 112) * dp).toInt(); val th = tw * 9 / 16
+        val list = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt()) }
+        var dlg: androidx.appcompat.app.AlertDialog? = null
+        for (it in items) {
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
+                background = ContextCompat.getDrawable(context, android.R.drawable.list_selector_background)
+                setOnClickListener { _ -> dlg?.dismiss(); openFile(it.uri, it.mime) }
+            }
+            val thumb = android.widget.ImageView(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(tw, th)
+                scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                setBackgroundColor(ContextCompat.getColor(context, R.color.navy))
+                clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, 12 * dp) }
+                }
+            }
+            val name = android.widget.TextView(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (12 * dp).toInt() }
+                text = (if (it.mime.startsWith("audio")) "🎵 " else "") + it.name.substringBeforeLast('.')
+                textSize = if (kid) 17f else 14f; maxLines = if (kid) 3 else 2; ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(ContextCompat.getColor(context, R.color.ink))
+            }
+            row.addView(thumb); row.addView(name); list.addView(row)
+            // الصورة الصغيرة للفيديو (من غير نت)
+            lifecycleScope.launch {
+                val bmp = withContext(Dispatchers.IO) {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 29) contentResolver.loadThumbnail(it.uri, android.util.Size(tw, th), null)
+                        else if (!it.mime.startsWith("audio")) @Suppress("DEPRECATION")
+                            MediaStore.Video.Thumbnails.getThumbnail(contentResolver, android.content.ContentUris.parseId(it.uri), MediaStore.Video.Thumbnails.MINI_KIND, null)
+                        else null
+                    } catch (e: Exception) { null }
+                }
+                if (bmp != null) thumb.setImageBitmap(bmp)
+                else { thumb.setImageResource(if (it.mime.startsWith("audio")) android.R.drawable.ic_media_play else android.R.drawable.ic_media_play); thumb.scaleType = android.widget.ImageView.ScaleType.CENTER }
+            }
+        }
+        dlg = MaterialAlertDialogBuilder(this)
+            .setTitle(if (kid) "🐰 الفيديوهات" else "📁 الفيديوهات اللي نزلتها (${items.size})")
+            .setView(android.widget.ScrollView(this).apply { addView(list) })
             .setNegativeButton("اقفل", null)
             .show()
     }
 
-    // نسخة سوسو: زرار «افتح» كبير وعليه أرنب، و«ابعته» و«نزّل» أصغر شوية
+    // زرار «افتح» و«الفيديوهات» كبار وعليهم أرنب، و«نزّل» زرار دهبي مدوّر حلو
     private fun kidStyle() {
-        val id = resources.getIdentifier("kid_rabbit", "drawable", packageName)
-        if (id == 0) return
+        if (!isKid()) return
         val dp = resources.displayMetrics.density
+        status.textSize = 19f
+        val rabbit = R.drawable.kid_rabbit
         findViewById<MaterialButton>(R.id.open).apply {
-            setIconResource(id); iconTint = null; iconSize = (56 * dp).toInt()
+            setIconResource(rabbit); iconTint = null; iconSize = (56 * dp).toInt()
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             textSize = 22f; minHeight = (88 * dp).toInt()
         }
         findViewById<MaterialButton>(R.id.share).apply { textSize = 13f }
-        // «نزّل» أيقونة صغيرة في النص
         findViewById<MaterialButton>(R.id.download).apply {
-            text = "⬇"; textSize = 26f
+            text = ""; icon = ContextCompat.getDrawable(context, android.R.drawable.stat_sys_download_done)
+            iconTint = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.navy))
+            iconSize = (40 * dp).toInt(); iconPadding = 0; iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            cornerRadius = (44 * dp).toInt(); elevation = 6 * dp
+            strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE); strokeWidth = (4 * dp).toInt()
             (layoutParams as android.widget.LinearLayout.LayoutParams).apply {
-                width = (84 * dp).toInt(); height = (64 * dp).toInt(); gravity = android.view.Gravity.CENTER_HORIZONTAL
+                width = (88 * dp).toInt(); height = (88 * dp).toInt(); gravity = android.view.Gravity.CENTER_HORIZONTAL
             }.also { layoutParams = it }
+            insetTop = 0; insetBottom = 0; setPadding(0, 0, 0, 0)
         }
-        // «الفيديوهات اللي نزلتها» كبير وعليه أرنب
         findViewById<MaterialButton>(R.id.myVideos).apply {
-            setIconResource(id); iconTint = null; iconSize = (52 * dp).toInt()
+            setIconResource(rabbit); iconTint = null; iconSize = (52 * dp).toInt()
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             textSize = 18f; layoutParams = layoutParams.apply { height = (84 * dp).toInt() }
         }

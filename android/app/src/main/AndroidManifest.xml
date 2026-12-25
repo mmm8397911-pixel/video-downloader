@@ -13,9 +13,9 @@
         android:name=".App"
         android:allowBackup="false"
         android:extractNativeLibs="true"
-        android:icon="${appIcon}"
-        android:roundIcon="${appIcon}"
-        android:label="${appLabel}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Mabrouk">
 
@@ -24,10 +24,6 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="stateHidden|adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- «مشاركة» من يوتيوب وفيسبوك وتيك توك وغيرهم -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -35,6 +31,31 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- الأيقونة العادية -->
+        <activity-alias
+            android:name=".Launcher"
+            android:enabled="true"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- أيقونة الأرنب: بتشتغل بس في نسخة سوسو (لما الصورة تكون محفوظة على الموبايل) -->
+        <activity-alias
+            android:name=".KidLauncher"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_kid"
+            android:roundIcon="@mipmap/ic_kid"
+            android:label="مبروك 🐰 سوسو"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
