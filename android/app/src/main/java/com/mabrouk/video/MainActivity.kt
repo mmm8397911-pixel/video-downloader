@@ -163,6 +163,8 @@ class MainActivity : AppCompatActivity() {
             setStatus("وافق على إذن الحفظ وبعدين دوس «نزّل» تاني.")
             return
         }
+        val pre = Safety.checkLink(link)
+        if (pre is Safety.Verdict.Blocked) { setStatus(pre.reason, error = true); return }
         val chip = findViewById<Chip>(quality.checkedChipId)
         val qName = chip?.tag as? String ?: "أفضل جودة"
         prefs.edit().putString("quality", qName).apply()
@@ -177,7 +179,20 @@ class MainActivity : AppCompatActivity() {
             val tmp = File(cacheDir, "dl").apply { deleteRecursively(); mkdirs() }
             try {
                 withContext(Dispatchers.IO) { App.ready.await() }
+                // نتأكد من الفيديو قبل التنزيل (حدود الأمان)
+                setStatus("🔍 بيتأكد من الفيديو…")
+                val info = withContext(Dispatchers.IO) {
+                    val r = YoutubeDLRequest(link).apply {
+                        addOption("--dump-json"); addOption("--skip-download"); addOption("--no-playlist"); addOption("--no-warnings")
+                    }
+                    val out = YoutubeDL.getInstance().execute(r, processId).out
+                    out.lineSequence().firstOrNull { it.trimStart().startsWith("{") }?.let { org.json.JSONObject(it) }
+                } ?: throw IllegalStateException("no info")
+                val v = Safety.checkInfo(info)
+                if (v is Safety.Verdict.Blocked) { setStatus(v.reason, error = true); return@launch }
+                setStatus("⏳ بيبدأ التنزيل…")
                 val req = YoutubeDLRequest(link).apply {
+                    addOption("--age-limit", "17")
                     addOption("-f", fmt)
                     addOption("--no-playlist")
                     addOption("--no-mtime")
