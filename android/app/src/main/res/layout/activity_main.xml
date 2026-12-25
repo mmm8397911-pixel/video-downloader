@@ -208,6 +208,17 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/myVideos"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:text="📁 الفيديوهات اللي نزلتها"
+            android:textColor="@color/navy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -215,7 +226,7 @@
             android:background="@drawable/note"
             android:lineSpacingExtra="4dp"
             android:padding="14dp"
-            android:text="💡 أسهل طريقة: من يوتيوب أو فيسبوك دوس «مشاركة» واختار «مبروك فيديو».\n📁 الفيديو بيتحفظ في الاستوديو (فولدر Mabrouk)، والصوت في الموسيقى."
+            android:text="💡 أسهل طريقة: من يوتيوب أو فيسبوك دوس «مشاركة» واختار «مبروك فيديو».\n📁 كل اللي نزلته تلاقيه في زرار «الفيديوهات اللي نزلتها» ويشتغل من غير نت. وكمان في الاستوديو (فولدر Mabrouk)."
             android:textColor="@color/navy_soft"
             android:textSize="14sp" />
 

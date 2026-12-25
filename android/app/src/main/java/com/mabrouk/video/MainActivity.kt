@@ -94,6 +94,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.open).setOnClickListener { openResult() }
         findViewById<MaterialButton>(R.id.share).setOnClickListener { shareResult() }
         updateEngine.setOnClickListener { updateEngineNow(manual = true) }
+        findViewById<MaterialButton>(R.id.myVideos).setOnClickListener { showMyFiles() }
 
         handleShare(intent)
         showOwnerPhoto()
@@ -321,5 +322,43 @@ class MainActivity : AppCompatActivity() {
         val bmp = android.graphics.BitmapFactory.decodeResource(resources, id) ?: return
         val d = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true }
         findViewById<android.widget.ImageView>(R.id.owner).apply { setImageDrawable(d); visibility = android.view.View.VISIBLE }
+    }
+
+    // قايمة باللي اتنزل — بتشتغل من غير نت لأن الملفات على الموبايل نفسه
+    private fun showMyFiles() {
+        data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
+        val items = mutableListOf<Item>()
+        val sources = listOf(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "video/mp4",
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to "audio/mpeg",
+        )
+        for ((coll, mime) in sources) {
+            val (sel, args) = if (Build.VERSION.SDK_INT >= 29)
+                "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" to arrayOf("%Mabrouk%")
+            else @Suppress("DEPRECATION") "${MediaStore.MediaColumns.DATA} LIKE ?" to arrayOf("%/Mabrouk/%")
+            try {
+                contentResolver.query(coll, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_ADDED),
+                    sel, args, null)?.use { c ->
+                    while (c.moveToNext()) items += Item(android.content.ContentUris.withAppendedId(coll, c.getLong(0)), c.getString(1) ?: "", mime, c.getLong(2))
+                }
+            } catch (e: Exception) { }
+        }
+        items.sortByDescending { it.date }
+        if (items.isEmpty()) {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
+            return
+        }
+        val labels = items.map { (if (it.mime.startsWith("audio")) "🎵 " else "🎬 ") + it.name.substringBeforeLast('.') }.toTypedArray()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("📁 الفيديوهات اللي نزلتها (${items.size})")
+            .setItems(labels) { _, i ->
+                val it = items[i]
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(it.uri, it.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                } catch (e: Exception) { setStatus("مفيش برنامج يفتح الملف ده.", error = true) }
+            }
+            .setNegativeButton("اقفل", null)
+            .show()
     }
 }
