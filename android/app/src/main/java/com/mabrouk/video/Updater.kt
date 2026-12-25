@@ -120,11 +120,52 @@ object Updater {
                 MaterialAlertDialogBuilder(a).setMessage("مقدرناش ننزّل التحديث. اتأكد من النت وجرّب تاني.").setPositiveButton("تمام", null).show()
                 return@launch
             }
-            val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
-            a.startActivity(
-                Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+            if (!installSession(a, f)) openInstaller(a, f)
+        }
+    }
+
+    // الطريقة العادية: شاشة التثبيت بتاعة الموبايل
+    fun openInstaller(a: android.content.Context, f: File) {
+        val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+        a.startActivity(
+            Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    // التطبيق بيثبّت التحديث بنفسه. أول مرة الموبايل بيسأل، وبعد كده (أندرويد 12+) بيتحدّث لوحده
+    private fun installSession(a: Activity, f: File): Boolean = try {
+        val pi = a.packageManager.packageInstaller
+        val params = android.content.pm.PackageInstaller.SessionParams(android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(a.packageName)
+        if (Build.VERSION.SDK_INT >= 31) params.setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        val id = pi.createSession(params)
+        pi.openSession(id).use { s ->
+            s.openWrite("update.apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
+            val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+            val pending = android.app.PendingIntent.getBroadcast(a, id,
+                Intent(a, InstallReceiver::class.java).putExtra("apk", f.absolutePath), flags)
+            s.commit(pending.intentSender)
+        }
+        true
+    } catch (e: Exception) { false }
+}
+
+// نتيجة التثبيت: لو محتاج تأكيد نفتح شاشة التأكيد، ولو فشل نرجع للطريقة العادية
+class InstallReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(c: android.content.Context, i: Intent) {
+        when (i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -999)) {
+            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirm = (if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                               else i.getParcelableExtra(Intent.EXTRA_INTENT)) ?: return
+                c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            android.content.pm.PackageInstaller.STATUS_SUCCESS -> { }
+            android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED -> { } // الشخص داس «إلغاء»
+            else -> i.getStringExtra("apk")?.let { p -> File(p).takeIf { it.exists() }?.let {
+                try { Updater.openInstaller(c, it) } catch (e: Exception) { }
+            } }
         }
     }
 }

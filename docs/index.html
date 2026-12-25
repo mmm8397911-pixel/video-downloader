@@ -548,7 +548,11 @@ footer b{color:var(--navy)}
       }).join(" • ");
       box.classList.add("show");
       txt.querySelectorAll("a.go").forEach(function (a, i) {
-        a.addEventListener("click", function () { mark(news[i].key, news[i].ver); });
+        a.addEventListener("click", function () {
+          mark(news[i].key, news[i].ver);
+          news.splice(i, 1);
+          if (!news.length) box.classList.remove("show"); else show();
+        });
       });
     }
     document.getElementById("updX").addEventListener("click", function () {
@@ -565,12 +569,16 @@ footer b{color:var(--navy)}
         if (old !== n.ver) { n.key = key; news.push(n); }
       }).catch(function () {});
     }
+    // كل جهاز يشوف التحديث بتاعه بس: اللاب يشوف الويندوز، والموبايل الأندرويد يشوف التطبيق
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var isPC = !isAndroid && !isIOS && !/Mobile/i.test(ua);
     Promise.all([
-      check("android", api + "/tags/android", function (j) {
+      !isAndroid ? null : check("android", api + "/tags/android", function (j) {
         var m = (j.body || "").match(/1\.0\.\d+/); if (!m) return null;
         return { ver: m[0], label: "تطبيق الأندرويد " + m[0], href: gh + "/download/android/Mabrouk-Video-Android.apk" };
       }),
-      check("windows", api + "/latest", function (j) {
+      !isPC ? null : check("windows", api + "/latest", function (j) {
         if (!j.tag_name) return null;
         return { ver: j.tag_name, label: "برنامج الويندوز " + j.tag_name.replace(/^v/, ""), href: gh + "/latest/download/Mabrouk-Setup.exe" };
       })
