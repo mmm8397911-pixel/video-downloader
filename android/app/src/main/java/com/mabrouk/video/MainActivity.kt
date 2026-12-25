@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         updateEngine.setOnClickListener { updateEngineNow(manual = true) }
 
         handleShare(intent)
+        Updater.check(this, lifecycleScope)
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) { App.ready.await() }
