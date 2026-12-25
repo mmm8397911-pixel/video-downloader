@@ -9,7 +9,7 @@
     <color name="card">#FFFFFF</color>
     <color name="line">#D8E0EE</color>
     <color name="ok">#1E8E3E</color>
-    <color name="progress_green">#22B04B</color>
-    <color name="progress_track">#DDF3E3</color>
+    <color name="progress_green">#06B025</color>
+    <color name="progress_track">#E6E6E6</color>
     <color name="err">#C0392B</color>
 </resources>
