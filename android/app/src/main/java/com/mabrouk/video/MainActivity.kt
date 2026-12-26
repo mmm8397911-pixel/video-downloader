@@ -400,6 +400,20 @@ class MainActivity : AppCompatActivity() {
         showMyFiles(asked = true)
     }
 
+    override fun onResume() { super.onResume(); refreshInline() }
+
+    // لو الإذن اترفض (أو اتدّى لبعض الفيديوهات بس): نطلبه تاني، ولو أندرويد مش هيسأل تاني نفتح إعدادات التطبيق
+    private fun askReadAgain() {
+        val canAsk = readPerms().any { shouldShowRequestPermissionRationale(it) }
+        if (canAsk || !prefs.getBoolean("askedRead2", false)) {
+            prefs.edit().putBoolean("askedRead2", true).apply()
+            askRead.launch(readPerms())
+        } else {
+            android.widget.Toast.makeText(this, "اختار «الأذونات» ← «الصور والفيديوهات» ← «السماح بالكل»", android.widget.Toast.LENGTH_LONG).show()
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+    }
+
     private data class Item(val uri: Uri, val name: String, val mime: String, val date: Long)
 
     private fun canRead() = readPerms().all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
@@ -475,7 +489,15 @@ class MainActivity : AppCompatActivity() {
         val title = findViewById<android.widget.TextView>(R.id.inlineTitle)
         val items = queryItems()
         title.visibility = View.VISIBLE
-        title.text = if (items.isEmpty()) "🐰 لسه مفيش فيديوهات" else "🐰 الفيديوهات"
+        if (!canRead()) {
+            // من غير الإذن مش بيبان غير اللي نزل من التطبيق ده بس
+            title.text = "🔓 دوسي هنا عشان كل الفيديوهات تظهر"
+            title.setTextColor(ContextCompat.getColor(this, R.color.navy))
+            title.setOnClickListener { askReadAgain() }
+        } else {
+            title.text = if (items.isEmpty()) "🐰 لسه مفيش فيديوهات" else "🐰 الفيديوهات"
+            title.setOnClickListener(null)
+        }
         buildRows(box, items)
     }
 
@@ -486,11 +508,24 @@ class MainActivity : AppCompatActivity() {
         }
         if (isKid()) { refreshInline(); return }
         val items = queryItems()
+        if (!canRead()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("📁 الفيديوهات اللي نزلتها")
+                .setMessage("عشان تظهر كل الفيديوهات (حتى اللي نزلت قبل كده)، اسمح للتطبيق يشوف الفيديوهات.")
+                .setPositiveButton("🔓 اسمح") { _, _ -> askReadAgain() }
+                .setNegativeButton(if (items.isEmpty()) "بعدين" else "اعرض اللي موجود (${items.size})") { _, _ -> if (items.isNotEmpty()) showList(items) }
+                .show()
+            return
+        }
         if (items.isEmpty()) {
             MaterialAlertDialogBuilder(this)
                 .setTitle("📁 الفيديوهات اللي نزلتها").setMessage("لسه مفيش حاجة نزلت.").setPositiveButton("تمام", null).show()
             return
         }
+        showList(items)
+    }
+
+    private fun showList(items: List<Item>) {
         val dp = resources.displayMetrics.density
         val list = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt()) }
         var dlg: androidx.appcompat.app.AlertDialog? = null
