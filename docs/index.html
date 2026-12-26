@@ -690,7 +690,18 @@ html body .fstrip .free>svg{background:#fff;border-radius:50%;padding:4px;box-si
 html body .secure .sh{background:radial-gradient(circle at 40% 35%,#effbf3,#d6f3e0)!important}
 html body .wcard a.btn.btn-main.dl-link{border:3px solid #fff!important;outline:none!important;box-shadow:0 0 0 2px #06a024,0 0 0 5px #fff,0 0 0 6.5px #bfe6c8,0 4px 12px -2px rgba(6,120,30,.4)!important}
 html body .secure .sh .ms{text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,1.5px 1.5px 0 #fff,-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,0 3px 6px rgba(6,120,40,.35)}
-</style><style>html body .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 1px 1.5px rgba(31,59,115,.35))}</style></head>
+</style><style>html body .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 1px 1.5px rgba(31,59,115,.35))}</style><style>/* الرئيسية من غير سكرول على الكمبيوتر */
+@media(min-width:900px){
+html,body{height:100%}
+html body{display:flex!important;flex-direction:column!important;min-height:100vh}
+html body .topband{flex:1 1 auto;padding-bottom:0!important;display:flex;align-items:center}
+html body .topband>.wrap{width:100%}
+html body .hero{padding-top:14px!important;padding-bottom:10px!important}
+html body .mbar-in{padding-top:5px!important;padding-bottom:5px!important}
+html body footer{padding-top:4px!important;padding-bottom:20px!important}
+html body .hero h1{margin-bottom:8px!important}
+}
+</style></head>
 <body>
 <div class="upd" id="upd" role="status"><span class="dot"></span><span id="updText"></span><button class="x" type="button" aria-label="اقفل" id="updX"><span class="ms" aria-hidden="true">close</span></button></div>
 <header class="mbar"><div class="fstrip"><a class="top-brand" href="./">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span><a class="mlogo" href="./"><img src="icon.png" alt=""><span>برامج<br>مبروك</span></a></div><div class="mbar-in">
@@ -939,5 +950,7 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-</body>
+<script>(function(){if(!matchMedia('(min-width:900px)').matches)return;const t=document.querySelector('.topband .wrap');if(!t)return;
+function fit(){t.style.zoom='';if(innerWidth<900)return;const over=document.documentElement.scrollHeight-innerHeight;if(over>0){const h=t.offsetHeight,k=Math.max(.72,(h-over-2)/h);t.style.zoom=String(k)}document.documentElement.style.overflowY=document.documentElement.scrollHeight<=innerHeight+1?'hidden':''}
+addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1500);new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.body,{childList:true});})();</script></body>
 </html>
