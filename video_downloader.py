@@ -706,9 +706,11 @@ def run_gui():
 
     st = ttk.Style(root)
     st.theme_use("clam")
-    st.configure("A.Horizontal.TProgressbar", troughcolor=C["card2"],
-                 background=C["accent"], bordercolor=C["card2"],
-                 lightcolor=C["accent"], darkcolor=C["accent"], thickness=12)
+    # شريط التحميل بلون التحميل الطبيعي (أخضر) زي ويندوز
+    GREEN = "#06B025"
+    st.configure("A.Horizontal.TProgressbar", troughcolor="#E6E6E6",
+                 background=GREEN, bordercolor="#E6E6E6",
+                 lightcolor=GREEN, darkcolor=GREEN, thickness=12)
 
     msgs = queue.Queue()
     state = {"busy": False, "cancel": False, "done": 0, "failed": 0}

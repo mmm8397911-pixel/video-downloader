@@ -397,7 +397,12 @@ footer b{color:var(--navy)}
 .app .prog span{line-height:1.6}
 .app .prog span.err{color:#c0392b;font-weight:700}
 .app .prog span.ok{color:#16794a;font-weight:700}
-.app .wd-bar i{width:100%!important;background:linear-gradient(90deg,#06B025,#4cd36b)!important}
+/* شريط التحميل بلون التحميل الطبيعي (أخضر) زي البرامج */
+.wd-bar{height:8px;border-radius:99px;background:#E6E6E6;overflow:hidden;margin-top:8px;position:relative}
+.wd-bar i{position:absolute;top:0;bottom:0;width:0;background:#06B025;border-radius:99px}
+.wd-bar.run i{width:35%;animation:wdrun 1.2s linear infinite}
+.wd-bar.done i{width:100%;inset-inline-start:0;animation:none}
+@keyframes wdrun{from{inset-inline-start:-35%}to{inset-inline-start:100%}}
 /* مربع التنزيل في كارت الفيديوهات */
 input.mk-url{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);outline:0;display:block}
 input.mk-url:focus{border-color:var(--navy)}
@@ -500,7 +505,7 @@ button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
       </div>
       <button class="dl wd-go" type="submit" id="wdGo">⬇ نزّل</button>
       <div class="prog"><span id="wdMsg">حط اللينك ودوس «نزّل». الفيديو هينزل على جهازك على طول.</span><b id="wdPct"></b></div>
-      <div class="bar wd-bar" id="wdBar" hidden><i></i></div>
+      <div class="wd-bar" id="wdBar"><i></i></div>
     </form>
   </header>
 </div>
@@ -593,7 +598,7 @@ button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
       if (!link) { say("حط لينك الفيديو الأول (بيبدأ بـ https).", "err"); return; }
       if (!SERVER) { say("التنزيل من الموقع لسه بيتجهّز. لحد ما يخلص نزّل من البرنامج أو تطبيق الأندرويد.", "err"); return; }
       var kind = (f.querySelector('input[name="wdKind"]:checked') || {}).value || "video";
-      go.disabled = true; bar.hidden = false;
+      go.disabled = true; bar.className = "wd-bar run";
       say("🔍 بيتأكد من الفيديو… (أول مرة ممكن ياخد دقيقة عشان السيرفر بيصحى)");
       fetch(SERVER + "/api/check?url=" + encodeURIComponent(link)).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) throw new Error(j.msg);
@@ -601,10 +606,10 @@ button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
         var a = document.createElement("a");
         a.href = SERVER + "/api/file?kind=" + kind + "&url=" + encodeURIComponent(link);
         a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { say("✔ لو التنزيل مابدأش في خلال دقيقتين، جرّب تاني.", "ok"); go.disabled = false; bar.hidden = true; }, 15000);
+        setTimeout(function () { say("✔ لو التنزيل مابدأش في خلال دقيقتين، جرّب تاني.", "ok"); go.disabled = false; bar.className = "wd-bar done"; }, 15000);
       }).catch(function (err) {
         say(err && err.message && err.message.indexOf("Failed") < 0 ? err.message : "السيرفر مش بيرد دلوقتي. جرّب كمان شوية.", "err");
-        go.disabled = false; bar.hidden = true;
+        go.disabled = false; bar.className = "wd-bar";
       });
     });
   })();
