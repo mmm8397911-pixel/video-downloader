@@ -14,7 +14,7 @@ function skew(c){const k=Math.min(1,700/Math.max(c.width,c.height)),[s,x]=cv(c.w
 function turn(c,a,fill){const [n,x]=cv(c.width,c.height);x.fillStyle=fill;x.fillRect(0,0,n.width,n.height);x.translate(n.width/2,n.height/2);x.rotate(-a*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return n}
 const raw=b=>{if(b instanceof Uint8Array)return b;const t=atob(b),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
 let eng=null;
-const engine=()=>eng||=(async()=>{const D=self.OCRDATA,o={executionProviders:['wasm'],logSeverityLevel:3},f=self.fetch;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':'https://local.invalid/ort.wasm','ort-wasm.wasm':'https://local.invalid/ort.wasm'};
+const engine=()=>eng||=(async()=>{const D=self.OCRDATA,o={executionProviders:['wasm'],logSeverityLevel:3},f=self.fetch;ort.env.wasm.proxy=false;const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1;ort.env.wasm.numThreads=MT?Math.min(4,navigator.hardwareConcurrency):1;ort.env.wasm.wasmPaths=MT?{'ort-wasm-simd-threaded.wasm':new URL('lib/ort-wasm-simd-threaded.wasm',location.href).href}:{'ort-wasm-simd.wasm':'https://local.invalid/ort.wasm','ort-wasm.wasm':'https://local.invalid/ort.wasm'};
   // ملف التشغيل بيتقدم من الذاكرة، فمفيش أي طلب من الشبكة
   self.fetch=async(u,q)=>String(u?.url||u).startsWith('https://local.invalid')?new Response(raw(D.wasm),{headers:{'content-type':'application/wasm'}}):f(u,q);
   try{const det=await ort.InferenceSession.create(raw(D.det),o),ar=await ort.InferenceSession.create(raw(D.ar),o),en=await ort.InferenceSession.create(raw(D.en),o);return{det,ar,en,A:['',...D.arChars],E:['',...D.enChars,' ']}}finally{self.fetch=f}})().catch(e=>{eng=null;throw e});
