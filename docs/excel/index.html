@@ -571,9 +571,9 @@ function draw(){
   $('go').disabled=!pages.length||loading>0;$('save').disabled=busy||!pages.some(q=>q.tables.length);$('del').disabled=busy||!p;$('rot').disabled=busy||!p?.canvas;$('zoom').disabled=!p?.canvas;
   $('undo').disabled=busy||!undo.length;$('rowadd').disabled=$('rowdel').disabled=busy||!T()}
 const keep=()=>{undo.push(JSON.stringify(pages.map(p=>[p.id,p.tables])));if(undo.length>40)undo.shift()};
-$('grid').addEventListener('focusin',e=>{if(e.target.dataset.a)sel=e.target.dataset.a});
+$('grid').addEventListener('focusin',e=>{if(e.target.dataset.a)sel=e.target.dataset.a});$('grid').addEventListener('input',e=>{if(e.target.dataset?.a)e.target.dataset.typed=1});
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.dataset.a){e.preventDefault();const[r,c]=unref(e.target.dataset.a);e.target.blur();$('grid').querySelector(`[data-a="${ref(r+1,c)}"]`)?.focus()}});
-$('grid').addEventListener('focusout',e=>{const a=e.target.dataset?.a,t=T();if(!a||!t||ctl)return;const[r,c]=unref(a);if(!t.rows[r])return;const s=e.target.textContent.trim();if(s===show(value(t,r,c)))return;
+$('grid').addEventListener('focusout',e=>{const a=e.target.dataset?.a,t=T();if(!a||!t||ctl)return;const[r,c]=unref(a);if(!t.rows[r])return;const s=e.target.textContent.trim();if(s===show(value(t,r,c))){if(e.target.dataset.typed&&t.u[a]){keep();delete t.u[a];draw()}return}
   keep();delete t.f[a];delete t.u[a];const n=latin(s).replace('٫','.'),d=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(n),was=t.rows[r].c[c];
   const iso=d&&`${d[3]}-${d[2].padStart(2,0)}-${d[1].padStart(2,0)}`;
   t.rows[r].c[c]=!s?null:/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(n)&&!(typeof was==='string'&&/^\+?\d+$/.test(was))?+n:iso&&typeof was==='object'&&was&&new Date(iso+'T00:00:00Z').getUTCDate()===+d[1]?{d:iso}:s;
