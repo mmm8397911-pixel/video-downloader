@@ -87,12 +87,30 @@ html body .mbrand{background:none!important;box-shadow:none!important}
 html body .mbrand span{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,120,.35)!important;box-shadow:0 8px 18px -10px rgba(47,155,230,.9)!important}
 html body .mbrand b{background:none!important;color:#fff!important;padding:0!important}html body .brand b{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;padding:0 12px!important;border-radius:999px}
 html body .mk-top span:nth-child(2){background:#c9d4e8!important}
+
+/* الزراير التلاتة ثابتة فوق في كل الصفحات */
+.tbar{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;flex-wrap:nowrap}
+.tb{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;min-height:56px;border-radius:16px;text-decoration:none;color:#1F3B73;background:linear-gradient(180deg,#fff,#eef4fb);border:1px solid #dfe8f3;box-shadow:0 6px 14px -10px rgba(31,59,115,.5),inset 0 2px 0 #fff;transition:transform .12s}
+.tb:hover{transform:translateY(-2px)}
+.tb.on{border-color:#2f9be6;box-shadow:0 0 0 2px #2f9be6 inset,0 6px 14px -10px rgba(31,59,115,.5)}
+.tb-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -3px 6px rgba(47,155,230,.25)}
+.tb-i svg{width:28px;height:28px}
+.tb b{font:800 15px "Cairo","Segoe UI",Tahoma,sans-serif;white-space:nowrap}
+.tb-about{color:#6b7a95;text-decoration:none;font:600 14px "Cairo",Tahoma,sans-serif;padding:6px 10px}
+@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}.tb-about{flex-basis:100%;text-align:center;padding:0;font-size:12px}}
+
+@media(max-width:760px){.mbar-in{gap:6px!important;padding:6px 10px!important}.mbrand span{font-size:16px!important;padding:2px 14px!important}.mlogo img{width:34px!important;height:34px!important}.tb-about{display:none}.tbar{flex-wrap:nowrap!important}}
+
+/* شريط «مجاني» فوق خالص */
+.fstrip{text-align:center;font:700 13px "Cairo","Segoe UI",Tahoma,sans-serif;color:#1F3B73;background:linear-gradient(90deg,#eaf4fd,#f3f8fe,#eaf4fd);padding:4px 10px;border-bottom:1px solid #e1e8f2}
+.fstrip .ms{font-size:16px;vertical-align:-3px;color:#2f9be6}
+@media(max-width:760px){.fstrip .fs-x{display:none}}
 </style>
 </head>
 <body>
-<header class="mbar"><div class="mbar-in">
+<header class="mbar"><div class="fstrip"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg> مجاني 100% • بدون إعلانات<span class="fs-x"> • بدون تسجيل • بدون اشتراك</span></div><div class="mbar-in">
   <a class="mbrand" href="../"><span>برامج <b>مبروك</b></span></a>
-  <nav class="mlinks"><a href="../">تنزيل الفيديوهات</a><a href="../tool/">محوّل الملفات</a><a href="../about/" class="on">حول</a></nav>
+  <nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="28" rx="6" fill="#1F3B73"/><path d="M19 15v14l12-7z" fill="#fff"/><circle cx="37" cy="36" r="9" fill="#06B025" stroke="#fff" stroke-width="2"/><path d="M37 31v8m0 0l-3-3m3 3l3-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 20 26)"><rect x="8" y="10" width="20" height="26" rx="3" fill="#185ABD"/><text x="18" y="28" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">W</text></g><g transform="rotate(10 30 26)"><rect x="22" y="12" width="20" height="26" rx="3" fill="#107C41"/><text x="32" y="30" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">X</text></g><rect x="14" y="16" width="20" height="26" rx="3" fill="#E53935"/><text x="24" y="33" text-anchor="middle" font-family="Arial" font-weight="900" font-size="8" fill="#fff">PDF</text></svg></span><b>محوّل الملفات</b></a><a class="tb" href="https://github.com/mmm8397911-pixel/video-downloader/releases/latest/download/Mabrouk-Setup.exe"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="26" rx="4" fill="#1F3B73"/><rect x="9" y="13" width="30" height="18" rx="2" fill="#bfe3fa"/><path d="M24 15v11m0 0l-4-4m4 4l4-4" fill="none" stroke="#06B025" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 39h14" stroke="#1F3B73" stroke-width="4" stroke-linecap="round"/></svg></span><b>برنامج الويندوز</b></a><a class="tb on" href="../about/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#1F3B73"/><circle cx="24" cy="15" r="3" fill="#fff"/><rect x="21" y="21" width="6" height="14" rx="3" fill="#fff"/></svg></span><b>حول</b></a></nav>
   <a class="mlogo" href="../"><img src="../icon.png" alt="برامج مبروك"></a>
 </div></header>
 

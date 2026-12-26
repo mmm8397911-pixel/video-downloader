@@ -49,7 +49,48 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .stage{position:relative;container-type:inline-size;overflow:hidden;box-shadow:0 0 0 1px #0002}.stage [contenteditable]{overflow-wrap:normal}
 .kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.kinds button{flex-direction:column;gap:4px;padding:14px 8px;border-color:var(--line);background:var(--bg);color:var(--ink);text-align:center}.kinds b{font:700 18px Alexandria,Tahoma,sans-serif}.kinds span{font-size:13px;font-weight:400;color:var(--mut);line-height:1.5}.kinds [aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 2px var(--act)}@media(max-width:480px){.kinds{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.kinds b{font-size:15px}.kinds span{font-size:12px}}
 #dbox{margin-top:14px;background:#ffe94d;color:#111;padding:10px 14px;border-radius:6px;justify-content:space-between}#dbox button{border-color:#111;color:#111;min-height:40px}#dbox.off{background:none;color:var(--mut);padding:0}#dbox.off button{border-color:var(--act);color:var(--act)}::highlight(doubt){background-color:#ffe94d;color:#111}.gapcell{position:absolute;background:#ffe94d80;box-shadow:inset 0 0 0 2px #e0b400;pointer-events:none}
-</style></head><body>
+</style><style>
+.mb-wrap{position:sticky;top:0;z-index:50}.mb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(5vw,16px);background:#fff;border-bottom:1px solid #e1e6ef}
+.mb-brand{font:800 18px "Cairo",Tahoma,sans-serif;color:#fff;text-decoration:none;background:linear-gradient(135deg,#4fb3ec,#2f9be6);padding:4px 16px;border-radius:999px;box-shadow:0 8px 18px -10px rgba(47,155,230,.9)}
+.mb-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:#1F3B73;color:#fff;text-decoration:none;font:700 15px "Cairo",Tahoma,sans-serif}
+.mb-back:hover{background:#2A4A8C}
+
+/* الزراير التلاتة ثابتة فوق في كل الصفحات */
+.tbar{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;flex-wrap:nowrap}
+.tb{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;min-height:56px;border-radius:16px;text-decoration:none;color:#1F3B73;background:linear-gradient(180deg,#fff,#eef4fb);border:1px solid #dfe8f3;box-shadow:0 6px 14px -10px rgba(31,59,115,.5),inset 0 2px 0 #fff;transition:transform .12s}
+.tb:hover{transform:translateY(-2px)}
+.tb.on{border-color:#2f9be6;box-shadow:0 0 0 2px #2f9be6 inset,0 6px 14px -10px rgba(31,59,115,.5)}
+.tb-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -3px 6px rgba(47,155,230,.25)}
+.tb-i svg{width:28px;height:28px}
+.tb b{font:800 15px "Cairo","Segoe UI",Tahoma,sans-serif;white-space:nowrap}
+.tb-about{color:#6b7a95;text-decoration:none;font:600 14px "Cairo",Tahoma,sans-serif;padding:6px 10px}
+@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}.tb-about{flex-basis:100%;text-align:center;padding:0;font-size:12px}}
+@media(max-width:760px){.mb-top{flex-direction:column;align-items:stretch}.mb-brand{align-self:flex-start}}
+/* نفس شكل موقع برامج مبروك: خلفية فاتحة، كحلي وسماوي، خط Cairo */
+:root{--act:#1F3B73!important;--line:#c9d4e8!important;--zone:#f1f5fb!important}
+body{font-family:"Cairo","Segoe UI",Tahoma,sans-serif!important;background:#f7f9fd!important}
+h1,h2,h3,.kinds b{font-family:"Cairo","Segoe UI",Tahoma,sans-serif!important}
+header.band{background:linear-gradient(180deg,#eaf4fd,#f7f9fd)!important;color:#1F3B73!important}
+header.band p,header.band span{color:#41507a!important}
+header .drop{border-color:#b9cbe3!important;background:#fff}
+header .drop.on{background:#eaf4fd!important}
+header .pick{background:#1F3B73!important;color:#fff!important;border-color:#1F3B73!important;border-radius:999px!important}
+button,.pick{border-radius:999px!important}
+button.main,#save{background:#06B025!important;border-color:#06B025!important;color:#fff!important}
+#inst{border-color:#1F3B73!important;color:#1F3B73!important}
+.mb-top .tb-about{display:inline}
+@media(max-width:760px){.mb-top{padding:6px 10px!important;gap:6px!important}.mb-brand{font-size:16px!important;padding:2px 14px!important}.mb-top .tb-about{display:none}.tbar{flex-wrap:nowrap!important}}
+
+
+/* شريط «مجاني» فوق خالص */
+.fstrip{text-align:center;font:700 13px "Cairo","Segoe UI",Tahoma,sans-serif;color:#1F3B73;background:linear-gradient(90deg,#eaf4fd,#f3f8fe,#eaf4fd);padding:4px 10px;border-bottom:1px solid #e1e8f2}
+.fstrip .ms{font-size:16px;vertical-align:-3px;color:#2f9be6}
+@media(max-width:760px){.fstrip .fs-x{display:none}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head><body>
+<div class="mb-wrap"><div class="fstrip"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg> مجاني 100% • بدون إعلانات<span class="fs-x"> • بدون تسجيل • بدون اشتراك</span></div><div class="mb-top"><a class="mb-brand" href="../">برامج مبروك</a><nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="28" rx="6" fill="#1F3B73"/><path d="M19 15v14l12-7z" fill="#fff"/><circle cx="37" cy="36" r="9" fill="#06B025" stroke="#fff" stroke-width="2"/><path d="M37 31v8m0 0l-3-3m3 3l3-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb on" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 20 26)"><rect x="8" y="10" width="20" height="26" rx="3" fill="#185ABD"/><text x="18" y="28" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">W</text></g><g transform="rotate(10 30 26)"><rect x="22" y="12" width="20" height="26" rx="3" fill="#107C41"/><text x="32" y="30" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">X</text></g><rect x="14" y="16" width="20" height="26" rx="3" fill="#E53935"/><text x="24" y="33" text-anchor="middle" font-family="Arial" font-weight="900" font-size="8" fill="#fff">PDF</text></svg></span><b>محوّل الملفات</b></a><a class="tb" href="https://github.com/mmm8397911-pixel/video-downloader/releases/latest/download/Mabrouk-Setup.exe"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="26" rx="4" fill="#1F3B73"/><rect x="9" y="13" width="30" height="18" rx="2" fill="#bfe3fa"/><path d="M24 15v11m0 0l-4-4m4 4l4-4" fill="none" stroke="#06B025" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 39h14" stroke="#1F3B73" stroke-width="4" stroke-linecap="round"/></svg></span><b>برنامج الويندوز</b></a><a class="tb" href="../about/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#1F3B73"/><circle cx="24" cy="15" r="3" fill="#fff"/><rect x="21" y="21" width="6" height="14" rx="3" fill="#fff"/></svg></span><b>حول</b></a></nav></div></div>
+
 <header class="band"><div class="in"><div>
 <h1>محوّل الملفات</h1>
 <p>ارفع صورة أو تصميم أو PDF، وخد ملف Word بنفس الشكل والألوان والمقاس، أو جداول Excel أو PDF. التحليل بيظهر هنا بس ومش بينزل في الملف.</p>
