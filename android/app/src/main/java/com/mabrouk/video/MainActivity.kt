@@ -568,7 +568,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.share).apply { textSize = 13f }
         findViewById<MaterialButton>(R.id.download).apply {
             text = ""; icon = ContextCompat.getDrawable(context, android.R.drawable.stat_sys_download_done)
-            iconTint = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.navy))
+            // لون التنزيل الطبيعي: أخضر، والأيقونة بيضا
+            backgroundTintList = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, R.color.progress_green))
+            iconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
             iconSize = (40 * dp).toInt(); iconPadding = 0; iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             cornerRadius = (44 * dp).toInt(); elevation = 6 * dp
             strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE); strokeWidth = (4 * dp).toInt()
