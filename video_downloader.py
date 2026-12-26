@@ -662,24 +662,26 @@ def run_cli(argv):
 # ------------------------------------------------------------------ GUI
 # ألوان التصميم (ثيم داكن)
 C = {
-    "bg": "#f8f6f1",       # كريمي هادي
+    "bg": "#f4f7fc",       # خلفية فاتحة (هوية مبروك)
     "card": "#ffffff",
     "card2": "#eef2f8",
     "border": "#e1e6ef",
-    "text": "#1c2a4a",
-    "muted": "#5b6788",
-    "accent": "#1f4b99",   # كحلي مزرق
-    "accent_h": "#2a5cb3",
-    "sky": "#0ea5e9",      # سماوي (زرار التحديث)
-    "sky_h": "#0284c7",
+    "text": "#22324f",
+    "muted": "#6b7a95",
+    "accent": "#1f3b73",   # كحلي مبروك
+    "accent_h": "#2a4a8c",
+    "sky": "#e6b422",      # دهبي مبروك (زرار التحديث)
+    "sky_h": "#c99a12",
+    "dl": "#06b025",       # أخضر التنزيل
+    "dl_h": "#05961f",
     "wa": "#25d366",       # أخضر واتساب
     "wa_h": "#1ebe5b",
     "ghost": "#eceff5",
     "ghost_h": "#e0e5ee",
-    "gold": "#1c3570",     # عناوين كحلي
-    "ok": "#1a9e6a",
+    "gold": "#1f3b73",     # عناوين كحلي
+    "ok": "#16794a",
     "warn": "#c77d12",
-    "err": "#d64545",
+    "err": "#c0392b",
 }
 
 
@@ -731,18 +733,20 @@ def run_gui():
         if kind is None and bg == C["accent"]:
             kind = "primary"
         if kind == "primary":
-            on_bg, on_fg, hov, off_bg, off_fg = C["accent"], "white", C["accent_h"], "#d6d1e3", "white"
+            on_bg, on_fg, hov, off_bg, off_fg = C["accent"], "white", C["accent_h"], "#c9d2e3", "white"
         elif kind == "sky":
-            on_bg, on_fg, hov, off_bg, off_fg = C["sky"], "white", C["sky_h"], "#bfe6f7", "white"
+            on_bg, on_fg, hov, off_bg, off_fg = C["sky"], C["accent"], C["sky_h"], "#f3e2a6", "white"
+        elif kind == "dl":
+            on_bg, on_fg, hov, off_bg, off_fg = C["dl"], "white", C["dl_h"], "#b9e6c3", "white"
         elif kind == "wa":
             on_bg, on_fg, hov, off_bg, off_fg = C["wa"], "white", C["wa_h"], "#cfe9da", "white"
         elif kind == "ghost":
-            on_bg, on_fg, hov, off_bg, off_fg = C["ghost"], C["text"], C["ghost_h"], C["ghost"], "#b3adc4"
+            on_bg, on_fg, hov, off_bg, off_fg = C["ghost"], C["text"], C["ghost_h"], C["ghost"], "#b8c2d6"
         else:
-            on_bg, on_fg, hov, off_bg, off_fg = "#ffffff", C["accent"], C["card2"], "#ffffff", "#bdb5d2"
+            on_bg, on_fg, hov, off_bg, off_fg = "#ffffff", C["accent"], C["card2"], "#ffffff", "#b8c2d6"
         filled = kind is not None
         b = tk.Label(parent, text=text, bg=on_bg, fg=on_fg, cursor="hand2",
-                     font=F(size, "bold" if (bold or kind in ("primary", "wa")) else "normal"), padx=padx, pady=pady,
+                     font=F(size, "bold" if (bold or kind in ("primary", "wa", "dl", "sky")) else "normal"), padx=padx, pady=pady,
                      highlightthickness=0 if filled else 1, highlightbackground=C["border"])
         if image is not None:
             b.configure(image=image, compound="right")
@@ -940,8 +944,7 @@ def run_gui():
     # ---------- زر التنزيل ----------
     actions = tk.Frame(body, bg=C["bg"])
     actions.pack(fill="x")
-    dl_btn = flat_btn(actions, "⬇   تنزيل", lambda: start(), bg=C["accent"], fg="white",
-                      hover=C["accent_h"], size=14, bold=True, pady=9)
+    dl_btn = flat_btn(actions, "⬇   نزّل", lambda: start(), kind="dl", size=14, bold=True, pady=9)
     dl_btn.pack(side="right", fill="x", expand=True)
     cancel_btn = flat_btn(actions, "■  إيقاف", lambda: cancel(), size=12, pady=9, padx=20)
     cancel_btn.pack(side="left", padx=(0, 8))
@@ -1568,7 +1571,7 @@ def run_gui():
     # ---------- التحديث التلقائي: شريط صغير فوق ----------
     upd = {"path": None}
     # شريط كحلي فوق: أيقونة + «تحديث جديد من مبروك» + شريط بيتملا، ولما يخلص زرار سماوي
-    UB = "#1c3570"
+    UB = "#1f3b73"
     ubar = tk.Frame(root, bg=UB, padx=18, pady=9)
     try:
         ub_img = tk.PhotoImage(file=resource("assets/icon-48.png")).subsample(1)
