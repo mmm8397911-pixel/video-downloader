@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.open).setOnClickListener { openResult() }
         findViewById<MaterialButton>(R.id.share).setOnClickListener { shareResult() }
-        updateEngine.setOnClickListener { updateEngineNow(manual = true) }
+        updateEngine.setOnClickListener { Updater.check(this, lifecycleScope, manual = true) { updateEngineNow(manual = true) } }
         findViewById<MaterialButton>(R.id.myVideos).setOnClickListener { showMyFiles() }
 
         handleShare(intent)
@@ -407,7 +407,7 @@ class MainActivity : AppCompatActivity() {
         showMyFiles(asked = true)
     }
 
-    override fun onResume() { super.onResume(); refreshInline() }
+    override fun onResume() { super.onResume(); refreshInline(); Updater.check(this, lifecycleScope) }
 
     // لو الإذن اترفض (أو اتدّى لبعض الفيديوهات بس): نطلبه تاني، ولو أندرويد مش هيسأل تاني نفتح إعدادات التطبيق
     private fun askReadAgain() {

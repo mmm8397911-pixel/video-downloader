@@ -21,7 +21,7 @@ import java.net.URL
 // التحديث من الموقع: زي برنامج الكمبيوتر، أي نسخة جديدة بتظهرلك جوه التطبيق
 object Updater {
     private const val BASE = "https://github.com/mmm8397911-pixel/video-downloader/releases/download/android/"
-    private var asked = false
+    private var lastCheck = 0L
 
     private fun currentCode(a: Activity): Long {
         val pi = a.packageManager.getPackageInfo(a.packageName, 0)
@@ -41,13 +41,15 @@ object Updater {
     }
 
     fun check(a: Activity, scope: CoroutineScope, manual: Boolean = false, onNone: (() -> Unit)? = null) {
-        if (asked && !manual) return
-        asked = true
+        // أوتوماتيك: مرة كل 10 دقايق بالكتير (عشان لو التطبيق فضل مفتوح في الخلفية يبان التحديث برضه)
+        val now = System.currentTimeMillis()
+        if (!manual && now - lastCheck < 10 * 60 * 1000L) return
+        lastCheck = now
         scope.launch {
             val info = withContext(Dispatchers.IO) {
                 try { JSONObject(open(BASE + "version.json?t=" + System.currentTimeMillis()).inputStream.bufferedReader().readText()) }
                 catch (e: Exception) { null }
-            } ?: return@launch
+            } ?: run { onNone?.invoke(); return@launch }
             val code = info.optLong("code", 0)
             val name = info.optString("name", "")
             if (code <= currentCode(a)) { onNone?.invoke(); return@launch }
@@ -69,7 +71,7 @@ object Updater {
                 .setMessage("عشان التطبيق يقدر يحدّث نفسه، فعّل «السماح من هذا المصدر» في الشاشة الجاية، وارجع دوس «حدّث» تاني.")
                 .setPositiveButton("تمام") { _, _ ->
                     a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName)))
-                    asked = false
+                    lastCheck = 0L
                 }
                 .show()
             return
