@@ -200,6 +200,7 @@ html body .tbar{transform:none!important}
 @media(max-width:760px){html body .mb-top,html body .mbar-in{padding:6px 8px!important}}
 </style>
 <style>
+#hint::placeholder{color:#2f7fc4;font-weight:700;opacity:1}
 /* زراير صفحة الإكسل: شكل شيك بأيقونات */
 main,main button,main select,main input{font-family:"Cairo","Segoe UI",Tahoma,sans-serif!important}
 main button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px!important;border:1.5px solid #cfdbea!important;background:#fff!important;color:#1F3B73!important;font-weight:700;box-shadow:0 2px 6px -3px rgba(31,59,115,.35);transition:transform .12s,box-shadow .12s,border-color .12s}
@@ -225,8 +226,8 @@ main select:focus,main input:focus{border-color:#2f9be6!important;outline:3px so
 </header>
 <main>
 <div class="bar">
-<button id="add">إضافة ملفات</button><button id="paste" type="button">📋 لصق صورة</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
-<label class="wide" for="hint">اسم الملف (اختياري)<input id="hint" placeholder="مثلًا: كشف حضور ديسمبر"></label>
+<button id="add">إضافة ملفات</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
+<label class="wide" for="hint">اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق الصورة هنا (Ctrl+V)… أو اكتب اسم الملف"></label>
 <label for="nums">الأرقام<select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label>
 <label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
 <button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
@@ -664,7 +665,7 @@ $('rowadd').onclick=()=>rows(true);$('rowdel').onclick=()=>rows(false);
 $('undo').onclick=()=>{const s=undo.pop();if(s)for(const[i,t]of JSON.parse(s)){const p=pages.find(p=>p.id===i);if(p)p.tables=t}draw()};
 $('add').onclick=()=>$('file').click();
   const pasted=list=>{const f=list.filter(x=>x&&/^image\//.test(x.type)).map((x,i)=>new File([x],'صورة ملصقة'+(i?' '+(i+1):'')+'.'+((x.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:x.type}));if(f.length)load(f);return f.length};
-  $('paste').onclick=async()=>{try{const it=await navigator.clipboard.read(),fs=[];for(const c of it){const t=c.types.find(t=>t.startsWith('image/'));if(t)fs.push(await c.getType(t))}if(!pasted(fs))say('مفيش صورة منسوخة. انسخ الصورة الأول (كوبي) وبعدين دوس «لصق صورة».')}catch{say('دوس Ctrl+V عشان تلزق الصورة، أو استخدم «إضافة ملفات».')}};$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await load(f)};
+  if($('paste'))$('paste').onclick=async()=>{try{const it=await navigator.clipboard.read(),fs=[];for(const c of it){const t=c.types.find(t=>t.startsWith('image/'));if(t)fs.push(await c.getType(t))}if(!pasted(fs))say('مفيش صورة منسوخة. انسخ الصورة الأول (كوبي) وبعدين دوس «لصق صورة».')}catch{say('دوس Ctrl+V عشان تلزق الصورة، أو استخدم «إضافة ملفات».')}};$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await load(f)};
 $('go').onclick=run;$('stop').onclick=()=>ctl?.abort();$('save').onclick=save;
 $('zoom').onclick=()=>{$('zoom').lastChild.textContent=$('src').classList.toggle('zoom')?'تصغير':'تكبير'};
 $('rot').onclick=()=>{const p=pages[cur],s=p.canvas,c=canvas(s.height,s.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);p.canvas=c;draw()};
