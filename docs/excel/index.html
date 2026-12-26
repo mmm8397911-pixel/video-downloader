@@ -186,10 +186,10 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-b
 #status.count .n{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 #status.count .n small{font-size:18px;font-weight:800;opacity:.75}
 #status.count .w{display:grid;gap:5px}
-#status.count i{display:block;width:160px;height:10px;border-radius:99px;background:#f8d0cc;overflow:hidden}
-#status.count i b{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#ef5350,#c62828);border-radius:99px;transition:width .25s}
+#status.count i{display:block;width:160px;height:10px;border-radius:99px;background:#d9f2e0;overflow:hidden}
+#status.count i b{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#43c463,#1b8a3a);border-radius:99px;transition:width .25s}
 #status.count .n{color:#c62828}#status.count .g{font-size:30px;font-weight:900;color:#1b8a3a;font-variant-numeric:tabular-nums}#status.count .g small{font-size:16px;font-weight:800}
-#status.count .pc{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+#status.count .pc{font-size:22px;font-weight:900;color:#1b8a3a;font-variant-numeric:tabular-nums}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <style>
@@ -227,7 +227,7 @@ main select:focus,main input:focus{border-color:#2f9be6!important;outline:3px so
 <main>
 <div class="bar">
 <button id="add">إضافة ملفات</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
-<label class="wide" for="hint">اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق الصورة هنا (Ctrl+V)… أو اكتب اسم الملف"></label>
+<label class="wide" for="hint">اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق هنا"></label>
 <label for="nums">الأرقام<select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label>
 <label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
 <button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
