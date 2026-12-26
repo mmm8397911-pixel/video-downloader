@@ -1,5 +1,5 @@
 // يخلي الأداة تتثبّت كبرنامج وتفتح من غير نت، ويشغّل القراءة على كل أنوية الجهاز (أسرع)
-const C="mabrouk-tool-v4";
+const C="mabrouk-tool-v5";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 const iso=r=>{if(!r||r.status===0)return r;const h=new Headers(r.headers);h.set("Cross-Origin-Embedder-Policy","credentialless");h.set("Cross-Origin-Opener-Policy","same-origin");return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})};
