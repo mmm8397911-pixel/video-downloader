@@ -44,14 +44,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- أيقونة الأرنب: بتشتغل بس في نسخة سوسو (لما الصورة تكون محفوظة على الموبايل) -->
+        <!-- اسم «مبروك سوسو»: بيشتغل بس في نسخة سوسو (الأرنب جوه التطبيق بس، وبره صورة محمد) -->
         <activity-alias
             android:name=".KidLauncher"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_kid"
-            android:roundIcon="@mipmap/ic_kid"
-            android:label="مبروك 🐰 سوسو"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:label="مبروك سوسو"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

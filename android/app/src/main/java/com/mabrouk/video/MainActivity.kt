@@ -343,7 +343,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) { }
         }
         if (isKid() && !prefs.getBoolean("kidIcon", false)) {
-            // أيقونة الأرنب واسم «مبروك 🐰 سوسو» على الشاشة
+            // اسم «مبروك سوسو» في قايمة التطبيقات
             val pm = packageManager
             pm.setComponentEnabledSetting(android.content.ComponentName(this, "com.mabrouk.video.KidLauncher"),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
@@ -351,7 +351,7 @@ class MainActivity : AppCompatActivity() {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
             prefs.edit().putBoolean("kidIcon", true).apply()
         }
-        if (isKid() && !prefs.getBoolean("kidShortcut", false)) pinPhotoShortcut()
+        if (isKid()) pinPhotoShortcut()
     }
 
     // أيقونة بصورتك على الشاشة الرئيسية — معمولة من الصورة اللي على الموبايل،
@@ -359,7 +359,11 @@ class MainActivity : AppCompatActivity() {
     private fun pinPhotoShortcut() {
         if (Build.VERSION.SDK_INT < 26 || !ownerFile.exists()) return
         val sm = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
-        if (!sm.isRequestPinShortcutSupported) return
+        val pinned = try { sm.pinnedShortcuts.any { it.id == "soso-photo" } } catch (e: Exception) { false }
+        val lastAsk = prefs.getLong("kidShortcutAsk", 0L)
+        val now = System.currentTimeMillis()
+        // لو الأيقونة موجودة: نحدّث اسمها بس. لو مش موجودة: نعرض إضافتها (مرة في اليوم بالكتير)
+        if (!pinned && (now - lastAsk < 24 * 3600 * 1000L || !sm.isRequestPinShortcutSupported)) return
         val src = android.graphics.BitmapFactory.decodeFile(ownerFile.absolutePath) ?: return
         // أيقونة متكيّفة: الصورة في النص بهامش عشان ماتتقصش
         val size = 432; val inner = 288
@@ -376,11 +380,14 @@ class MainActivity : AppCompatActivity() {
         c.drawCircle(cx, cy, r + 6, white); c.drawCircle(cx, cy, r, gold)
         c.drawPath(android.graphics.Path().apply { moveTo(cx - r * 0.32f, cy - r * 0.45f); lineTo(cx + r * 0.5f, cy); lineTo(cx - r * 0.32f, cy + r * 0.45f); close() }, navy)
         val info = android.content.pm.ShortcutInfo.Builder(this, "soso-photo")
-            .setShortLabel("مبروك 🐰 سوسو")
+            .setShortLabel("مبروك سوسو")
             .setIcon(android.graphics.drawable.Icon.createWithAdaptiveBitmap(bmp))
             .setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
             .build()
-        try { if (sm.requestPinShortcut(info, null)) prefs.edit().putBoolean("kidShortcut", true).apply() } catch (e: Exception) { }
+        try {
+            if (pinned) sm.updateShortcuts(listOf(info))
+            else { prefs.edit().putLong("kidShortcutAsk", now).apply(); sm.requestPinShortcut(info, null) }
+        } catch (e: Exception) { }
     }
 
     private fun showOwnerPhoto() {
@@ -488,7 +495,7 @@ class MainActivity : AppCompatActivity() {
         val box = findViewById<android.widget.LinearLayout>(R.id.inlineVideos)
         val title = findViewById<android.widget.TextView>(R.id.inlineTitle)
         val items = queryItems()
-        title.visibility = View.VISIBLE
+        findViewById<View>(R.id.inlineBox).visibility = View.VISIBLE
         if (!canRead()) {
             // من غير الإذن مش بيبان غير اللي نزل من التطبيق ده بس
             title.text = "🔓 دوسي هنا عشان كل الفيديوهات تظهر"
