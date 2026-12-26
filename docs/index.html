@@ -446,6 +446,14 @@ h2{font-size:clamp(24px,3vw,32px)!important;line-height:1.3!important;font-weigh
 /* الموبايل: القايمة اللي فوق تبان كلها (سطرين) بدل ما تتقص */
 @media(max-width:760px){.mlinks{flex-wrap:wrap;justify-content:center;overflow:visible!important;row-gap:4px}.mlinks a{padding:6px 11px!important;font-size:14px!important}}
 small{font-size:13px}
+/* الكروت زي متاجر البرامج (Google Play / Microsoft Store): أيقونة كبيرة مربعة مدوّرة، الاسم جنبها، وزرار «تثبيت» صغير على الطرف */
+.appc-h{display:flex!important;align-items:center;gap:14px;flex-wrap:wrap}
+.appc-h>div{flex:1;min-width:0}
+.appc-h b{font-size:22px!important}
+.ai{width:64px!important;height:64px!important;border-radius:16px!important;box-shadow:0 6px 14px -6px rgba(31,59,115,.55)}
+.ai .ms{font-size:36px!important}
+.appc .store-btn{align-self:center!important;margin:0!important;flex:none;min-height:40px!important;padding:0 20px!important;font-size:15px!important}
+@media(max-width:480px){.appc .store-btn{margin-inline-start:78px!important}}
 /* مسافات منتظمة بين الأقسام */
 .hero{padding-bottom:24px!important}
 section{padding-top:40px!important;padding-bottom:40px!important}
@@ -478,10 +486,9 @@ section{padding-top:40px!important;padding-bottom:40px!important}
           <div class="mk-a4"><span class="mk-pdf">PDF</span><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><small>جاهز للطباعة <span class="ms" aria-hidden="true">check_circle</span></small></div>
         </div>
         <div class="appc-b">
-          <div class="appc-h"><span class="ai a-pdf"><span class="ms" aria-hidden="true">description</span></span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div></div>
+          <div class="appc-h"><span class="ai a-pdf"><span class="ms" aria-hidden="true">description</span></span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div><a class="btn btn-main store-btn" href="pdf/">افتح البرنامج</a></div>
           <p>صوّر الورق بالموبايل، وهو يقصّه ويعدّله ويطلعه PDF جاهز للطباعة. وفيه وضع <b>البطاقة الشخصية</b> على A4، وإرسال على <b>واتساب</b>.</p>
           <div class="ok"><span class="ms" aria-hidden="true">check_circle</span> شغال على الموبايل والآيفون واللاب، من غير تسطيب</div>
-          <a class="btn btn-main" href="pdf/">افتح البرنامج</a>
           <span class="hint"><span class="ms" aria-hidden="true">lightbulb</span> تقدر تثبّته كتطبيق: من قايمة المتصفح اختار «تثبيت» أو «إضافة للشاشة الرئيسية»</span>
         </div>
       </div>
@@ -496,10 +503,9 @@ section{padding-top:40px!important;padding-bottom:40px!important}
           </form>
         </div>
         <div class="appc-b">
-          <div class="appc-h"><span class="ai a-vid"><span class="ms" aria-hidden="true">download</span></span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
+          <div class="appc-h"><span class="ai a-vid"><span class="ms" aria-hidden="true">download</span></span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div><a class="btn btn-main store-btn dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a></div>
           <p>نزّل فيديو، أو قائمة تشغيل كاملة، بأي جودة لحد أعلى جودة، أو الصوت بس MP3. ومتأمّن ضد المواقع غير اللائقة.</p>
           <div class="ok"><span class="ms" aria-hidden="true">school</span> آمن للطلاب: بيرفض المحتوى غير اللائق • لويندوز 10 / 11</div>
-          <a class="btn btn-main dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a>
           <span class="hint"><span class="ms" aria-hidden="true">lightbulb</span> على أجهزة الشغل ممكن برنامج الحماية يمنعه، نزّله على جهاز البيت</span>
         </div>
       </div>
