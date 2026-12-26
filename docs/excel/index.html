@@ -189,7 +189,13 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-b
 #status.count i{display:block;width:160px;height:10px;border-radius:99px;background:#d9f2e0;overflow:hidden}
 #status.count i b{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#43c463,#1b8a3a);border-radius:99px;transition:width .25s}
 #status.count .n{color:#c62828}#status.count .g{font-size:30px;font-weight:900;color:#1b8a3a;font-variant-numeric:tabular-nums}#status.count .g small{font-size:16px;font-weight:800}
-#status.count .pc{font-size:22px;font-weight:900;color:#1b8a3a;font-variant-numeric:tabular-nums}
+#status.count .tt{color:#1F3B73;font-size:20px;font-weight:900}
+#status.count .lb{color:#7a4b00;font-weight:800}
+#status.done{background:#e9f8ef!important;border-color:#9fdcb3!important;box-shadow:0 4px 14px -6px rgba(27,138,58,.6)!important}
+#status.done::before{display:none}
+#status.done .ok{width:30px;height:30px;border-radius:50%;background:#1b8a3a;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900}
+#status.done .lb{color:#14532d}
+#status.count .pc{font-size:22px;font-weight:900;color:#e67e00!important;font-variant-numeric:tabular-nums}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <style>
@@ -734,12 +740,19 @@ t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect(
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
 <script>
-(function(){const st=document.getElementById('status');let busy=false;
+(function(){const st=document.getElementById('status');let busy=false,last=0;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const bar=p=>{const i=E('i'),b=E('b');b.style.setProperty('--p',p+'%');i.append(b);return i};
 new MutationObserver(()=>{if(busy)return;const t=st.textContent,m=/(\d+)\s*من\s*(\d+)\s*(\S+)/.exec(t);
-  if(m&&/اتقرا/.test(t)&&!st.querySelector('.n')){busy=true;const p=Math.min(100,Math.round(m[1]/m[2]*100));st.classList.add('count');st.textContent='';
-    const n=E('span','n');n.append(E('small','','اتقرا '),m[1]);const g=E('span','g');g.append(E('small','','باقي '),String(m[2]-m[1]));const w=E('span','w');w.append(E('span','','من '+m[2]+' '+m[3].replace(/…$/,'')+'… استنى شوية'));const i=E('i'),b=E('b');b.style.setProperty('--p',p+'%');i.append(b);w.append(i);
-    st.append(n,g,w,E('span','pc',p+'%'));busy=false}}).observe(st,{childList:true,characterData:true,subtree:true})})();
+  if(m&&/اتقرا/.test(t)&&!st.querySelector('.n')){busy=true;const d=+m[1],T=+m[2],p=Math.min(100,Math.round(d/T*100));last=T;st.className='count';st.textContent='';
+    const n=E('span','n');n.append(E('small','','اتقرا '),String(d));const g=E('span','g');g.append(E('small','','باقي '),String(T-d));
+    const w=E('span','w'),l=E('span','lb');l.append('من ',E('b','tt',String(T)),' '+m[3].replace(/…$/,'')+'… استنى شوية');w.append(l,bar(p));
+    st.append(n,g,w,E('span','pc',p+'%'));busy=false}
+  else if(/^التحويل خلص/.test(t)&&last&&!st.querySelector('.ok')){busy=true;const T=last;st.className='count done';st.textContent='';
+    const ok=E('span','ok','✔');const n=E('span','g');n.append(E('small','','اتقرا '),String(T));
+    const w=E('span','w'),l=E('span','lb');l.append('خلص! من ',E('b','tt',String(T)),' خلية — راجع الأصفر واحفظ');w.append(l,bar(100));
+    st.append(ok,n,w,E('span','pc','100%'));busy=false}
+  else if(!/^التحويل خلص/.test(t)&&!st.querySelector('.n,.ok'))last=last}).observe(st,{childList:true,characterData:true,subtree:true})})();
 </script><script>(function(){const I={"add": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"#1F3B73\"/><path d=\"M12 10v6M9 13h6\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\" fill=\"#2f9be6\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"4\" rx=\"1.5\" fill=\"#1F3B73\"/><path d=\"M8.5 11h7M8.5 14.5h7M8.5 18h4\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "go": "<path d=\"M4 12a8 8 0 0 1 13.6-5.7L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.6 5.7L4 15.4M4 20v-4.6h4.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#c62828\"/>", "save": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#fff\"/><text x=\"12\" y=\"16.3\" font-family=\"Arial\" font-weight=\"900\" font-size=\"11\" fill=\"#16A34A\" text-anchor=\"middle\">X</text><circle cx=\"18.5\" cy=\"18.5\" r=\"5\" fill=\"#1F3B73\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M18.5 15.7v5m0 0l-2-2m2 2l2-2\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "zoom": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\"/><path d=\"M15.5 15.5L21 21\" stroke=\"#1F3B73\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M10.5 7.5v6M7.5 10.5h6\" stroke=\"#2f9be6\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "rot": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M20 3.5v5h-5\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "del": "<path d=\"M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z\" fill=\"#e53935\"/><path d=\"M3.5 7h17M9 7V4.5h6V7\" stroke=\"#c62828\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>", "undo": "<path d=\"M9 7L4.5 11.5 9 16\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 11.5h9a5.5 5.5 0 0 1 0 11h-2\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "rowadd": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#16A34A\"/><path d=\"M18.5 15.2v4.6M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "rowdel": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#e53935\"/><path d=\"M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"};for(const k in I){const b=document.getElementById(k);if(!b)continue;b.textContent=b.textContent.replace('📋','').trim();b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')}})();</script><script>(function(){const bar=document.querySelector('main .bar'),top=document.querySelector('.mb-top'),home=bar&&bar.parentNode,next=bar&&bar.nextSibling;if(!bar||!top)return;
 for(const l of bar.querySelectorAll('label')){const t=l.firstChild;if(t&&t.nodeType===3&&t.textContent.trim()){const sp=document.createElement('span');sp.className='lt';sp.textContent=t.textContent;l.replaceChild(sp,t);l.title=sp.textContent}}
 const mq=matchMedia('(min-width:1250px)'),put=()=>{if(mq.matches){top.classList.add('withbar');top.appendChild(bar)}else{top.classList.remove('withbar');home.insertBefore(bar,next)}};mq.addEventListener('change',put);put()})();</script></body></html>
