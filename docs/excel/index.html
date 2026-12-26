@@ -150,6 +150,32 @@ html body .mbar,html body .mb-wrap{overflow-x:clip}
 html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
 @media(min-width:761px){html body .tbar{grid-template-columns:repeat(3,172px)!important}}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}html body .tbar .tb b{font-size:11.5px!important;white-space:normal!important;text-align:center;line-height:1.2}}
+</style>
+<style>
+/* الكمبيوتر: الصفحة كلها في الشاشة مرة واحدة من غير سكرول */
+@media(min-width:861px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+body>header,body>footer{display:none}
+.mb-wrap{margin-bottom:0!important;flex:none}
+main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-bottom:12px}
+.bar{flex-wrap:nowrap;align-items:center;gap:8px;padding:10px 0 6px;border-top:0}
+.bar label{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.bar label>*{font-size:14px}
+.bar .wide{flex:1 1 180px}.bar .wide input{flex:1;width:100%}
+.bar button,.bar select,.bar input{min-height:38px;padding:4px 12px}
+.bar .go{margin-inline-start:auto}
+#status{min-height:0;padding:0 0 4px;font-size:14px;flex:none}
+#pages{flex:none;padding:2px 2px 8px}
+.row2{display:flex;align-items:center;gap:14px;flex:none}.row2 #pages{flex:0 1 auto}.row2 #status{flex:1;padding:0}
+#pages button{padding:4px 10px;min-height:0}
+.work{flex:1;min-height:0;align-items:stretch}
+.pane{display:flex;flex-direction:column;min-height:0;padding:8px 10px}
+.head{margin-bottom:6px;flex:none}.head button{min-height:32px;padding:2px 12px;font-size:14px}
+#tabs{flex:none}
+.view{flex:1;height:auto!important;min-height:0}
+}
+@media(max-width:860px){.row2{display:block}}
 </style></head><body><div class="mb-wrap"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mb-top"><a class="mb-brand" href="../">برامج مبروك</a><nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="34" height="24" rx="5" fill="#7E57C2"/><path d="M17 14.5v11l9-5.5z" fill="#fff"/><circle cx="35" cy="34" r="10" fill="#06B025" stroke="#fff" stroke-width="2.5"/><path d="M35 28.5v9m0 0l-4-4m4 4l4-4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><rect x="1" y="12" width="15" height="20" rx="3" fill="#1E6FFF"/><text x="8.5" y="26.5" font-size="11">W</text><rect x="16.5" y="12" width="15" height="20" rx="3" fill="#16A34A"/><text x="24" y="26.5" font-size="11">X</text><rect x="32" y="12" width="15" height="20" rx="3" fill="#E53935"/><text x="39.5" y="25.5" font-size="6.2">PDF</text></g></svg></span><b>محوّل الملفات</b></a><a class="tb on" href="../excel/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#16A34A"/><path d="M8 15h32M8 25h32M8 34h32M20 15v28M30 15v28" stroke="#fff" stroke-width="1.6" opacity=".75"/><rect x="8" y="5" width="32" height="10" rx="4" fill="#0E7C3A"/><text x="24" y="13.4" font-family="Arial" font-weight="900" font-size="8.5" fill="#fff" text-anchor="middle">XLS</text></svg></span><b>صورة إلى إكسل</b></a></nav></div></div>
 <header><div><h1>صورة إلى إكسل</h1><p>ضيف صورة أو سكانر أو PDF أو Word، راجع الجدول جنب الأصل، واحفظه ملف Excel.</p></div>
 </header>
@@ -161,8 +187,7 @@ html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
 <label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
 <button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
 <button id="save" class="save">احفظ Excel</button></div>
-<div id="status" role="status"></div>
-<div id="pages"></div>
+<div class="row2"><div id="pages"></div><div id="status" role="status"></div></div>
 <div class="work">
 <section class="pane"><div class="head"><h2>الأصل</h2><button id="zoom">تكبير</button><button id="rot">لف الصورة</button><button id="del">حذف</button></div><div id="src" class="view" tabindex="0" aria-label="الصورة الأصلية"></div></section>
 <section class="pane"><div class="head"><h2>جدول Excel</h2><button id="undo">تراجع</button><button id="rowadd">صف جديد</button><button id="rowdel">حذف صف</button></div><div id="tabs"></div><div id="grid" class="view" tabindex="0" aria-label="الجدول الناتج"></div></section>
@@ -262,10 +287,11 @@ async function load(files){loading++;
   }finally{loading--;draw()}}
 /* ---------- local reading engine: find the ruled grid, then read each cell on this computer ---------- */
 const BIN={},bin=n=>BIN[n]||=fetch('m/'+n+'.gz').then(r=>{if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(b=>new Uint8Array(b)).catch(e=>{delete BIN[n];throw e});
-addEventListener('load',()=>setTimeout(()=>{bin('wasm').catch(()=>{});bin('rec').catch(()=>{})},800));
+addEventListener('load',()=>setTimeout(()=>engine().catch(()=>{}),600));
 const AR=/[\u0600-\u06ff\ufb50-\ufeff]/;
 let net=null,CH=null,DG=null;
-async function engine(){if(net)return;
+let engP=null;const engine=()=>engP||=engine0().catch(e=>{engP=null;throw e});
+async function engine0(){if(net)return;
   CH=JSON.parse($('b-chars').textContent);const d=JSON.parse($('b-digits').textContent);
   DG=d.l.map(l=>({...l,w:new Int8Array(Uint8Array.from(atob(l.w),c=>c.charCodeAt(0)).buffer)}));
   const[WB,RB]=await Promise.all([bin('wasm'),bin('rec')]);ort.env.logLevel='error';ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':URL.createObjectURL(new Blob([WB],{type:'application/wasm'}))};
@@ -374,7 +400,7 @@ function pieces(P,q,gap){const{b,w}=P,row=new Int32Array(q.h);for(let y=0;y<q.h;
     for(let x=0,f=0;x<=q.w;x++)if(x===q.w||col[x]>13||!col[x]){if(x-f>110)col.fill(0,f,x);f=x+1}
     const o=[];let s=-1,e=-1;const lim=Math.max(8,Math.min(z-a,(P.med||1e9)*1.7)*gap);
     for(let x=0;x<=q.w;x++){if(x<q.w&&col[x]){if(s<0)s=x;e=x}else if(s>=0&&(x-e>lim||x===q.w)){const k=inkBox(P,q.x+s-1,q.y+a,q.x+e+2,q.y+z);if(k)o.push(k);s=-1}}return o}).filter(l=>l.length)}
-async function readPiece(P,q){await breathe();const a=await readText(P,q,1),b=await readText(P,q,1.3),same=a.s.replace(/\s/g,'')===b.s.replace(/\s/g,''),t=a.c>=b.c?a:b;
+async function readPiece(P,q){await breathe();const a=await readText(P,q,1);if(a.c>=97&&a.s.trim())return{q,s:a.s,conf:a.c,d:digits(P,q)};const b=await readText(P,q,1.3),same=a.s.replace(/\s/g,'')===b.s.replace(/\s/g,''),t=a.c>=b.c?a:b;
   return{q,s:t.s,conf:same?Math.max(a.c,b.c)+4:Math.min(t.c,74),d:digits(P,q)}}
 // the page votes on which digits it uses, then every numeric piece is settled
 function settle(list){let ar=0,we=0;const all=list.filter(o=>o.d);
