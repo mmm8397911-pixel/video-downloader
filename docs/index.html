@@ -20,7 +20,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
 <style>
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;vertical-align:-.22em;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 1,"wght" 500}
+
   :root{
     --bg:#f3eefc; --card:#ffffff; --card2:#f1ebfd; --border:#e2d6f8;
     --text:#2b1d4f; --muted:#7d6fa3; --accent:#7b3fe4; --accent-h:#8f57f0; --ok:#1a9e6a; --gold:#c2389b;
@@ -430,10 +433,26 @@ button.wd-go svg{color:#fff}
 .upd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-inline-end:6px;animation:updPulse 1.2s infinite}
 @keyframes updIn{from{transform:translateY(-100%)}to{transform:none}}
 @keyframes updPulse{50%{opacity:.25}}
+
+/* ===== المقاسات القياسية (زي البرامج المعروفة: Material / ويندوز) ===== */
+/* الأزرار: ارتفاع 48، حبة مدوّرة، خط 16 تقيل، أيقونة جنب الكلمة */
+.btn,.btn-main,.btn-ghost,a.back,.apk-link{min-height:48px;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;padding:0 24px!important;border-radius:999px!important;font-size:16px!important;font-weight:800!important;line-height:1.2!important;box-shadow:0 4px 12px -6px rgba(31,59,115,.45)!important;transition:transform .15s,box-shadow .15s}
+.btn:hover,.btn-main:hover,.btn-ghost:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(31,59,115,.5)!important}
+.btn:focus-visible,.btn-main:focus-visible,.btn-ghost:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1F3B73;outline-offset:2px}
+.btn .ms,.btn-main .ms,.btn-ghost .ms{font-size:22px}
+/* العناوين: مقاس واحد في كل الصفحات */
+h1{font-size:clamp(30px,4.2vw,44px)!important;line-height:1.25!important;font-weight:800!important}
+h2{font-size:clamp(24px,3vw,32px)!important;line-height:1.3!important;font-weight:800!important}
+/* الموبايل: القايمة اللي فوق تبان كلها (سطرين) بدل ما تتقص */
+@media(max-width:760px){.mlinks{flex-wrap:wrap;justify-content:center;overflow:visible!important;row-gap:4px}.mlinks a{padding:6px 11px!important;font-size:14px!important}}
+/* عرض الصفحة القياسي */
+.wrap{max-width:1200px!important}
+/* مربع التنزيل اللي في الكارت مايتقصّش من فوق */
+.shot:has(#cardDl){height:auto!important;align-items:flex-start}
 </style>
 </head>
 <body>
-<div class="upd" id="upd" role="status"><span class="dot"></span><span id="updText"></span><button class="x" type="button" aria-label="اقفل" id="updX">✕</button></div>
+<div class="upd" id="upd" role="status"><span class="dot"></span><span id="updText"></span><button class="x" type="button" aria-label="اقفل" id="updX"><span class="ms" aria-hidden="true">close</span></button></div>
 <header class="mbar"><div class="mbar-in">
   <a class="mbrand" href="./"><span>برامج <b>مبروك</b></span></a>
   <nav class="mlinks"><a href="./" class="on">الرئيسية</a><a href="pdf/">تحويل الصور لـ PDF</a><a href="edit/">تعديل PDF</a><a href="#video">تنزيل الفيديوهات</a><a href="#install">طريقة التنزيل</a><a href="#all">كل البرامج</a><a href="about/">حول</a></nav>
@@ -442,7 +461,7 @@ button.wd-go svg{color:#fff}
 
 <div class="topband">
 <div class="wrap">
-<div class="freebar fb2"><span>🎁 مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك • 🎓 آمن للطلاب</div>
+<div class="freebar fb2"><span><span class="ms" aria-hidden="true">redeem</span> مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك • <span class="ms" aria-hidden="true">school</span> آمن للطلاب</div>
 
   <section class="apps" id="apps">
     <h2 class="apps-t">اختار البرنامج اللي <span>محتاجه</span></h2>
@@ -452,14 +471,14 @@ button.wd-go svg{color:#fff}
         <div class="shot" aria-hidden="true">
           <div class="mk-phone"><div class="mk-paper"><i></i><i></i><i class="s"></i><i></i><i class="s"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div></div>
           <div class="mk-arrow">←</div>
-          <div class="mk-a4"><span class="mk-pdf">PDF</span><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><small>جاهز للطباعة ✔</small></div>
+          <div class="mk-a4"><span class="mk-pdf">PDF</span><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><small>جاهز للطباعة <span class="ms" aria-hidden="true">check_circle</span></small></div>
         </div>
         <div class="appc-b">
-          <div class="appc-h"><span class="ai a-pdf">📄</span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div></div>
+          <div class="appc-h"><span class="ai a-pdf"><span class="ms" aria-hidden="true">description</span></span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div></div>
           <p>صوّر الورق بالموبايل، وهو يقصّه ويعدّله ويطلعه PDF جاهز للطباعة. وفيه وضع <b>البطاقة الشخصية</b> على A4، وإرسال على <b>واتساب</b>.</p>
-          <div class="ok">✔ شغال على الموبايل والآيفون واللاب، من غير تسطيب</div>
+          <div class="ok"><span class="ms" aria-hidden="true">check_circle</span> شغال على الموبايل والآيفون واللاب، من غير تسطيب</div>
           <a class="btn btn-main" href="pdf/">افتح البرنامج</a>
-          <span class="hint">💡 تقدر تثبّته كتطبيق: من قايمة المتصفح اختار «تثبيت» أو «إضافة للشاشة الرئيسية»</span>
+          <span class="hint"><span class="ms" aria-hidden="true">lightbulb</span> تقدر تثبّته كتطبيق: من قايمة المتصفح اختار «تثبيت» أو «إضافة للشاشة الرئيسية»</span>
         </div>
       </div>
       <div class="appc">
@@ -467,17 +486,17 @@ button.wd-go svg{color:#fff}
           <form class="mk-win" id="cardDl" autocomplete="off">
             <div class="mk-top"><span></span><span></span><span></span></div>
             <input class="mk-url" id="cardUrl" type="url" inputmode="url" dir="ltr" placeholder="حط لينك الفيديو هنا… https://">
-            <div class="mk-chips"><em class="on" data-k="video">🎬 فيديو</em><em data-k="audio">🎵 صوت MP3</em></div>
+            <div class="mk-chips"><em class="on" data-k="video"><span class="ms" aria-hidden="true">movie</span> فيديو</em><em data-k="audio"><span class="ms" aria-hidden="true">music_note</span> صوت MP3</em></div>
             <button class="mk-btn wd-go" type="submit" title="نزّل" aria-label="نزّل"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="mk-prog"><span id="cardMsg">نزّل من هنا على طول، من غير تثبيت.</span></div>
           </form>
         </div>
         <div class="appc-b">
-          <div class="appc-h"><span class="ai a-vid">⬇</span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
+          <div class="appc-h"><span class="ai a-vid"><span class="ms" aria-hidden="true">download</span></span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
           <p>نزّل فيديو، أو قائمة تشغيل كاملة، بأي جودة لحد أعلى جودة، أو الصوت بس MP3. ومتأمّن ضد المواقع غير اللائقة.</p>
-          <div class="ok">🎓 آمن للطلاب: بيرفض المحتوى غير اللائق • لويندوز 10 / 11</div>
-          <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
-          <span class="hint">💡 على أجهزة الشغل ممكن برنامج الحماية يمنعه، نزّله على جهاز البيت</span>
+          <div class="ok"><span class="ms" aria-hidden="true">school</span> آمن للطلاب: بيرفض المحتوى غير اللائق • لويندوز 10 / 11</div>
+          <a class="btn btn-main dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a>
+          <span class="hint"><span class="ms" aria-hidden="true">lightbulb</span> على أجهزة الشغل ممكن برنامج الحماية يمنعه، نزّله على جهاز البيت</span>
         </div>
       </div>
     </div>
@@ -485,27 +504,27 @@ button.wd-go svg{color:#fff}
 
   <header class="hero" id="video">
     <div>
-      <span class="pill">⬇ برنامج تنزيل الفيديوهات • للفيديوهات الهادفة والأغراض العلمية</span>
+      <span class="pill"><span class="ms" aria-hidden="true">download</span> برنامج تنزيل الفيديوهات • للفيديوهات الهادفة والأغراض العلمية</span>
       <h1 style="margin-top:4px">نزّل أي فيديو من <span>يوتيوب</span> وأي موقع بضغطة واحدة</h1>
       <p class="lead">فيديو واحد، قائمة تشغيل كاملة، أو قناة كاملة. اختار الجودة من 360p لحد أعلى جودة، أو نزّل الصوت بس MP3.</p>
-      <div class="secure"><div class="sh">🛡</div><div><b>تم تأمين البرنامج • آمن للطلاب 🎓</b>
+      <div class="secure"><div class="sh"><span class="ms" aria-hidden="true">verified_user</span></div><div><b>تم تأمين البرنامج • آمن للطلاب <span class="ms" aria-hidden="true">school</span></b>
         <span>مابينزّلش من المواقع غير اللائقة، وبيتخطى أي فيديو مصنف +18.</span></div></div>
       <div class="cta">
-        <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
-        <a class="btn btn-main apk-link" href="#">📱 تنزيل للأندرويد</a>
+        <a class="btn btn-main dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a>
+        <a class="btn btn-main apk-link" href="#"><span class="ms" aria-hidden="true">smartphone</span> تنزيل للأندرويد</a>
         <a class="btn btn-ghost gh-link" href="#">الكود على GitHub</a>
       </div>
       <p class="small">Windows 10 / 11 • ملف تثبيت واحد، وبيتحدّث لوحده بإذنك</p>
-      <p class="small">📱 تطبيق الأندرويد «التنزيل الآمن»: من غير أغاني وموسيقى، والأناشيد والقرآن والدروس مسموحة. أول مرة الموبايل هيطلب «السماح بالتثبيت من المصدر ده» — ده طبيعي.</p>
+      <p class="small"><span class="ms" aria-hidden="true">smartphone</span> تطبيق الأندرويد «التنزيل الآمن»: من غير أغاني وموسيقى، والأناشيد والقرآن والدروس مسموحة. أول مرة الموبايل هيطلب «السماح بالتثبيت من المصدر ده» — ده طبيعي.</p>
     </div>
 
     <form class="app" id="webdl" autocomplete="off">
-      <div class="app-h"><span class="dot"></span><b>نزّل من هنا على طول</b><span class="badge">🛡 آمن • من غير تثبيت</span></div>
+      <div class="app-h"><span class="dot"></span><b>نزّل من هنا على طول</b><span class="badge"><span class="ms" aria-hidden="true">verified_user</span> آمن • من غير تثبيت</span></div>
       <input class="field wd-url" id="wdUrl" type="url" inputmode="url" dir="ltr" placeholder="حط لينك الفيديو هنا… https://" required>
       <div class="chips" role="radiogroup">
-        <label class="chip on"><input type="radio" name="wdKind" value="video" checked hidden>🎬 فيديو</label>
-        <label class="chip"><input type="radio" name="wdKind" value="audio" hidden>🎵 صوت MP3</label>
-        <button class="chip wd-paste" type="button" id="wdPaste">📋 الصق</button>
+        <label class="chip on"><input type="radio" name="wdKind" value="video" checked hidden><span class="ms" aria-hidden="true">movie</span> فيديو</label>
+        <label class="chip"><input type="radio" name="wdKind" value="audio" hidden><span class="ms" aria-hidden="true">music_note</span> صوت MP3</label>
+        <button class="chip wd-paste" type="button" id="wdPaste"><span class="ms" aria-hidden="true">content_paste</span> الصق</button>
       </div>
       <button class="dl wd-go" type="submit" id="wdGo" title="نزّل" aria-label="نزّل"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="prog"><span id="wdMsg">حط اللينك ودوس «نزّل». الفيديو هينزل على جهازك على طول.</span><b id="wdPct"></b></div>
@@ -528,9 +547,9 @@ button.wd-go svg{color:#fff}
     <h2>طريقة التنزيل كتطبيق</h2>
     <p class="sub">برنامج الـ PDF بيتثبّت على جهازك من المتصفح من غير ملف تسطيب، وبتظهرلك أيقونة مبروك دي على الشاشة <img src="icon.png" alt="" class="inl"></p>
     <div class="how3">
-      <div class="h3c"><span class="hi">📱</span><b>آيفون</b><ol><li>افتح صفحة البرنامج من <b>Safari</b></li><li>دوس زرار المشاركة ⬆</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
-      <div class="h3c"><span class="hi">📲</span><b>أندرويد</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b></li><li>دوس «تثبيت التطبيق» أو ⋮</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
-      <div class="h3c"><span class="hi">💻</span><b>الكمبيوتر</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b> أو <b>Edge</b></li><li>دوس ⋮ ثم «حفظ ومشاركة»</li><li>اختار «تثبيت الصفحة كتطبيق»</li></ol></div>
+      <div class="h3c"><span class="hi"><span class="ms" aria-hidden="true">smartphone</span></span><b>آيفون</b><ol><li>افتح صفحة البرنامج من <b>Safari</b></li><li>دوس زرار المشاركة <span class="ms" aria-hidden="true">upload</span></li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
+      <div class="h3c"><span class="hi"><span class="ms" aria-hidden="true">install_mobile</span></span><b>أندرويد</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b></li><li>دوس «تثبيت التطبيق» أو ⋮</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li></ol></div>
+      <div class="h3c"><span class="hi"><span class="ms" aria-hidden="true">computer</span></span><b>الكمبيوتر</b><ol><li>افتح صفحة البرنامج من <b>Chrome</b> أو <b>Edge</b></li><li>دوس ⋮ ثم «حفظ ومشاركة»</li><li>اختار «تثبيت الصفحة كتطبيق»</li></ol></div>
     </div>
     <div style="text-align:center;margin-top:16px"><a class="btn btn-main" href="pdf/">افتح برنامج الـ PDF</a></div>
   </section>
@@ -541,21 +560,21 @@ button.wd-go svg{color:#fff}
       <h2>جاهز تبدأ؟</h2>
       <p class="sub" style="margin-bottom:6px">برنامج معمول لتنزيل الفيديوهات الهادفة وللأغراض العلمية: دروس، محاضرات، كورسات، وكل محتوى مفيد.</p>
       <p class="sub">مجاني تمامًا، من غير إعلانات ومن غير تسجيل.</p>
-      <a class="btn btn-main dl-link" href="#">⬇ تنزيل لويندوز</a>
-      <a class="btn btn-main apk-link" href="#" style="margin-inline-start:8px">📱 تنزيل للأندرويد</a>
-      <button class="btn share-app" type="button" style="margin-inline-start:8px;cursor:pointer;font:inherit">📤 شارك البرنامج مع صحابك</button>
+      <a class="btn btn-main dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a>
+      <a class="btn btn-main apk-link" href="#" style="margin-inline-start:8px"><span class="ms" aria-hidden="true">smartphone</span> تنزيل للأندرويد</a>
+      <button class="btn share-app" type="button" style="margin-inline-start:8px;cursor:pointer;font:inherit"><span class="ms" aria-hidden="true">share</span> شارك البرنامج مع صحابك</button>
     </div>
   </section>
 
   <section id="all">
-    <h2>📦 كل برامج مبروك — آخر إصدار</h2>
+    <h2><span class="ms" aria-hidden="true">apps</span> كل برامج مبروك — آخر إصدار</h2>
     <p class="sub">كل البرامج في مكان واحد، ودايمًا آخر نسخة. الأرقام بتتحدّث لوحدها مع كل تحديث.</p>
     <div class="rel">
-      <a class="rc" id="relWin" href="#"><span class="ri">💻</span><b>برنامج تنزيل الفيديوهات</b><em>ويندوز 10 / 11</em><i class="rv">…</i><span class="rb">⬇ تنزيل</span></a>
-      <a class="rc" id="relApk" href="#"><span class="ri">📱</span><b>مبروك فيديو</b><em>تطبيق أندرويد</em><i class="rv">…</i><span class="rb">⬇ تنزيل</span></a>
-      <a class="rc" href="pdf/"><span class="ri">📄</span><b>تحويل الصور لـ PDF</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
-      <a class="rc" href="edit/"><span class="ri">✏️</span><b>تعديل PDF والصور</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
-      <a class="rc" href="#video"><span class="ri">🌐</span><b>التنزيل من الموقع</b><em>من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" id="relWin" href="#"><span class="ri"><span class="ms" aria-hidden="true">computer</span></span><b>برنامج تنزيل الفيديوهات</b><em>ويندوز 10 / 11</em><i class="rv">…</i><span class="rb"><span class="ms" aria-hidden="true">download</span> تنزيل</span></a>
+      <a class="rc" id="relApk" href="#"><span class="ri"><span class="ms" aria-hidden="true">smartphone</span></span><b>مبروك فيديو</b><em>تطبيق أندرويد</em><i class="rv">…</i><span class="rb"><span class="ms" aria-hidden="true">download</span> تنزيل</span></a>
+      <a class="rc" href="pdf/"><span class="ri"><span class="ms" aria-hidden="true">description</span></span><b>تحويل الصور لـ PDF</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="edit/"><span class="ri"><span class="ms" aria-hidden="true">edit</span></span><b>تعديل PDF والصور</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="#video"><span class="ri"><span class="ms" aria-hidden="true">language</span></span><b>التنزيل من الموقع</b><em>من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
     </div>
   </section>
 
