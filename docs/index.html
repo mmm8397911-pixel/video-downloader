@@ -719,13 +719,13 @@ section{padding-top:40px!important;padding-bottom:40px!important}
       news.forEach(function (n) { mark(n.key, n.ver); });
       box.classList.remove("show");
     });
-    // أول زيارة: نحفظ النسخة الحالية من غير إشعار، وبعد كده أي نسخة أحدث تظهر بالأحمر
+    // أي نسخة ماشافهاش الشخص قبل كده تظهر بالأحمر فوق
     function check(key, pick) {
       return mabroukVersions.then(function (j) {
         if (!j) return;
         var n = pick(j); if (!n) return;
         var old = seen(key);
-        if (old === null) { mark(key, n.ver); return; }
+        // أول زيارة كمان بيظهر (لحد ما الشخص يدوس ✕ أو «نزّل»)
         if (old !== n.ver) { n.key = key; news.push(n); }
       }).catch(function () {});
     }
