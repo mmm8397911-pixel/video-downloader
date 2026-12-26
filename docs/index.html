@@ -398,6 +398,15 @@ footer b{color:var(--navy)}
 .app .prog span.err{color:#c0392b;font-weight:700}
 .app .prog span.ok{color:#16794a;font-weight:700}
 .app .wd-bar i{width:100%!important;background:linear-gradient(90deg,#06B025,#4cd36b)!important}
+/* كل البرامج — آخر إصدار */
+.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.rc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:18px 14px;text-decoration:none;color:var(--ink);box-shadow:0 12px 30px -20px rgba(28,53,112,.5);transition:transform .15s}
+.rc:hover{transform:translateY(-3px)}
+.rc .ri{font-size:34px}
+.rc b{font-size:17px;color:#1F3B73}
+.rc em{font-style:normal;font-size:13px;color:#6B7A95}
+.rc .rv{font-style:normal;font-size:13px;font-weight:700;color:#16794a;background:#eaf7ef;border-radius:999px;padding:2px 12px;margin:4px 0}
+.rc .rb{margin-top:6px;background:linear-gradient(135deg,#f9d976,#e6b422);color:#1F3B73;font-weight:800;border-radius:999px;padding:6px 18px}
 /* إشعار التحديث الأحمر فوق */
 .upd{display:none;background:linear-gradient(135deg,#e53935,#c62828);color:#fff;font-family:"Cairo","Segoe UI",Tahoma,sans-serif;font-weight:700;font-size:15px;text-align:center;padding:8px 44px 8px 14px;position:relative;box-shadow:0 6px 16px -10px rgba(198,40,40,.9)}
 .upd.show{display:block;animation:updIn .4s ease}
@@ -413,7 +422,7 @@ footer b{color:var(--navy)}
 <div class="upd" id="upd" role="status"><span class="dot"></span><span id="updText"></span><button class="x" type="button" aria-label="اقفل" id="updX">✕</button></div>
 <header class="mbar"><div class="mbar-in">
   <a class="mbrand" href="./"><span>برامج <b>مبروك</b></span></a>
-  <nav class="mlinks"><a href="./" class="on">الرئيسية</a><a href="pdf/">تحويل الصور لـ PDF</a><a href="edit/">تعديل PDF</a><a href="#video">تنزيل الفيديوهات</a><a href="#install">طريقة التنزيل</a><a href="about/">حول</a></nav>
+  <nav class="mlinks"><a href="./" class="on">الرئيسية</a><a href="pdf/">تحويل الصور لـ PDF</a><a href="edit/">تعديل PDF</a><a href="#video">تنزيل الفيديوهات</a><a href="#install">طريقة التنزيل</a><a href="#all">كل البرامج</a><a href="about/">حول</a></nav>
   <a class="mlogo" href="./"><img src="icon.png" alt="برامج مبروك"></a>
 </div></header>
 
@@ -525,6 +534,18 @@ footer b{color:var(--navy)}
     </div>
   </section>
 
+  <section id="all">
+    <h2>📦 كل برامج مبروك — آخر إصدار</h2>
+    <p class="sub">كل البرامج في مكان واحد، ودايمًا آخر نسخة. الأرقام بتتحدّث لوحدها مع كل تحديث.</p>
+    <div class="rel">
+      <a class="rc" id="relWin" href="#"><span class="ri">💻</span><b>برنامج تنزيل الفيديوهات</b><em>ويندوز 10 / 11</em><i class="rv">…</i><span class="rb">⬇ تنزيل</span></a>
+      <a class="rc" id="relApk" href="#"><span class="ri">📱</span><b>مبروك فيديو</b><em>تطبيق أندرويد</em><i class="rv">…</i><span class="rb">⬇ تنزيل</span></a>
+      <a class="rc" href="pdf/"><span class="ri">📄</span><b>تحويل الصور لـ PDF</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="edit/"><span class="ri">✏️</span><b>تعديل PDF والصور</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="#video"><span class="ri">🌐</span><b>التنزيل من الموقع</b><em>من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+    </div>
+  </section>
+
   <footer><b>برامج مبروك</b> • <a href="about/">حول البرنامج والاستخدام القانوني</a> • صُنع بحب بواسطة محمد مبروك • مبني على <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> • <a class="gh-link" href="#">الكود المصدري</a></footer>
 </div>
 
@@ -582,6 +603,21 @@ footer b{color:var(--navy)}
         go.disabled = false; bar.hidden = true;
       });
     });
+  })();
+
+  // ---------- كل البرامج: رقم آخر إصدار ----------
+  (function () {
+    var api = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases";
+    var gh = "https://github.com/mmm8397911-pixel/video-downloader/releases";
+    var win = document.getElementById("relWin"), apk = document.getElementById("relApk");
+    if (!win) return;
+    win.href = gh + "/latest/download/Mabrouk-Setup.exe";
+    apk.href = gh + "/download/android/Mabrouk-Video-Android.apk";
+    function setV(el, v) { el.querySelector(".rv").textContent = v ? "آخر إصدار: " + v : "آخر إصدار"; }
+    fetch(api + "/latest").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { setV(win, j && j.tag_name ? j.tag_name.replace(/^v/, "") : ""); }).catch(function () { setV(win, ""); });
+    fetch(api + "/tags/android").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { var m = j && (j.body || "").match(/1\.0\.\d+/); setV(apk, m ? m[0] : ""); }).catch(function () { setV(apk, ""); });
   })();
 
   // ---------- إشعار أحمر فوق لما ينزل تحديث جديد ----------
