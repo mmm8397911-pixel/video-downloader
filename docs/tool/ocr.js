@@ -12,7 +12,7 @@ function skew(c){const k=Math.min(1,700/Math.max(c.width,c.height)),[s,x]=cv(c.w
   const zero=test(0);let best=0,bv=zero;for(let a=-12;a<=12;a+=.5){const v=test(a);if(v>bv){bv=v;best=a}}for(let a=best-.4;a<=best+.4;a+=.1){const v=test(a);if(v>bv){bv=v;best=a}}
   return Math.abs(best)>=.4&&bv>zero*1.08?best:0}
 function turn(c,a,fill){const [n,x]=cv(c.width,c.height);x.fillStyle=fill;x.fillRect(0,0,n.width,n.height);x.translate(n.width/2,n.height/2);x.rotate(-a*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return n}
-const raw=b=>{const t=atob(b),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+const raw=b=>{if(b instanceof Uint8Array)return b;const t=atob(b),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
 let eng=null;
 const engine=()=>eng||=(async()=>{const D=self.OCRDATA,o={executionProviders:['wasm'],logSeverityLevel:3},f=self.fetch;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':'https://local.invalid/ort.wasm','ort-wasm.wasm':'https://local.invalid/ort.wasm'};
   // ملف التشغيل بيتقدم من الذاكرة، فمفيش أي طلب من الشبكة

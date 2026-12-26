@@ -23,7 +23,7 @@ async function pdf(){if(!window.pdfjsLib){await script(PDF+'pdf.min.js');await s
 const canvas=(w,h)=>{const c=el('canvas',{width:Math.round(w),height:Math.round(h)}),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return [c,x]};
 function addPage(c,f,meta,mm){S.pages.push({id:'p'+Date.now().toString(36)+S.pages.length,src:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height,mm,on:S.pages.filter(p=>p.on).length<5,pal:palette(c),file:{name:f.name||'صورة ملصقة',type:f.type,kb:Math.round(f.size/1024),...meta}})}
 async function add(files){
-  if(ctl)return;say('');
+  if(ctl)return;say('');warm();
   for(const f of files){
     if(S.pages.length>=MAX){say(`الحد الأقصى ${MAX} صفحة في المرة.`);break}
     try{
@@ -117,7 +117,13 @@ async function step(k,ask,images,set){
   try{const v=await sample.json(ask,{images,signal:ctl.signal,onText:({text})=>{stat[k]={t:`بيكتب… ${text.length} حرف`};steps()}});
     if(!v||typeof v!=='object')throw{code:'invalid_json'};set(v);delete stat[k];keep();draw()}
   catch(e){console.warn(k,e);stat[k]={bad:1,t:why(e)};steps();throw e}}
-async function engine(say){if(!self.OCRDATA){say('بيحمّل محرك القراءة المحلي لأول مرة، حوالي 50 ميجا…');await script('lib/ort.wasm.min.js');await script('ocr-data.js');await script('ocr-data2.js');await script('ocr.js');await script('local-analysis.js');say('')}}
+// ملفات القراءة: بتتحمّل ملفات عادية (أسرع وأخف) وبتبدأ أول ما تختار ملف
+let modelsP=null;
+function loadModels(){return modelsP||=(async()=>{const get=n=>fetch('m/'+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Uint8Array(b));
+  const [w,d,a,e]=await Promise.all(['wasm','det','ar','en'].map(get));await script('ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS}})().catch(e=>{modelsP=null;throw e})}
+function warm(){if(!self.STANDALONE&&S.mode!=='local')return;loadModels().catch(()=>{});loadOrt().catch(()=>{})}
+let ortP=null;function loadOrt(){return window.ort?Promise.resolve():(ortP||=script('lib/ort.wasm.min.js').catch(e=>{ortP=null;throw e}))}
+async function engine(say){if(!self.localOCR){say('بيحمّل محرك القراءة المحلي لأول مرة، حوالي 50 ميجا…');await Promise.all([loadOrt(),loadModels()]);await script('ocr.js');await script('local-analysis.js');say('')}}
 async function runLocal(ps){while(exb)await new Promise(r=>setTimeout(r,200));await engine(say);
   for(const p of ps){if(S.ext[p.id])continue;const k=p.id;stat[k]={t:'بيجهّز…'};steps();
     try{const r=await localOCR.read(p.src,n=>{stat[k]={t:n+'%'};steps()},ctl.signal);if(r.src)Object.assign(p,{src:r.src,w:r.w,h:r.h});S.ext[k]={...clean(r.raw,p.pal,8),base:r.base,local:true,conf:r.conf,missed:r.missed,m:r.m};S.a=S.b=null;delete stat[k];keep();draw()}

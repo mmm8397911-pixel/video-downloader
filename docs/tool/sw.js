@@ -1,5 +1,5 @@
 // يخلي الأداة تتثبّت كبرنامج وتفتح من غير نت بعد أول مرة
-const C="mabrouk-tool-v2";
+const C="mabrouk-tool-v3";
 self.addEventListener("install",e=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
