@@ -446,6 +446,17 @@ h2{font-size:clamp(24px,3vw,32px)!important;line-height:1.3!important;font-weigh
 /* الموبايل: القايمة اللي فوق تبان كلها (سطرين) بدل ما تتقص */
 @media(max-width:760px){.mlinks{flex-wrap:wrap;justify-content:center;overflow:visible!important;row-gap:4px}.mlinks a{padding:6px 11px!important;font-size:14px!important}}
 small{font-size:13px}
+/* أزرار «تنزيل» كلها بشكل التنزيل: أخضر + سهم التنزيل أبيض (الدهبي لـ «افتح» بس) */
+a.dl-link,a.apk-link,.rc#relWin .rb,.rc#relApk .rb{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+a.dl-link:hover,a.apk-link:hover{background:#05961f!important}
+a.dl-link .ms,a.apk-link .ms,.rc .rb .ms{color:#fff}
+/* أيقونة الـ PDF المعروفة: ورقة حمرا مطوية من الركن ومكتوب عليها PDF */
+.ai.a-pdf{background:#fff!important;border:1px solid #f3d3d2}
+.ai.a-pdf .pdfi{width:44px;height:44px}
+.ri-pdf{position:relative;display:inline-block;line-height:0}
+.ri-pdf .pdfi{width:40px;height:40px}
+.ri-pdf .pen{position:absolute;bottom:-4px;left:-8px;width:22px;height:22px;border-radius:50%;background:#1F3B73;border:2px solid #fff;display:grid;place-items:center}
+.ri-pdf .pen .ms{font-size:13px!important;color:#fff}
 /* الكروت زي متاجر البرامج (Google Play / Microsoft Store): أيقونة كبيرة مربعة مدوّرة، الاسم جنبها، وزرار «تثبيت» صغير على الطرف */
 .appc-h{display:flex!important;align-items:center;gap:14px;flex-wrap:wrap}
 .appc-h>div{flex:1;min-width:0}
@@ -461,6 +472,25 @@ section{padding-top:40px!important;padding-bottom:40px!important}
 .wrap{max-width:1200px!important}
 /* مربع التنزيل اللي في الكارت مايتقصّش من فوق */
 .shot:has(#cardDl){height:auto!important;align-items:flex-start}
+
+/* ===== من غير دهبي: الدهبي لاسم «برامج مبروك» بس ===== */
+html body .btn-main,html body .appc .btn,html body .final .btn-main,html body .rc .rb,html body .final .pill,html body .switch a.on,html body .topband .switch a.on{background:#1F3B73!important;color:#fff!important;border:0!important}
+html body .btn-main .ms,html body .rc .rb .ms{color:#fff!important}
+html body .btn-main:hover,html body .rc:hover .rb{background:#2A4A8C!important}
+html body a.dl-link,html body a.apk-link,html body .rc#relWin .rb,html body .rc#relApk .rb{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+html body a.dl-link:hover,html body a.apk-link:hover{background:#05961f!important}
+html body .mlinks a.on{background:#1F3B73!important;color:#fff!important}
+html body .freebar span,html body .topband .freebar span{background:#e8eef9!important;color:#1F3B73!important}
+html body h1 span:not(.ms),html body .apps-t span,html body .topband h1 span,html body .brand .bn{background:none!important;color:#1F3B73!important;padding:0!important;box-shadow:none!important;transform:none!important}
+html body .step:before{background:#1F3B73!important;color:#fff!important}
+html body .hi,html body .ti2{background:#e8eef9!important}
+html body .mk-arrow{color:#1F3B73!important}
+html body .app .bar i,html body .mk-bar i{background:#06B025!important}
+html body a.btn.btn-main.dl-link,html body a.btn.btn-main.apk-link{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+html body .start{border-color:#c9d4e8!important}
+html body .start .btn,html body button.btn#save,html body #installBtn{background:#1F3B73!important;color:#fff!important;border:0!important;background-image:none!important}
+html body #save{background:#06B025!important}
+html body .install{border-color:#c9d4e8!important}
 </style>
 </head>
 <body>
@@ -486,7 +516,7 @@ section{padding-top:40px!important;padding-bottom:40px!important}
           <div class="mk-a4"><span class="mk-pdf">PDF</span><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><small>جاهز للطباعة <span class="ms" aria-hidden="true">check_circle</span></small></div>
         </div>
         <div class="appc-b">
-          <div class="appc-h"><span class="ai a-pdf"><span class="ms" aria-hidden="true">description</span></span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div><a class="btn btn-main store-btn" href="pdf/">افتح البرنامج</a></div>
+          <div class="appc-h"><span class="ai a-pdf"><svg class="pdfi" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 3h19l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#E53935"/><path d="M30 3v9a2 2 0 0 0 2 2h9z" fill="#FFB3B0"/><text x="25" y="35" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="12.5" fill="#fff">PDF</text></svg></span><div><b>تحويل الصور لـ PDF</b><small>زي السكانر بالظبط</small></div><a class="btn btn-main store-btn" href="pdf/">افتح البرنامج</a></div>
           <p>صوّر الورق بالموبايل، وهو يقصّه ويعدّله ويطلعه PDF جاهز للطباعة. وفيه وضع <b>البطاقة الشخصية</b> على A4، وإرسال على <b>واتساب</b>.</p>
           <div class="ok"><span class="ms" aria-hidden="true">check_circle</span> شغال على الموبايل والآيفون واللاب، من غير تسطيب</div>
           <span class="hint"><span class="ms" aria-hidden="true">lightbulb</span> تقدر تثبّته كتطبيق: من قايمة المتصفح اختار «تثبيت» أو «إضافة للشاشة الرئيسية»</span>
@@ -582,8 +612,8 @@ section{padding-top:40px!important;padding-bottom:40px!important}
     <div class="rel">
       <a class="rc" id="relWin" href="#"><span class="ri"><span class="ms" aria-hidden="true">computer</span></span><b>برنامج تنزيل الفيديوهات</b><em>ويندوز 10 / 11</em><i class="rv">…</i><span class="rb"><span class="ms" aria-hidden="true">download</span> تنزيل</span></a>
       <a class="rc" id="relApk" href="#"><span class="ri"><span class="ms" aria-hidden="true">smartphone</span></span><b>مبروك فيديو</b><em>تطبيق أندرويد</em><i class="rv">…</i><span class="rb"><span class="ms" aria-hidden="true">download</span> تنزيل</span></a>
-      <a class="rc" href="pdf/"><span class="ri"><span class="ms" aria-hidden="true">description</span></span><b>تحويل الصور لـ PDF</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
-      <a class="rc" href="edit/"><span class="ri"><span class="ms" aria-hidden="true">edit</span></span><b>تعديل PDF والصور</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="pdf/"><span class="ri ri-pdf"><svg class="pdfi" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 3h19l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#E53935"/><path d="M30 3v9a2 2 0 0 0 2 2h9z" fill="#FFB3B0"/><text x="25" y="35" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="12.5" fill="#fff">PDF</text></svg></span><b>تحويل الصور لـ PDF</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
+      <a class="rc" href="edit/"><span class="ri ri-pdf"><svg class="pdfi" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 3h19l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#E53935"/><path d="M30 3v9a2 2 0 0 0 2 2h9z" fill="#FFB3B0"/><text x="25" y="35" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="12.5" fill="#fff">PDF</text></svg><span class="pen"><span class="ms" aria-hidden="true">edit</span></span></span><b>تعديل PDF والصور</b><em>من المتصفح — من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
       <a class="rc" href="#video"><span class="ri"><span class="ms" aria-hidden="true">language</span></span><b>التنزيل من الموقع</b><em>من غير تثبيت</em><i class="rv">دايمًا آخر نسخة</i><span class="rb">افتح</span></a>
     </div>
   </section>
