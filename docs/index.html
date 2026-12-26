@@ -398,6 +398,11 @@ footer b{color:var(--navy)}
 .app .prog span.err{color:#c0392b;font-weight:700}
 .app .prog span.ok{color:#16794a;font-weight:700}
 .app .wd-bar i{width:100%!important;background:linear-gradient(90deg,#06B025,#4cd36b)!important}
+/* مربع التنزيل في كارت الفيديوهات */
+input.mk-url{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);outline:0;display:block}
+input.mk-url:focus{border-color:var(--navy)}
+.mk-chips em{cursor:pointer}
+button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
 /* كل البرامج — آخر إصدار */
 .rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
 .rc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:18px 14px;text-decoration:none;color:var(--ink);box-shadow:0 12px 30px -20px rgba(28,53,112,.5);transition:transform .15s}
@@ -449,15 +454,14 @@ footer b{color:var(--navy)}
         </div>
       </div>
       <div class="appc">
-        <div class="shot" aria-hidden="true">
-          <div class="mk-win">
+        <div class="shot">
+          <form class="mk-win" id="cardDl" autocomplete="off">
             <div class="mk-top"><span></span><span></span><span></span></div>
-            <div class="mk-url">https://www.youtube.com/watch?v=…</div>
-            <div class="mk-chips"><em class="on">أفضل جودة</em><em>1080p</em><em>720p</em><em>🎵 MP3</em></div>
-            <div class="mk-btn">⬇ تنزيل</div>
-            <div class="mk-prog"><span>الدرس 4 من 12</span><b>64%</b></div>
-            <div class="mk-bar"><i></i></div>
-          </div>
+            <input class="mk-url" id="cardUrl" type="url" inputmode="url" dir="ltr" placeholder="حط لينك الفيديو هنا… https://">
+            <div class="mk-chips"><em class="on" data-k="video">🎬 فيديو</em><em data-k="audio">🎵 صوت MP3</em></div>
+            <button class="mk-btn" type="submit">⬇ نزّل</button>
+            <div class="mk-prog"><span id="cardMsg">نزّل من هنا على طول، من غير تثبيت.</span></div>
+          </form>
         </div>
         <div class="appc-b">
           <div class="appc-h"><span class="ai a-vid">⬇</span><div><b>تنزيل الفيديوهات</b><small>يوتيوب وأكتر من 1000 موقع</small></div></div>
@@ -602,6 +606,28 @@ footer b{color:var(--navy)}
         say(err && err.message && err.message.indexOf("Failed") < 0 ? err.message : "السيرفر مش بيرد دلوقتي. جرّب كمان شوية.", "err");
         go.disabled = false; bar.hidden = true;
       });
+    });
+  })();
+
+  // ---------- مربع الكارت: بيبعت اللينك لمربع التنزيل الأساسي ----------
+  (function () {
+    var f = document.getElementById("cardDl"); if (!f) return;
+    var kind = "video";
+    f.querySelectorAll(".mk-chips em").forEach(function (em) {
+      em.addEventListener("click", function () {
+        kind = em.getAttribute("data-k");
+        f.querySelectorAll(".mk-chips em").forEach(function (x) { x.classList.toggle("on", x === em); });
+      });
+    });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = document.getElementById("cardUrl").value.trim();
+      if (!/https?:\/\//.test(v)) { document.getElementById("cardMsg").textContent = "حط لينك الفيديو الأول (بيبدأ بـ https)."; return; }
+      document.getElementById("wdUrl").value = v;
+      var r = document.querySelector('#webdl input[name="wdKind"][value="' + kind + '"]');
+      if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
+      document.getElementById("webdl").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("webdl").requestSubmit();
     });
   })();
 
