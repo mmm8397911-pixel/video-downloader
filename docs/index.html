@@ -289,7 +289,7 @@ body{-webkit-font-smoothing:antialiased}
 .app .dl{background:var(--navy)!important;color:#fff!important;border:0!important}
 .app .bar i{background:linear-gradient(90deg,var(--yellow),#ffdf80)!important}
 .app .badge{background:#eaf7ef!important;color:#16794a!important}
-.hero{padding:36px 0 50px;border-top:1px solid rgba(28,53,112,.08)}
+.hero{padding:36px 0 50px;border-top:0}
 /* المميزات: أبيض متناسق وأيقونة ملونة */
 .grid .feat:nth-child(n){background:rgba(255,255,255,.88)!important;border:1px solid #e3e8f2!important;border-width:1px!important;box-shadow:0 10px 26px -18px rgba(28,53,112,.35)!important;transition:transform .15s}
 .grid .feat:hover{transform:translateY(-3px)}
@@ -508,7 +508,7 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
 
 <div class="topband">
 <div class="wrap">
-<div class="freebar fb2"><span><span class="ms" aria-hidden="true">redeem</span> مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك • <span class="ms" aria-hidden="true">school</span> آمن للطلاب</div>
+<div class="freebar fb2"><span><span class="ms" aria-hidden="true">redeem</span> مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
 
   <header class="hero" id="video">
     <div>
@@ -518,13 +518,12 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
         <span>مابينزّلش من المواقع غير اللائقة، وبيتخطى أي فيديو مصنف +18.</span></div></div>
       <div class="cta">
         <a class="btn btn-main dl-link" href="#"><span class="ms" aria-hidden="true">download</span> تنزيل لويندوز</a>
-        <a class="btn btn-main apk-link" href="#"><span class="ms" aria-hidden="true">smartphone</span> تنزيل للأندرويد</a>
       </div>
       <p class="small">Windows 10 / 11 • ملف تثبيت واحد، وبيتحدّث لوحده بإذنك</p>
     </div>
 
     <form class="app" id="webdl" autocomplete="off">
-      <div class="app-h"><span class="dot"></span><b>نزّل من هنا على طول</b><span class="badge"><span class="ms" aria-hidden="true">verified_user</span> آمن • من غير تثبيت</span></div>
+      <div class="app-h"><span class="dot"></span><b>نزّل من هنا على طول</b></div>
       <input class="field wd-url" id="wdUrl" type="url" inputmode="url" dir="ltr" placeholder="حط لينك الفيديو هنا… https://" required>
       <div class="chips" role="radiogroup">
         <label class="chip on"><input type="radio" name="wdKind" value="video" checked hidden><span class="ms" aria-hidden="true">movie</span> فيديو</label>
@@ -532,7 +531,7 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
         <button class="chip wd-paste" type="button" id="wdPaste"><span class="ms" aria-hidden="true">content_paste</span> الصق</button>
       </div>
       <button class="dl wd-go" type="submit" id="wdGo" title="نزّل" aria-label="نزّل"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="prog"><span id="wdMsg">حط اللينك ودوس «نزّل». الفيديو هينزل على جهازك على طول.</span><b id="wdPct"></b></div>
+      <div class="prog"><span id="wdMsg">حط اللينك ودوس «نزّل».</span><b id="wdPct"></b></div>
       <div class="wd-bar" id="wdBar"><i></i></div>
     </form>
   </header>
@@ -704,7 +703,7 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
     var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
     var isPC = !isAndroid && !isIOS && !/Mobile/i.test(ua);
     Promise.all([
-      !isAndroid ? null : check("android", function (j) {
+      true ? null : check("android", function (j) {
         if (!j.android) return null;
         return { ver: j.android, label: "تطبيق الأندرويد " + j.android, href: gh + "/download/android/Mabrouk-Video-Android.apk" };
       }),
