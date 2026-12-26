@@ -243,7 +243,7 @@ main,:is(main,.bar) button,:is(main,.bar) select,:is(main,.bar) input{font-famil
 </style>
 <style>
 /* الكمبيوتر العريض: الزراير فوق جنب الكروت */
-@media(min-width:1250px){
+@media(min-width:980px){
 html body .mb-top.withbar{display:flex!important;align-items:center;gap:14px;flex-wrap:nowrap}
 html body .mb-top.withbar .tbar{flex:none;grid-template-columns:repeat(3,150px)!important;gap:10px!important}
 html body .mb-top.withbar .tbar .tb{width:150px!important}
@@ -255,6 +255,33 @@ html body .mb-top.withbar .bar label>span.lt{display:none}}
 @media(min-width:700px){html body .bar label>span.lt{display:none}html body .bar .wide{flex:1 1 200px}
 html body .mb-top.withbar .bar .wide{flex:1 1 120px}html body .mb-top.withbar .bar label{flex:none}html body .mb-top.withbar .bar select{max-width:150px}
 }
+</style>
+<style>
+/* شاشة لاب توب أضيق: الكروت والزراير أصغر عشان يفضلوا في سطر واحد */
+@media(min-width:980px) and (max-width:1279px){
+html body .mb-top.withbar{gap:10px!important;padding:6px 12px!important}
+html body .mb-top.withbar .tbar{grid-template-columns:repeat(3,112px)!important;gap:6px!important}
+html body .mb-top.withbar .tbar .tb{width:112px!important;height:48px!important;padding:0 6px!important;gap:5px!important}
+html body .mb-top.withbar .tbar .tb .tb-i{width:30px!important;height:30px!important;flex:none}
+html body .mb-top.withbar .tbar .tb .tb-i svg{width:24px!important;height:24px!important}
+html body .mb-top.withbar .tbar .tb b{font-size:11px!important;line-height:1.15;white-space:normal!important}
+html body .mb-top.withbar .bar{gap:6px!important}
+html body .mb-top.withbar .bar button,html body .mb-top.withbar .bar select,html body .mb-top.withbar .bar input{padding:3px 9px!important;font-size:13px!important}
+html body .mb-top.withbar .bar select{max-width:118px}
+html body .mb-top.withbar .bar .wide{flex:1 1 90px}
+}
+</style>
+<style>
+/* زرار الإرسال واللوحة بتاعته */
+@media(min-width:1280px) and (max-width:1599px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(3,136px)!important;gap:8px!important}html body .mb-top.withbar .tbar .tb{width:136px!important}html body .mb-top.withbar .tbar .tb b{font-size:12px!important;white-space:normal!important;line-height:1.15;text-align:center}html body .mb-top.withbar .bar #join{max-width:118px}html body .mb-top.withbar .bar #nums{max-width:92px}html body .mb-top.withbar .bar button{padding:3px 10px!important;gap:5px!important}}
+.bar button{white-space:nowrap}
+@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .bar #join{max-width:96px}html body .mb-top.withbar .bar #nums{max-width:84px}html body .mb-top.withbar .bar button svg{width:16px;height:16px}html body .mb-top.withbar .bar button{gap:4px!important;padding:3px 7px!important}}
+:is(main,.bar) button.send{background:linear-gradient(180deg,#3aa7ee,#2f9be6 55%,#1f86cf)!important;border-color:#1f86cf!important;color:#fff!important;padding-inline:16px!important}
+#sendbox{position:fixed;z-index:50;inset:auto 0 0 0;margin:auto;bottom:24px;width:min(520px,calc(100% - 24px));background:#fff;border:1.5px solid #cfdbea;border-radius:16px;box-shadow:0 18px 40px -12px rgba(31,59,115,.45);padding:14px 16px;font-family:"Cairo",Tahoma,sans-serif;color:#1F3B73}
+#sendbox h3{margin:0 0 10px;font-size:16px}#sendbox .r{display:flex;flex-wrap:wrap;gap:8px}
+#sendbox .r button{flex:1 1 140px;min-height:46px;border-radius:12px;border:0;color:#fff;font:700 15px "Cairo",Tahoma,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#sendbox .x{position:absolute;top:8px;left:10px;border:0;background:none;font-size:20px;color:#7a8ba5;cursor:pointer}
+#sendbox p{margin:10px 0 0;font-size:14px;color:#14532d;font-weight:700}
 </style></head><body><div class="mb-wrap"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mb-top"><a class="mb-brand" href="../">برامج مبروك</a><nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="34" height="24" rx="5" fill="#7E57C2"/><path d="M17 14.5v11l9-5.5z" fill="#fff"/><circle cx="35" cy="34" r="10" fill="#06B025" stroke="#fff" stroke-width="2.5"/><path d="M35 28.5v9m0 0l-4-4m4 4l4-4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><rect x="1" y="12" width="15" height="20" rx="3" fill="#1E6FFF"/><text x="8.5" y="26.5" font-size="11">W</text><rect x="16.5" y="12" width="15" height="20" rx="3" fill="#16A34A"/><text x="24" y="26.5" font-size="11">X</text><rect x="32" y="12" width="15" height="20" rx="3" fill="#E53935"/><text x="39.5" y="25.5" font-size="6.2">PDF</text></g></svg></span><b>محوّل الملفات</b></a><a class="tb on" href="../excel/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#16A34A"/><path d="M8 15h32M8 25h32M8 34h32M20 15v28M30 15v28" stroke="#fff" stroke-width="1.6" opacity=".75"/><rect x="8" y="5" width="32" height="10" rx="4" fill="#0E7C3A"/><text x="24" y="13.4" font-family="Arial" font-weight="900" font-size="8.5" fill="#fff" text-anchor="middle">XLS</text></svg></span><b>صورة إلى إكسل</b></a></nav></div></div>
 <header><div><h1>صورة إلى إكسل</h1><p>ضيف صورة أو سكانر أو PDF أو Word، راجع الجدول جنب الأصل، واحفظه ملف Excel.</p></div>
 </header>
@@ -265,7 +292,7 @@ html body .mb-top.withbar .bar .wide{flex:1 1 120px}html body .mb-top.withbar .b
 <label for="nums">الأرقام<select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label>
 <label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
 <button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
-<button id="save" class="save">احفظ Excel</button></div>
+<button id="save" class="save">احفظ Excel</button><button id="send" class="send" type="button">إرسال</button></div>
 <div class="row2"><div id="pages"></div><div id="status" role="status"></div></div>
 <div class="work">
 <section class="pane"><div class="head"><h2>الأصل</h2><button id="zoom">تكبير</button><button id="rot">لف الصورة</button><button id="del">حذف</button></div><div id="src" class="view" tabindex="0" aria-label="الصورة الأصلية"></div></section>
@@ -286,7 +313,7 @@ html body .mb-top.withbar .bar .wide{flex:1 1 120px}html body .mb-top.withbar .b
 {
 const $=i=>document.getElementById(i);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;
+let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;self.__xl={get pages(){return pages},workbook:()=>workbook()};
 const undo=[];
 
 /* ---------- cells, references, formulas ---------- */
@@ -755,4 +782,19 @@ new MutationObserver(()=>{if(busy)return;const t=st.textContent,m=/(\d+)\s*من\
   else if(!/^التحويل خلص/.test(t)&&!st.querySelector('.n,.ok'))last=last}).observe(st,{childList:true,characterData:true,subtree:true})})();
 </script><script>(function(){const I={"add": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"#1F3B73\"/><path d=\"M12 10v6M9 13h6\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\" fill=\"#2f9be6\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"4\" rx=\"1.5\" fill=\"#1F3B73\"/><path d=\"M8.5 11h7M8.5 14.5h7M8.5 18h4\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "go": "<path d=\"M4 12a8 8 0 0 1 13.6-5.7L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.6 5.7L4 15.4M4 20v-4.6h4.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#c62828\"/>", "save": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#fff\"/><text x=\"12\" y=\"16.3\" font-family=\"Arial\" font-weight=\"900\" font-size=\"11\" fill=\"#16A34A\" text-anchor=\"middle\">X</text><circle cx=\"18.5\" cy=\"18.5\" r=\"5\" fill=\"#1F3B73\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M18.5 15.7v5m0 0l-2-2m2 2l2-2\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "zoom": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\"/><path d=\"M15.5 15.5L21 21\" stroke=\"#1F3B73\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M10.5 7.5v6M7.5 10.5h6\" stroke=\"#2f9be6\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "rot": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M20 3.5v5h-5\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "del": "<path d=\"M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z\" fill=\"#e53935\"/><path d=\"M3.5 7h17M9 7V4.5h6V7\" stroke=\"#c62828\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>", "undo": "<path d=\"M9 7L4.5 11.5 9 16\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 11.5h9a5.5 5.5 0 0 1 0 11h-2\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "rowadd": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#16A34A\"/><path d=\"M18.5 15.2v4.6M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "rowdel": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#e53935\"/><path d=\"M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"};for(const k in I){const b=document.getElementById(k);if(!b)continue;b.textContent=b.textContent.replace('📋','').trim();b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')}})();</script><script>(function(){const bar=document.querySelector('main .bar'),top=document.querySelector('.mb-top'),home=bar&&bar.parentNode,next=bar&&bar.nextSibling;if(!bar||!top)return;
 for(const l of bar.querySelectorAll('label')){const t=l.firstChild;if(t&&t.nodeType===3&&t.textContent.trim()){const sp=document.createElement('span');sp.className='lt';sp.textContent=t.textContent;l.replaceChild(sp,t);l.title=sp.textContent}}
-const mq=matchMedia('(min-width:1250px)'),put=()=>{if(mq.matches){top.classList.add('withbar');top.appendChild(bar)}else{top.classList.remove('withbar');home.insertBefore(bar,next)}};mq.addEventListener('change',put);put()})();</script></body></html>
+const mq=matchMedia('(min-width:980px)'),put=()=>{if(mq.matches){top.classList.add('withbar');top.appendChild(bar)}else{top.classList.remove('withbar');home.insertBefore(bar,next)}};mq.addEventListener('change',put);put()})();</script><script>(function(){const sb=document.getElementById('send'),sv=document.getElementById('save');if(!sb)return;
+const sync=()=>{sb.disabled=sv.disabled};new MutationObserver(sync).observe(sv,{attributes:true,attributeFilter:['disabled']});sync();
+sb.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z" fill="#fff"/><path d="M21 3L10 13" stroke="#1f86cf" stroke-width="1.6"/></svg>');
+sb.onclick=async()=>{document.getElementById('sendbox')?.remove();sb.disabled=true;
+  try{const n=(document.getElementById('hint').value.trim()||__xl.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\s*\(\d+\)$/,'').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,' ');
+    const f=new File([await __xl.workbook()],n+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    let can=false;try{can=!!navigator.share&&!!navigator.canShare?.({files:[f]})}catch{}
+    const mob=/Android|iPhone|iPad/i.test(navigator.userAgent),down=()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+    const box=document.createElement('div');box.id='sendbox';box.innerHTML='<button class="x" aria-label="قفل">×</button><h3>الملف «'+f.name.replace(/[<>&]/g,'')+'» جاهز. ابعته بـ:</h3><div class="r"></div><p hidden></p>';
+    const r=box.querySelector('.r'),tip=box.querySelector('p'),say2=t=>{tip.hidden=false;tip.textContent=t};
+    const B=(t,bg,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.background=bg;b.onclick=fn;r.append(b)};
+    if(can)B('📤 مشاركة','#1F3B73',async()=>{try{await navigator.share({files:[f],title:n})}catch(e){if(e.name!=='AbortError'){down();say2('الجهاز رفض المشاركة، فالملف اتحفظ في «التنزيلات».')}}});
+    B('واتساب','#25D366',()=>{down();window.open(mob?'whatsapp://send':'https://web.whatsapp.com/','_blank');say2('الملف اتحفظ في «التنزيلات» — في واتساب دوس 📎 واختاره.')});
+    B('الإيميل','#E53935',()=>{down();location.href='mailto:?subject='+encodeURIComponent(n);say2('الملف اتحفظ في «التنزيلات» — في الإيميل دوس 📎 وارفقه.')});
+    box.querySelector('.x').onclick=()=>box.remove();document.body.append(box)}
+  catch(e){console.error(e);alert('الملف ما اتجهزش. جرّب تاني.')}finally{sync()}}})();</script></body></html>
