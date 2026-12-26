@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="icon" href="../icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1240e0">
+<title>أداة تعديل</title>
+<meta name="claude:search" content="Arabic tool that turns any image, photo or PDF into an editable Word file. A person uploads a design or scanned page, Claude reads its text and writes a full visual analysis (style, colours, fonts, letterforms, layout, harmony, identity), the person edits everything in place, picks a print size (the original's by default) and downloads a .docx. It can be installed as a desktop app, and can also read text on the device without Claude. Cobalt and white, right-to-left. Also: OCR, image to Word, design analyser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1ff);--zone:light-dark(#eef2ff,#151b33);--mut:light-dark(#4a5068,#aab2d5);--line:light-dark(#c5cff5,#2c3663);--act:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--bad:light-dark(#b3122a,#ff9aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+header{background:#1240e0;color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+header p{margin:10px 0 20px;max-width:46ch}header svg{width:100%;height:auto;display:block}
+button,.pick{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:8px 20px;border-radius:6px;border:1.5px solid var(--act);background:none;color:var(--act);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.main{background:var(--act);color:var(--on)}button:disabled{opacity:.5;cursor:default}
+.pick{background:#fff;color:#1240e0;border-color:#fff;min-height:52px;font-size:18px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,input:focus-visible+.pick{outline:3px solid #ff5fa2;outline-offset:2px}
+.drop{border:2px dashed #ffffff99;border-radius:10px;padding:20px;display:grid;gap:10px;justify-items:start}.drop.on{background:#ffffff26}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin:16px 0}
+.thumbs button{padding:6px;flex-direction:column;border-color:var(--line);color:var(--ink);font-size:14px;gap:4px}
+.thumbs button[aria-pressed=true]{border-color:var(--act);background:var(--zone)}.thumbs button[aria-pressed=false] img{opacity:.35}
+.thumbs img{width:100%;height:120px;object-fit:contain}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px}.steps li{display:flex;gap:10px;justify-content:space-between;background:var(--zone);padding:8px 14px;border-radius:6px}
+.steps b{font-weight:600;color:var(--mut)}.steps .err b,.err{color:var(--bad)}.steps .ok b{color:var(--act)}
+.zone{background:var(--zone)}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tabs [aria-selected=true]{background:var(--act);color:var(--on)}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);padding:clamp(16px,4vw,48px);margin-bottom:20px;border-radius:4px}
+.sheet [contenteditable],.ed{border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet [contenteditable]:hover,.ed:hover{box-shadow:0 0 0 2px #1240e033}
+[contenteditable]:focus{outline:2px solid #1240e0}
+.sheet table{width:100%;border-collapse:collapse}.sheet td{border:1px solid #777;padding:5px 8px}.scroll{overflow-x:auto}
+.blk{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:start;margin-bottom:8px}
+.blk>button{border:0;color:#5a607a;padding:0;font-size:22px;min-height:36px}.sheet img{max-width:100%;max-height:360px}
+.pal{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 26px}.pal div{flex:1 1 110px;font-size:14px}.pal i{display:block;height:72px;border-radius:5px;border:1px solid var(--line)}
+.ana{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:30px 44px}
+.ana section{border-top:2px solid var(--act);padding-top:12px}.ana ul{margin:8px 0 0;padding-inline-start:20px}
+.har{display:grid;gap:12px;margin-top:10px}.bar{height:9px;background:var(--line);border-radius:5px}.bar i{display:block;height:100%;background:var(--act);border-radius:5px}
+.note{color:var(--mut);font-size:14px}#cm{width:90px}select,#cm{font:16px "IBM Plex Sans Arabic",Tahoma;min-height:44px;padding:6px 12px;border:1.5px solid var(--act);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr)}header svg{max-width:420px;margin:auto}}
+.stage{position:relative;container-type:inline-size;overflow:hidden;box-shadow:0 0 0 1px #0002}.stage [contenteditable]{overflow-wrap:normal}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.kinds button{flex-direction:column;gap:4px;padding:14px 8px;border-color:var(--line);background:var(--bg);color:var(--ink);text-align:center}.kinds b{font:700 18px Alexandria,Tahoma,sans-serif}.kinds span{font-size:13px;font-weight:400;color:var(--mut);line-height:1.5}.kinds [aria-pressed=true]{border-color:var(--act);box-shadow:inset 0 0 0 2px var(--act)}@media(max-width:480px){.kinds{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.kinds b{font-size:15px}.kinds span{font-size:12px}}
+#dbox{margin-top:14px;background:#ffe94d;color:#111;padding:10px 14px;border-radius:6px;justify-content:space-between}#dbox button{border-color:#111;color:#111;min-height:40px}#dbox.off{background:none;color:var(--mut);padding:0}#dbox.off button{border-color:var(--act);color:var(--act)}::highlight(doubt){background-color:#ffe94d;color:#111}.gapcell{position:absolute;background:#ffe94d80;box-shadow:inset 0 0 0 2px #e0b400;pointer-events:none}
+</style></head><body>
+<header class="band"><div class="in"><div>
+<h1>أداة تعديل</h1>
+<p>ارفع صورة أو تصميم أو PDF، وخد ملف Word بنفس الشكل والألوان والمقاس، أو جداول Excel أو PDF. التحليل بيظهر هنا بس ومش بينزل في الملف.</p>
+<div class="drop" id="drop"><input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"><label class="pick" for="file">اختار صورة أو PDF</label><span>أو اسحب الملف هنا، أو الصق صورة. لحد 20 صفحة.</span></div>
+<div id="app" class="row" style="margin-top:14px" hidden><button id="inst" style="border-color:#fff;color:#fff">ثبّتها كبرنامج على جهازك</button><span id="instmsg" role="status"></span></div>
+</div>
+<svg viewBox="0 0 560 400" role="img" aria-label="تصميم يتحول إلى مستند قابل للتعديل">
+<path d="M52 44h214v312H52z" fill="#0a2796"/><path d="M40 32h214v312H40z" fill="#ffd34d"/><path d="M40 210c60-50 130 30 214-30v164H40z" fill="#ff5fa2"/><circle cx="104" cy="112" r="42" fill="#0b0d14"/><circle cx="118" cy="100" r="42" fill="#ffd34d"/>
+<text x="147" y="262" text-anchor="middle" font-family="Alexandria,Tahoma" font-weight="700" font-size="42" fill="#0b0d14">حروف</text><text x="147" y="300" text-anchor="middle" font-family="Alexandria,Tahoma" font-size="17" fill="#0b0d14">معرض الخط العربي</text>
+<path d="M272 190h44m-12-12 13 12-13 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M342 44h190v312H342z" fill="#0a2796"/><path d="M332 32h190v312H332z" fill="#fff"/>
+<text x="500" y="82" direction="rtl" font-family="Alexandria,Tahoma" font-weight="700" font-size="27" fill="#0b0d14">حروف</text><text x="500" y="108" direction="rtl" font-family="Alexandria,Tahoma" font-size="13" fill="#0b0d14">معرض الخط العربي</text><path d="M424 60v28" stroke="#1240e0" stroke-width="3"/>
+<g fill="#ffd34d"><path d="M460 130h40v40h-40z"/><path d="M412 130h40v40h-40z" fill="#ff5fa2"/><path d="M364 130h40v40h-40z" fill="#0b0d14"/></g>
+<path d="M356 196h144M376 216h124M366 236h134M356 270h144M396 290h104M370 310h130" stroke="#b8c3ee" stroke-width="7" stroke-linecap="round"/>
+</svg></div></header>
+<main>
+<div class="band" id="work" hidden><div class="in"><h2>الصفحات المختارة</h2><p class="note" id="cost"></p>
+<div class="thumbs" id="thumbs"></div>
+<div class="row" id="modebox" style="margin-bottom:12px"><label for="mode">طريقة القراءة</label><select id="mode"><option value="claude">بـClaude، أدق وبيقرا خط الإيد</option><option value="local">على الجهاز، للكلام المطبوع بس</option></select></div>
+<div class="row"><button class="main" id="go">ابدأ التحويل والتحليل</button><button id="stop" hidden>إيقاف</button><button id="clear">ابدأ من جديد</button></div>
+<ul class="steps" id="steps" aria-live="polite"></ul></div></div>
+<p class="band err" id="msg" role="alert" hidden></p>
+<div class="band zone" id="out" hidden><div class="in">
+<div class="row" style="justify-content:space-between"><h2>النتيجة</h2><div class="row"><button class="main" id="save">نزّل ملف Word</button><button id="share" hidden>إرسال</button></div></div>
+<div class="kinds" id="kinds" role="group" aria-label="نوع التحويل"><button data-k="same" aria-pressed="false"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M4 4h22v24H4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 12h22v24H14z" fill="#ffd34d" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="20" r="3" fill="#ff5fa2"/><path d="m16 33 7-7 4 4 3-3 4 6z" fill="#1240e0"/></svg><b>طبق الأصل</b><span>Word بنفس الشكل، وتقدر تعدّل فيه</span></button><button data-k="word" aria-pressed="false"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M9 4h15l9 9v23H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 4v9h9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 19h14M14 24h14M14 29h9" stroke="#2b6cd9" stroke-width="2.5" stroke-linecap="round"/></svg><b>Word</b><span>نص مرتب وجداول حقيقية</span></button><button data-k="xlsx" aria-pressed="false"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M9 4h15l9 9v23H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 4v9h9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 18h16v13H13zM13 24.500h16M21 18v13" fill="none" stroke="#1f8a4c" stroke-width="2.3"/></svg><b>Excel</b><span>جداول وأرقام بتتحسب</span></button><button data-k="pdf" aria-pressed="false"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M9 4h15l9 9v23H9z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 4v9h9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><text x="21" y="30" text-anchor="middle" font-family="Arial" font-weight="700" font-size="10" fill="#d3202f">PDF</text></svg><b>PDF</b><span>نفس الشكل، للطباعة والإرسال</span></button></div><p class="note" id="knote" role="status" hidden></p>
+<div class="row" id="sizer" style="margin-top:12px"><label for="size">مقاس الطباعة</label><select id="size"><option value="orig">نفس مقاس الأصل</option><option value="A5">A5</option><option value="A4">A4</option><option value="A3">A3</option><option value="custom">عرض محدد</option></select><span id="cmw" hidden><label for="cm">العرض بالسم</label> <input id="cm" type="number" min="3" max="55.8" step="0.1" inputmode="decimal"></span></div><p class="note" id="sizes" role="status"></p><p class="note" id="xnote" hidden>كل صفحة هتبقى ورقة عمل لوحدها. عرض الأعمدة وطول الصفوف من الورقة الأصلية، والأرقام بتنفع في الحساب، وتقدر تزوّد أو تعدّل أي خلية.</p>
+<p class="note" id="saved" role="status">اضغط على أي نص وعدّله، والتعديل هيظهر في الملف اللي هتنزّله.</p>
+<div class="row" id="dbox" hidden><p id="dnote" role="status"></p><button id="dbtn"></button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" aria-controls="p1">النص القابل للتعديل</button><button role="tab" id="t2" aria-selected="false" aria-controls="p2">التحليل (للعرض بس)</button></div>
+<div id="p1" role="tabpanel" aria-labelledby="t1"></div><div id="p2" role="tabpanel" aria-labelledby="t2" hidden></div></div></div>
+<div class="band"><div class="in note"><p>درجات الألوان ونسبها ومقاسات الملف مقاسة من الصورة نفسها. أسماء الخطوط والأحجام تقدير بصري، وراجع الأرقام والأسماء المهمة قبل الاعتماد عليها. الكلمات غير الواضحة بتظهر بعلامة [؟]. ملف Word بيستخدم خطوط موجودة على كل الأجهزة عشان التنسيق ما يتغيرش.</p></div></div>
+</main>
+<script>self.STANDALONE=true;if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
+<script src="lib/docx.iife.js" defer></script>
+<script src="lib/jszip.min.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
