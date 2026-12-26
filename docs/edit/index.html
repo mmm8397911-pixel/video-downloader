@@ -206,6 +206,9 @@ html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
 
 @media(min-width:761px){html body .tbar{width:max-content!important;flex:none!important}}
 html body .mbar,html body .mb-wrap{overflow-x:clip}
+
+/* «مجاني» ترجع في النص */
+@media(min-width:761px){html body .fstrip{justify-content:center!important;padding-left:12px!important}}
 </style>
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/fontkit.umd.min.js"></script>
@@ -237,10 +240,11 @@ html body .mbar,html body .mb-wrap{overflow-x:clip}
 </div>
 <script type="module" src="edit.js"></script>
 <script>
-/* الزرارين تحت المسافة الفاضية اللي بين «برامج مبروك» و«مجاني» بالظبط */
-(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f)return;t.style.transform="";if(innerWidth<761)return;
-var c=t.querySelectorAll(".tb");if(!c.length)return;var L=c[c.length-1].getBoundingClientRect().left,R=c[0].getBoundingClientRect().right;L=Math.min(L,c[0].getBoundingClientRect().left);R=Math.max(R,c[c.length-1].getBoundingClientRect().right);
-var g=(f.getBoundingClientRect().right+b.getBoundingClientRect().left)/2;t.style.transform="translateX("+Math.round(g-(L+R)/2)+"px)"}
+/* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
+(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
+var c=[].slice.call(t.querySelectorAll(".tb")).map(function(e){return e.getBoundingClientRect()});if(!c.length)return;
+var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.map(function(r){return r.left})),dx=Math.round(b.getBoundingClientRect().left-R);
+t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
 </body>
