@@ -663,6 +663,24 @@ section{padding-top:40px!important;padding-bottom:40px!important}
     });
   })();
 
+  // ---------- أرقام آخر إصدار: من ملف على موقعنا (versions.json) — ولو مش موجود من GitHub ----------
+  var mabroukVersions = (function () {
+    var api = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases";
+    function viaApi() {
+      return Promise.all([
+        fetch(api + "/latest").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+        fetch(api + "/tags/android").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      ]).then(function (a) {
+        var m = a[1] && (a[1].body || "").match(/1\.0\.\d+/);
+        return { windows: a[0] && a[0].tag_name ? a[0].tag_name.replace(/^v/, "") : "", android: m ? m[0] : "" };
+      });
+    }
+    return fetch("versions.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.windows && j.android ? j : viaApi(); })
+      .catch(viaApi);
+  })();
+
   // ---------- كل البرامج: رقم آخر إصدار ----------
   (function () {
     var api = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases";
@@ -672,10 +690,7 @@ section{padding-top:40px!important;padding-bottom:40px!important}
     win.href = gh + "/latest/download/Mabrouk-Setup.exe";
     apk.href = gh + "/download/android/Mabrouk-Video-Android.apk";
     function setV(el, v) { el.querySelector(".rv").textContent = v ? "آخر إصدار: " + v : "آخر إصدار"; }
-    fetch(api + "/latest").then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { setV(win, j && j.tag_name ? j.tag_name.replace(/^v/, "") : ""); }).catch(function () { setV(win, ""); });
-    fetch(api + "/tags/android").then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { var m = j && (j.body || "").match(/1\.0\.\d+/); setV(apk, m ? m[0] : ""); }).catch(function () { setV(apk, ""); });
+    mabroukVersions.then(function (v) { setV(win, v.windows); setV(apk, v.android); });
   })();
 
   // ---------- إشعار أحمر فوق لما ينزل تحديث جديد ----------
@@ -705,8 +720,8 @@ section{padding-top:40px!important;padding-bottom:40px!important}
       box.classList.remove("show");
     });
     // أول زيارة: نحفظ النسخة الحالية من غير إشعار، وبعد كده أي نسخة أحدث تظهر بالأحمر
-    function check(key, url, pick) {
-      return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    function check(key, pick) {
+      return mabroukVersions.then(function (j) {
         if (!j) return;
         var n = pick(j); if (!n) return;
         var old = seen(key);
@@ -719,13 +734,13 @@ section{padding-top:40px!important;padding-bottom:40px!important}
     var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
     var isPC = !isAndroid && !isIOS && !/Mobile/i.test(ua);
     Promise.all([
-      !isAndroid ? null : check("android", api + "/tags/android", function (j) {
-        var m = (j.body || "").match(/1\.0\.\d+/); if (!m) return null;
-        return { ver: m[0], label: "تطبيق الأندرويد " + m[0], href: gh + "/download/android/Mabrouk-Video-Android.apk" };
+      !isAndroid ? null : check("android", function (j) {
+        if (!j.android) return null;
+        return { ver: j.android, label: "تطبيق الأندرويد " + j.android, href: gh + "/download/android/Mabrouk-Video-Android.apk" };
       }),
-      !isPC ? null : check("windows", api + "/latest", function (j) {
-        if (!j.tag_name) return null;
-        return { ver: j.tag_name, label: "برنامج الويندوز " + j.tag_name.replace(/^v/, ""), href: gh + "/latest/download/Mabrouk-Setup.exe" };
+      !isPC ? null : check("windows", function (j) {
+        if (!j.windows) return null;
+        return { ver: "v" + j.windows, label: "برنامج الويندوز " + j.windows, href: gh + "/latest/download/Mabrouk-Setup.exe" };
       })
     ]).then(show);
   })();

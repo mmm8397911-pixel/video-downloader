@@ -89,3 +89,20 @@ jobs:
             out/Mabrouk-Setup.exe
             out/Mabrouk-PDF-Store.msix
             VideoDownloader-Windows.zip
+
+      - name: Write latest version on the site (so the update notice works without GitHub API limits)
+        shell: bash
+        env:
+          KEY: windows
+          VER: 1.0.${{ github.run_number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -c "import json,os;p='docs/versions.json';d=json.load(open(p)) if os.path.exists(p) else {};d[os.environ['KEY']]=os.environ['VER'];open(p,'w').write(json.dumps(d,ensure_ascii=False)+'\\n')"
+            git add docs/versions.json
+            git diff --cached --quiet && break
+            git commit -qm "Site: latest $KEY version $VER" && git push -q origin HEAD:main && break
+            sleep $((i*5))
+          done

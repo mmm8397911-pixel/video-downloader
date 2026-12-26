@@ -44,6 +44,9 @@ try:  # رقم النسخة بيتكتب وقت البناء على جيت ها�
 except Exception:  # noqa
     VERSION = "0.0.0"
 UPDATE_API = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases/latest"
+# بديل لو جيت هاب رفض (حد الـ 60 مرة في الساعة على نفس النت): رقم آخر نسخة من موقعنا
+UPDATE_SITE = "https://mmm8397911-pixel.github.io/video-downloader/versions.json"
+UPDATE_EXE = "https://github.com/mmm8397911-pixel/video-downloader/releases/download/{tag}/Mabrouk-Setup.exe"
 
 
 # ------------------------------------------------------------------ التحديث التلقائي
@@ -61,22 +64,31 @@ def check_and_download_update(on_progress, on_ready):
 
     def work():
         try:
-            req = urllib.request.Request(UPDATE_API, headers={"User-Agent": "Mabrouk-Updater",
-                                                              "Accept": "application/vnd.github+json"})
-            rel = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
-            new = rel.get("tag_name", "")
+            try:
+                req = urllib.request.Request(UPDATE_API, headers={"User-Agent": "Mabrouk-Updater",
+                                                                  "Accept": "application/vnd.github+json"})
+                rel = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+                new = rel.get("tag_name", "")
+                asset = next((a for a in rel.get("assets", []) if a.get("name") == "Mabrouk-Setup.exe"), None)
+                if not asset:
+                    return
+                url, size = asset["browser_download_url"], int(asset.get("size") or 0)
+            except Exception:  # noqa — جيت هاب رفض: ناخد الرقم من موقعنا
+                req = urllib.request.Request(UPDATE_SITE, headers={"User-Agent": "Mabrouk-Updater", "Cache-Control": "no-cache"})
+                ver = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8")).get("windows", "")
+                if not ver:
+                    return
+                new = "v" + ver
+                url, size = UPDATE_EXE.format(tag=new), 0
             if _ver_tuple(new) <= _ver_tuple(VERSION):
                 return
-            asset = next((a for a in rel.get("assets", []) if a.get("name") == "Mabrouk-Setup.exe"), None)
-            if not asset:
-                return
-            size = int(asset.get("size") or 0)
             dest = os.path.join(tempfile.gettempdir(), f"Mabrouk-Update-{new}.exe")
             if not (os.path.exists(dest) and os.path.getsize(dest) == size):
                 part = dest + ".part"
                 with urllib.request.urlopen(urllib.request.Request(
-                        asset["browser_download_url"], headers={"User-Agent": "Mabrouk-Updater"}), timeout=60) as r, \
+                        url, headers={"User-Agent": "Mabrouk-Updater"}), timeout=60) as r, \
                         open(part, "wb") as f:
+                    size = size or int(r.headers.get("Content-Length") or 0)
                     got = 0
                     while True:
                         chunk = r.read(256 * 1024)
