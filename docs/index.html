@@ -408,6 +408,10 @@ input.mk-url{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:
 input.mk-url:focus{border-color:var(--navy)}
 .mk-chips em{cursor:pointer}
 button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
+/* زرار «نزّل»: صغير ومدوّر وعليه أيقونة التنزيل */
+.app button.wd-go,button.mk-btn.wd-go{width:66px!important;height:66px;padding:0!important;margin:4px auto 10px!important;display:flex;align-items:center;justify-content:center;border-radius:50%!important;background:#E6B422!important;border:4px solid #fff!important;box-shadow:0 6px 16px -6px rgba(31,59,115,.55)}
+button.wd-go:hover{transform:translateY(-2px)}
+button.wd-go svg{color:#1F3B73}
 /* كل البرامج — آخر إصدار */
 .rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
 .rc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:18px 14px;text-decoration:none;color:var(--ink);box-shadow:0 12px 30px -20px rgba(28,53,112,.5);transition:transform .15s}
@@ -464,7 +468,7 @@ button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
             <div class="mk-top"><span></span><span></span><span></span></div>
             <input class="mk-url" id="cardUrl" type="url" inputmode="url" dir="ltr" placeholder="حط لينك الفيديو هنا… https://">
             <div class="mk-chips"><em class="on" data-k="video">🎬 فيديو</em><em data-k="audio">🎵 صوت MP3</em></div>
-            <button class="mk-btn" type="submit">⬇ نزّل</button>
+            <button class="mk-btn wd-go" type="submit" title="نزّل" aria-label="نزّل"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="mk-prog"><span id="cardMsg">نزّل من هنا على طول، من غير تثبيت.</span></div>
           </form>
         </div>
@@ -503,7 +507,7 @@ button.mk-btn{width:100%;font:inherit;font-weight:800;cursor:pointer}
         <label class="chip"><input type="radio" name="wdKind" value="audio" hidden>🎵 صوت MP3</label>
         <button class="chip wd-paste" type="button" id="wdPaste">📋 الصق</button>
       </div>
-      <button class="dl wd-go" type="submit" id="wdGo">⬇ نزّل</button>
+      <button class="dl wd-go" type="submit" id="wdGo" title="نزّل" aria-label="نزّل"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="prog"><span id="wdMsg">حط اللينك ودوس «نزّل». الفيديو هينزل على جهازك على طول.</span><b id="wdPct"></b></div>
       <div class="wd-bar" id="wdBar"><i></i></div>
     </form>
