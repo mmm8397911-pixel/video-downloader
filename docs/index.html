@@ -491,6 +491,18 @@ html body .start{border-color:#c9d4e8!important}
 html body .start .btn,html body button.btn#save,html body #installBtn{background:#1F3B73!important;color:#fff!important;border:0!important;background-image:none!important}
 html body #save{background:#06B025!important}
 html body .install{border-color:#c9d4e8!important}
+
+/* أزرار المهام فوق: كارت ناعم وجواه دايرة فيها رسمة المهمة */
+html body .tasks{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px;max-width:900px;width:100%;margin:22px auto 6px;padding:0}
+html body .tasks .tk{width:auto;height:100%;box-sizing:border-box;text-align:center}
+.tk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px 14px;border-radius:22px;text-decoration:none;color:#1F3B73;background:linear-gradient(180deg,#ffffff,#eef4fb);border:1px solid #dfe8f3;box-shadow:0 10px 22px -14px rgba(31,59,115,.45),inset 0 2px 0 #fff;transition:transform .12s,box-shadow .12s}
+.tk:hover{transform:translateY(-3px);box-shadow:0 16px 28px -14px rgba(31,59,115,.55),inset 0 2px 0 #fff}
+.tk-i{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffffff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -4px 8px rgba(47,155,230,.25),0 6px 12px -6px rgba(47,155,230,.6)}
+.tk-i svg{width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.tk b{font-size:17px;font-weight:800}
+.tk small{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7a95}
+.tk small i{width:7px;height:7px;border-radius:50%;background:#06B025}
+@media(max-width:760px){html body .tasks{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}.tk-i{width:66px;height:66px}.tk-i svg{width:38px;height:38px}}
 .apps-g{grid-template-columns:minmax(0,640px)!important;justify-content:center}
 html body .mbrand{background:none!important;box-shadow:none!important}
 html body .mbrand span{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,120,.35)!important;box-shadow:0 8px 18px -10px rgba(47,155,230,.9)!important}
@@ -509,6 +521,7 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
 <div class="topband">
 <div class="wrap">
 <div class="freebar fb2"><span><span class="ms" aria-hidden="true">redeem</span> مجاني 100%</span>بدون إعلانات • بدون تسجيل • بدون اشتراك</div>
+<div class="tasks" role="navigation" aria-label="المهام"><a class="tk" href="#video" data-kind="video"><span class="tk-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="28" rx="6" fill="#1F3B73"/><path d="M19 15v14l12-7z" fill="#fff"/><circle cx="37" cy="36" r="9" fill="#06B025" stroke="#fff" stroke-width="2"/><path d="M37 31v8m0 0l-3-3m3 3l3-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b><small><i></i>يوتيوب وأكتر</small></a><a class="tk" href="#video" data-kind="audio"><span class="tk-i"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 33V12l18-4v21" fill="none" stroke="#1F3B73" stroke-width="4" stroke-linejoin="round"/><circle cx="14" cy="33" r="6" fill="#1F3B73"/><circle cx="32" cy="29" r="6" fill="#1F3B73"/></svg></span><b>صوت MP3</b><small><i></i>الصوت بس</small></a><a class="tk" href="tool/"><span class="tk-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 20 26)"><rect x="8" y="10" width="20" height="26" rx="3" fill="#185ABD"/><text x="18" y="28" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">W</text></g><g transform="rotate(10 30 26)"><rect x="22" y="12" width="20" height="26" rx="3" fill="#107C41"/><text x="32" y="30" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">X</text></g><rect x="14" y="16" width="20" height="26" rx="3" fill="#E53935"/><text x="24" y="33" text-anchor="middle" font-family="Arial" font-weight="900" font-size="8" fill="#fff">PDF</text></svg></span><b>محوّل الملفات</b><small><i></i>Word • Excel • PDF</small></a><a class="tk" href="#" id="tkWin"><span class="tk-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="26" rx="4" fill="#1F3B73"/><rect x="9" y="13" width="30" height="18" rx="2" fill="#bfe3fa"/><path d="M24 15v11m0 0l-4-4m4 4l4-4" fill="none" stroke="#06B025" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 39h14" stroke="#1F3B73" stroke-width="4" stroke-linecap="round"/></svg></span><b>برنامج الويندوز</b><small><i></i>ويندوز 10 / 11</small></a></div>
 
   <header class="hero" id="video">
     <div>
@@ -662,6 +675,19 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
     mabroukVersions.then(function (v) { setV(win, v.windows); setV(apk, v.android); });
   })();
 
+
+  // أزرار المهام: فيديو/صوت بيختار النوع في خانة التنزيل، والويندوز بينزّل البرنامج
+  (function () {
+    document.querySelectorAll(".tk[data-kind]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var r = document.querySelector('#webdl input[name="wdKind"][value="' + a.dataset.kind + '"]');
+        if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+        setTimeout(function () { var u = document.getElementById("wdUrl"); if (u) u.focus({ preventScroll: true }); }, 400);
+      });
+    });
+    var w = document.getElementById("tkWin");
+    if (w) w.href = "https://github.com/mmm8397911-pixel/video-downloader/releases/latest/download/Mabrouk-Setup.exe";
+  })();
   // ---------- إشعار أحمر فوق لما ينزل تحديث جديد ----------
   (function () {
     var api = "https://api.github.com/repos/mmm8397911-pixel/video-downloader/releases";
