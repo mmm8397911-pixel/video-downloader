@@ -172,6 +172,12 @@ html body .thumbs img{border-radius:6px;max-width:100%;display:block}
 html body .tbar{grid-template-columns:repeat(2,172px)!important;justify-content:start!important;margin-inline-start:0!important}
 html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(2,1fr)!important;width:100%!important}}
+
+/* «مجاني» على الشمال عشان ما تبقاش فوق الزراير */
+@media(min-width:761px){html body .fstrip{justify-content:flex-end!important;padding-left:24px!important;min-height:48px}}
+
+@media(min-width:761px){html body .tbar{width:max-content!important;flex:none!important}}
+html body .mbar,html body .mb-wrap{overflow-x:clip}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head><body>
@@ -213,4 +219,11 @@ html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
 <script src="lib/docx.iife.js" defer></script>
 <script src="lib/jszip.min.js" defer></script>
 <script src="app.js?v=7" defer></script>
+<script>
+/* الزرارين تحت المسافة الفاضية اللي بين «برامج مبروك» و«مجاني» بالظبط */
+(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f)return;t.style.transform="";if(innerWidth<761)return;
+var c=t.querySelectorAll(".tb");if(!c.length)return;var L=c[c.length-1].getBoundingClientRect().left,R=c[0].getBoundingClientRect().right;L=Math.min(L,c[0].getBoundingClientRect().left);R=Math.max(R,c[c.length-1].getBoundingClientRect().right);
+var g=(f.getBoundingClientRect().right+b.getBoundingClientRect().left)/2;t.style.transform="translateX("+Math.round(g-(L+R)/2)+"px)"}
+addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
+</script>
 </body></html>
