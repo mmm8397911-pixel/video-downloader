@@ -301,6 +301,9 @@ html body .mb-top.withbar .bar .wide{flex:1 1 90px}
 #status.count i{width:110px!important;height:6px!important}
 #status.done .ok{width:20px!important;height:20px!important;font-size:12px!important}
 }
+</style>
+<style>
+:is(main,.bar) button.prt{background:#fff!important;color:#1F3B73!important}
 </style></head><body><div class="mb-wrap"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mb-top"><a class="mb-brand" href="../">برامج مبروك</a><nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="34" height="24" rx="5" fill="#7E57C2"/><path d="M17 14.5v11l9-5.5z" fill="#fff"/><circle cx="35" cy="34" r="10" fill="#06B025" stroke="#fff" stroke-width="2.5"/><path d="M35 28.5v9m0 0l-4-4m4 4l4-4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><rect x="1" y="12" width="15" height="20" rx="3" fill="#1E6FFF"/><text x="8.5" y="26.5" font-size="11">W</text><rect x="16.5" y="12" width="15" height="20" rx="3" fill="#16A34A"/><text x="24" y="26.5" font-size="11">X</text><rect x="32" y="12" width="15" height="20" rx="3" fill="#E53935"/><text x="39.5" y="25.5" font-size="6.2">PDF</text></g></svg></span><b>محوّل الملفات</b></a><a class="tb on" href="../excel/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="#16A34A"/><path d="M8 15h32M8 25h32M8 34h32M20 15v28M30 15v28" stroke="#fff" stroke-width="1.6" opacity=".75"/><rect x="8" y="5" width="32" height="10" rx="4" fill="#0E7C3A"/><text x="24" y="13.4" font-family="Arial" font-weight="900" font-size="8.5" fill="#fff" text-anchor="middle">XLS</text></svg></span><b>صورة إلى إكسل</b></a></nav></div></div>
 <header><div><h1>صورة إلى إكسل</h1><p>ضيف صورة أو سكانر أو PDF أو Word، راجع الجدول جنب الأصل، واحفظه ملف Excel.</p></div>
 </header>
@@ -311,7 +314,7 @@ html body .mb-top.withbar .bar .wide{flex:1 1 90px}
 <label for="nums">الأرقام<select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label>
 <label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
 <button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
-<button id="save" class="save">احفظ Excel</button><button id="send" class="send" type="button">إرسال</button></div>
+<button id="save" class="save">احفظ Excel</button><button id="send" class="send" type="button">إرسال</button><button id="print" class="prt" type="button">طباعة</button></div>
 <div class="row2"><div id="pages"></div><div id="status" role="status"></div></div>
 <div class="work">
 <section class="pane"><div class="head"><h2>الأصل</h2><button id="zoom">تكبير</button><button id="rot">لف الصورة</button><button id="del">حذف</button></div><div id="src" class="view" tabindex="0" aria-label="الصورة الأصلية"></div></section>
@@ -332,7 +335,7 @@ html body .mb-top.withbar .bar .wide{flex:1 1 90px}
 {
 const $=i=>document.getElementById(i);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;self.__xl={get pages(){return pages},workbook:()=>workbook()};
+let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;self.__xl={get pages(){return pages},workbook:()=>workbook(),cell:(t,i,c)=>show(value(t,i,c)),width:t=>width(t),get join(){return $('join').value}};
 const undo=[];
 
 /* ---------- cells, references, formulas ---------- */
@@ -820,4 +823,15 @@ sb.onclick=async()=>{document.getElementById('sendbox')?.remove();sb.disabled=tr
     box.querySelector('.x').onclick=()=>box.remove();document.body.append(box)}
   catch(e){console.error(e);alert('الملف ما اتجهزش. جرّب تاني.')}finally{sync()}}})();</script><script>(function(){const g=document.getElementById('grid');if(!g)return;let on=false;
 const fit=()=>{if(on)return;on=true;const t=g.querySelector('table');if(t){t.style.zoom='';if(innerWidth>=700){const k=Math.min(1,(g.clientHeight-4)/t.offsetHeight,(g.clientWidth-4)/t.offsetWidth);t.style.zoom=k<1?String(Math.max(.5,k)):''}}on=false};
-new MutationObserver(()=>requestAnimationFrame(fit)).observe(g,{childList:true});new ResizeObserver(()=>requestAnimationFrame(fit)).observe(g);addEventListener('resize',fit)})();</script></body></html>
+new MutationObserver(()=>requestAnimationFrame(fit)).observe(g,{childList:true});new ResizeObserver(()=>requestAnimationFrame(fit)).observe(g);addEventListener('resize',fit)})();</script><script>(function(){const pb=document.getElementById('print'),sv=document.getElementById('save');if(!pb)return;
+const sync=()=>{pb.disabled=sv.disabled};new MutationObserver(sync).observe(sv,{attributes:true,attributeFilter:['disabled']});sync();
+pb.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="6" rx="1.5" fill="#cfdbea"/><rect x="2.5" y="8" width="19" height="9" rx="2.5" fill="#1F3B73"/><rect x="6" y="13" width="12" height="8" rx="1.5" fill="#fff" stroke="#1F3B73" stroke-width="1.5"/><path d="M8.5 16h7M8.5 18.5h5" stroke="#2f9be6" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="11" r="1" fill="#06B025"/></svg>');
+const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+pb.onclick=()=>{const X=self.__xl,list=X.pages.flatMap(p=>p.tables);if(!list.length)return;
+  const title=(document.getElementById('hint').value.trim()||X.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\.[^.]+$/,'');
+  const html=list.map(t=>{const w=X.width(t),hide=new Set,span={};for(const m of t.merges||[]){span[m[0]+','+m[1]]=m;for(let r=m[0];r<=m[2];r++)for(let c=m[1];c<=m[3];c++)if(r!==m[0]||c!==m[1])hide.add(r+','+c)}
+    return '<table dir="'+(t.rtl?'rtl':'ltr')+'">'+t.rows.map((r,i)=>'<tr>'+Array.from({length:w},(_,c)=>{if(hide.has(i+','+c))return'';const m=span[i+','+c],v=X.cell(t,i,c),num=/^-?[\d,.]+$/.test(v);
+      return '<td'+(m?' rowspan="'+(m[2]-m[0]+1)+'" colspan="'+(m[3]-m[1]+1)+'" style="text-align:center"':'')+' class="'+(r.b?'b ':'')+(num?'n':'')+'"'+(r.fill?' bgcolor="'+esc(r.fill)+'"':'')+'>'+esc(v)+'</td>'}).join('')+'</tr>').join('')+'</table>'}).join('<div class="gap"></div>');
+  const doc='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:16pt;margin:0 0 8mm;text-align:center}table{width:100%;border-collapse:collapse;font-size:11pt;page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #444;padding:4px 7px;vertical-align:middle}td.b{font-weight:700}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.gap{height:10mm}</style></head><body><h1>'+esc(title)+'</h1>'+html+'</body></html>';
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script></body></html>
