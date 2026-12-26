@@ -136,6 +136,16 @@ html body .tbar .tb[href*="tool"] .tb-i svg{width:48px!important;height:48px!imp
 @media(max-width:760px){html body .tbar .tb[href*="tool"] .tb-i{width:54px!important}html body .tbar .tb[href*="tool"] .tb-i svg{width:46px!important;height:46px!important}}
 
 @media(min-width:761px){html body .tbar{grid-template-columns:repeat(3,172px)!important}html body .tbar .tb,html body .tbar .tb.on{width:172px!important}}
+
+/* «برامج مبروك» في أقصى اليمين */
+html body .fstrip{position:relative}
+@media(min-width:761px){html body .fstrip .top-brand{position:absolute;right:24px;top:50%;transform:translateY(-50%)}}
+@media(max-width:760px){html body .fstrip{justify-content:space-between!important}}
+
+/* «مجاني»: الخانة بيضا والعلامة بس دهبي */
+html body .fstrip .free{background:#fff!important;color:#1F3B73!important;border:1.5px solid #e6c35a!important;box-shadow:0 3px 10px -5px rgba(31,59,115,.35)!important}
+html body .fstrip .free svg{width:18px!important;height:18px!important}
+html body .fstrip .free svg path{fill:#E0A91F!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head><body>
