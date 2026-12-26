@@ -119,8 +119,12 @@ async function step(k,ask,images,set){
   catch(e){console.warn(k,e);stat[k]={bad:1,t:why(e)};steps();throw e}}
 // ملفات القراءة: بتتحمّل ملفات عادية (أسرع وأخف) وبتبدأ أول ما تختار ملف
 let modelsP=null;
-function loadModels(){return modelsP||=(async()=>{const get=n=>fetch('m/'+n+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Uint8Array(b));
-  const [w,d,a,e]=await Promise.all(['wasm','det','ar','en'].map(get));await script('ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS}})().catch(e=>{modelsP=null;throw e})}
+// بينزّل بس ملف التشغيل اللي الجهاز هيستخدمه، ومضغوط (أخف 4 مرات)
+function loadModels(){return modelsP||=(async()=>{const get=n=>fetch('m/'+n).then(r=>{if(!r.ok)throw 0;return r}),buf=r=>r.arrayBuffer().then(b=>new Uint8Array(b));
+  const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1,gz=typeof DecompressionStream=='function';
+  const wasm=gz?get(MT?'wasmmt.gz':'wasm1.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip')))).then(buf):(MT?fetch('lib/ort-wasm-simd-threaded.wasm').then(buf):get('wasm.bin').then(buf));
+  const [w,d,a,e]=await Promise.all([wasm,...['det','ar','en'].map(n=>get(n+'.bin').then(buf))]);await script('ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS}})().catch(e=>{modelsP=null;throw e})}
+if(self.STANDALONE)addEventListener('load',()=>setTimeout(()=>warm(),1200));
 function warm(){if(!self.STANDALONE&&S.mode!=='local')return;loadModels().catch(()=>{});loadOrt().catch(()=>{})}
 let ortP=null;function loadOrt(){return window.ort?Promise.resolve():(ortP||=script('lib/ort.wasm.min.js').catch(e=>{ortP=null;throw e}))}
 async function engine(say){if(!self.localOCR){say('بيحمّل محرك القراءة المحلي لأول مرة، حوالي 50 ميجا…');await Promise.all([loadOrt(),loadModels()]);await script('ocr.js');await script('local-analysis.js');say('')}}
