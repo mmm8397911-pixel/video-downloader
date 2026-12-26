@@ -122,7 +122,17 @@ object Updater {
                 MaterialAlertDialogBuilder(a).setMessage("مقدرناش ننزّل التحديث. اتأكد من النت وجرّب تاني.").setPositiveButton("تمام", null).show()
                 return@launch
             }
-            if (!installSession(a, f)) openInstaller(a, f)
+            // شاشة التثبيت بتاعة الموبايل بتتفتح من جوه التطبيق وهو قدامك، فمش بتتمنع
+            MaterialAlertDialogBuilder(a)
+                .setTitle("✔ التحديث نزل")
+                .setMessage("دوس «ثبّت دلوقتي»، وبعدين «تحديث» في الشاشة اللي هتظهر.\nالفيديوهات والصورة مش هيتمسحوا.")
+                .setCancelable(false)
+                .setPositiveButton("ثبّت دلوقتي") { _, _ ->
+                    try { openInstaller(a, f) } catch (e: Exception) { if (!installSession(a, f)) {
+                        MaterialAlertDialogBuilder(a).setMessage("مقدرناش نفتح التثبيت. جرّب تاني.").setPositiveButton("تمام", null).show() } }
+                }
+                .setNegativeButton("بعدين", null)
+                .show()
         }
     }
 
