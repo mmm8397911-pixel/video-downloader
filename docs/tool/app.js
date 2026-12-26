@@ -197,6 +197,7 @@ function stage(p,x){const q=v=>v*100+'cqw',R=p.h/p.w,s=el('div',{className:'stag
   if(!locked(x))for(const b of x.blocks)if(b.t==='table'&&b.grid&&b.cells)b.rows.forEach((r,j)=>r.forEach((_,i)=>{const k=x.dir==='rtl'?b.grid.xs.length-2-i:i,X=b.grid.xs,Y=b.grid.ys,d=el('div',{className:'gapcell',title:'خانة محتاجة مراجعة'});Object.assign(d.style,{left:q(X[k]),width:q(X[k+1]-X[k]),top:q(Y[j]*R),height:q((Y[j+1]-Y[j])*R)});marks.push({e:d,box:1,f:()=>dCell(b,j,i)});s.prepend(d)}));
   return s}
 function draw(){
+  if(S.fmt==='xlsx'||S.fmt==='pdf')S.fmt='docx';
   $('work').hidden=!S.pages.length;
   $('thumbs').replaceChildren(...S.pages.map((p,i)=>{const b=el('button',{disabled:!!ctl,onclick(){p.on=!p.on;S.a=S.b=null;keep();draw()}},el('img',{src:p.src,alt:''}),`صفحة ${i+1}`);b.setAttribute('aria-pressed',p.on);return b}));
   buttons();steps();
