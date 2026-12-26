@@ -124,10 +124,40 @@ html body .tbar .tb[href*="about"]{--c:#1E88E5;--cl:#eaf3fd}
 html body .tbar .tb:hover,html body .tbar .tb:active,html body .tbar .tb.on{border-color:var(--c)!important;background:var(--cl)!important}
 html body .tbar .tb.on{border-width:2px!important;box-shadow:0 4px 14px -5px var(--c)!important}
 html body .tbar .tb.on b{color:var(--c)!important}
+
+/* الكروت اللي فوق: أصغر ومقاس واحد بالظبط في كل الصفحات */
+html body .tbar{grid-template-columns:repeat(3,150px)!important;width:auto!important;gap:10px!important;justify-content:center!important}
+html body .tbar .tb,html body .tbar .tb.on{width:150px!important;height:54px!important;min-height:0!important;padding:0 10px!important;gap:8px!important;border-width:2px!important}
+html body .tbar .tb:not(.on):not(:hover){border-color:#c3d2e6!important}
+html body .tbar .tb .tb-i{width:36px!important;height:36px!important;flex:none}
+html body .tbar .tb .tb-i svg{width:24px!important;height:24px!important}
+html body .tbar .tb b{font-size:14px!important;white-space:nowrap}
+@media(max-width:760px){html body .tbar{grid-template-columns:repeat(3,1fr)!important;width:100%!important;gap:8px!important}
+ html body .tbar .tb,html body .tbar .tb.on{width:auto!important;height:64px!important;padding:4px!important;gap:3px!important}
+ html body .tbar .tb .tb-i{width:32px!important;height:32px!important}html body .tbar .tb .tb-i svg{width:21px!important;height:21px!important}
+ html body .tbar .tb b{font-size:12.5px!important}}
+
+/* كروت صفحة حول: نفس المقاس */
+html body .tc{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+
+/* الشريط اللي فوق خالص: «برامج مبروك» جنب «مجاني» (دهبي) */
+html body .fstrip{display:flex!important;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:7px 12px!important;background:#fff!important;border-bottom:1px solid #e1e8f2}
+html body .fstrip .top-brand{display:inline-block;font:800 18px "Cairo","Segoe UI",Tahoma,sans-serif;color:#fff!important;text-decoration:none;background:linear-gradient(135deg,#4fb3ec,#2f9be6);padding:3px 18px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(47,155,230,.7)}
+html body .fstrip .free{display:inline-flex;align-items:center;gap:6px;font:800 14px "Cairo","Segoe UI",Tahoma,sans-serif;color:#6b4a00;background:linear-gradient(135deg,#ffe58a,#f5c542 55%,#e0a91f);padding:4px 14px;border-radius:999px;border:1px solid #d9a521;box-shadow:0 3px 10px -4px rgba(201,150,20,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+html body .fstrip .free svg path{fill:#8a5d00}
+html body .mbar .mbrand,html body .mb-top .mb-brand{display:none!important}
+html body .mbar-in,html body .mb-top{justify-content:center!important}
+@media(max-width:760px){html body .fstrip{gap:8px;padding:6px 8px!important}html body .fstrip .top-brand{font-size:16px;padding:2px 14px}html body .fstrip .free{font-size:12.5px;padding:3px 10px}
+ html body .mbar-in{flex-direction:row!important;flex-wrap:nowrap!important}html body .mlogo{display:none!important}html body .mb-top{flex-direction:row!important}}
+
+@media(min-width:761px){html body .mbar-in{padding:8px 24px!important;min-height:0!important}html body .mlogo img{width:40px!important;height:40px!important}html body .mlogo{position:absolute;left:24px}html body .mbar-in{position:relative}}
+
+html body .tbar{padding:0!important;margin:0!important}
+html body .fstrip{padding:5px 12px!important}
 </style>
 </head>
 <body>
-<header class="mbar"><div class="fstrip"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg> مجاني 100% • بدون إعلانات<span class="fs-x"> • بدون تسجيل • بدون اشتراك</span></div><div class="mbar-in">
+<header class="mbar"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg> مجاني 100% • بدون إعلانات<span class="fs-x"> • بدون تسجيل • بدون اشتراك</span></span></div><div class="mbar-in">
   <a class="mbrand" href="../"><span>برامج <b>مبروك</b></span></a>
   <nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="34" height="24" rx="5" fill="#7E57C2"/><path d="M17 14.5v11l9-5.5z" fill="#fff"/><circle cx="35" cy="34" r="10" fill="#06B025" stroke="#fff" stroke-width="2.5"/><path d="M35 28.5v9m0 0l-4-4m4 4l4-4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 20 26)"><rect x="8" y="10" width="20" height="26" rx="3" fill="#185ABD"/><text x="18" y="28" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">W</text></g><g transform="rotate(10 30 26)"><rect x="22" y="12" width="20" height="26" rx="3" fill="#107C41"/><text x="32" y="30" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">X</text></g><rect x="14" y="16" width="20" height="26" rx="3" fill="#E53935"/><text x="24" y="33" text-anchor="middle" font-family="Arial" font-weight="900" font-size="8" fill="#fff">PDF</text></svg></span><b>محوّل الملفات</b></a><a class="tb on" href="../about/"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#1E88E5"/><circle cx="24" cy="15" r="3.2" fill="#fff"/><rect x="21" y="21" width="6" height="15" rx="3" fill="#fff"/></svg></span><b>حول</b></a></nav>
   <a class="mlogo" href="../"><img src="../icon.png" alt="برامج مبروك"></a>
