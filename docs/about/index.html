@@ -210,7 +210,14 @@ html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
 @media(min-width:761px){html body .tbar{grid-template-columns:repeat(3,172px)!important}}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}html body .tbar .tb b{font-size:11.5px!important;white-space:normal!important;text-align:center;line-height:1.2}}
 </style>
-</head>
+
+<style>
+/* صفحات العمل: من غير شريط «برامج مبروك / مجاني»، والكروت فوق خالص */
+html body .fstrip{display:none!important}
+html body .tbar{transform:none!important}
+@media(min-width:761px){html body .mb-top,html body .mbar-in{justify-content:flex-start!important;padding:6px 24px!important;min-height:0!important}}
+@media(max-width:760px){html body .mb-top,html body .mbar-in{padding:6px 8px!important}}
+</style></head>
 <body>
 <header class="mbar"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mbar-in">
   <a class="mbrand" href="../"><span>برامج <b>مبروك</b></span></a>
@@ -235,7 +242,7 @@ html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
 <footer><a href="../">برامج مبروك</a> • </footer>
 <script>
 /* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
-(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
+(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f||!b.offsetParent)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
 var c=[].slice.call(t.querySelectorAll(".tb")).map(function(e){return e.getBoundingClientRect()});if(!c.length)return;
 var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.map(function(r){return r.left})),dx=Math.round(b.getBoundingClientRect().left-R);
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
