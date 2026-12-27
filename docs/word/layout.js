@@ -71,41 +71,50 @@ let mc=null;const spot=(s,f)=>{mc||=document.createElement('canvas').getContext(
 // ---- شيت إكسل بنفس شكل الورقة: نفس عرض الأعمدة وارتفاع الصفوف والخط والمحاذاة ----
 function lineText(it){const s=[...it].sort((p,q)=>p.x-q.x),ss=[];s.forEach((i,k)=>{const p=s[k-1];if(p&&i.x-(p.x+p.w)>i.h*.18&&p.s.trim()&&i.s.trim()&&!/\s$/.test(p.s)&&!/^\s/.test(i.s))ss.push(' ');ss.push(i.s)});const raw=ss.join(''),rtl=rtlOf(raw.normalize('NFKC'));let x=punct(fixText(logical(ss,rtl)));if(rtl)x=x.replace(/[()[\]{}<>«»]/g,ch=>MIRROR[ch]||ch);return x}
 const lineGroups=it=>{const ls=[];for(const i of [...it].sort((p,q)=>p.y-q.y)){let l=ls.find(l=>Math.abs(l.y-i.y)<Math.max(i.h,l.h,4)*.45);if(!l)ls.push(l={y:i.y,h:i.h,it:[]});l.it.push(i);if(i.s.trim()&&i.h>l.h)l.h=i.h}return ls.sort((p,q)=>p.y-q.y)};
-const lookOf=(it,x0,x1)=>{const v=it.filter(i=>i.s.trim());if(!v.length)return null;const hs=v.map(i=>i.h).sort((a,b)=>a-b),sz=Math.round(hs[hs.length>>1]*2)/2,l=Math.min(...v.map(i=>i.x)),r=Math.max(...v.map(i=>i.x+i.w)),w=x1-x0,mid=(l+r)/2-(x0+x1)/2;
-  const f={};for(const i of v)f[i.fn]=(f[i.fn]||0)+1;return{b:v.every(i=>i.b),sz:Math.max(6,Math.min(40,sz)),f:Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0],al:Math.abs(mid)<w*.12?'center':mid>0?'right':'left'}};
-function sheetOf(its,grids,W,H){
-  const g=grids.sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0))[0];if(!g||g.xs.length<3)return null;
-  const xs=g.xs,C=xs.length-1,colOf=x=>{for(let c=0;c<C;c++)if(x<xs[c+1])return c;return C-1};
-  const inG=i=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return x>g.x0&&x<g.x1&&y>g.y0&&y<g.y1},inside=its.filter(inG),outside=its.filter(i=>!inG(i));
-  const rows=[],look=[],heights=[],merges=[],border=[];
-  const addLine=l=>{const r=rows.length,row=Array(C).fill(''),lk=Array(C).fill(null);
-    // قطع السطر: الكلام اللي بينه مسافة كبيرة
-    const s=l.it.filter(i=>i.s.trim()||1).sort((p,q)=>p.x-q.x),segs=[];let cur=[];for(const i of s){const p=cur.filter(q=>q.s.trim()).at(-1);if(p&&i.s.trim()&&i.x-(p.x+p.w)>l.h*1.6){segs.push(cur);cur=[]}cur.push(i)}if(cur.length)segs.push(cur);
-    const real=segs.filter(q=>q.some(i=>i.s.trim()));
-    if(real.length===1){const q=real[0],k=lookOf(q,g.x0,g.x1);row[0]=lineText(q);lk[0]=k;merges.push([r,0,r,C-1])}
-    else{// كل جزء من السطر ياخد الأعمدة الأقرب له، ويتدمجوا عشان الكلام ما يتكسرش
-      const mid=q=>(Math.min(...q.map(i=>i.x))+Math.max(...q.map(i=>i.x+i.w)))/2,M=real.map(mid),own=Array.from({length:C},(_,c)=>{const x=(xs[c]+xs[c+1])/2;let k=0;M.forEach((m,j)=>{if(Math.abs(m-x)<Math.abs(M[k]-x))k=j});return k});
-      real.forEach((q,j)=>{let cs=own.map((o,c)=>o===j?c:-1).filter(c=>c>=0);if(!cs.length)cs=[colOf(M[j])];const c0=cs[0],c1=cs.at(-1),x=lineText(q);row[c0]=row[c0]?row[c0]+' '+x:x;lk[c0]=lookOf(q,xs[c0],xs[c1+1]);if(c1>c0)merges.push([r,c0,r,c1])})}
-    rows.push(row);look.push(lk);heights.push(Math.max(14,l.h*1.55))};
-  const before=lineGroups(outside.filter(i=>i.y<g.y0+2)),after=lineGroups(outside.filter(i=>i.y>=g.y0+2));
-  let py=null;const gap=l=>{if(py!=null&&l.y-py>l.h*2.6){rows.push(Array(C).fill(''));look.push(Array(C).fill(null));heights.push(Math.min(30,(l.y-py)-l.h*1.5))}py=l.y};
-  for(const l of before){gap(l);addLine(l)}
-  // الجدول نفسه: كل خانة بمكانها ودمجها
-  const R0=rows.length,Rn=g.ys.length-1,box=Array.from({length:Rn},()=>Array.from({length:C},()=>[]));
-  const inR=y=>{for(let r=0;r<Rn;r++)if(y>=g.ys[r]-1&&y<=g.ys[r+1]+1)return r;return -1};
-  for(const i of inside){const r=inR(i.y-i.h*.3),c=colOf(i.x+i.w/2);if(r>=0)box[r][c].push(i)}
-  const hasV=(x,y0,y1)=>g.V.some(v=>Math.abs(v.x-x)<2.5&&v.y0<=y0+2&&v.y1>=y1-2),hasH=(y,x0,x1)=>g.H.some(h=>Math.abs(h.y-y)<2.5&&h.x0<=x0+2&&h.x1>=x1-2),own=Array.from({length:Rn},()=>Array(C).fill(null));
-  for(let r=0;r<Rn;r++){rows.push(Array(C).fill(''));look.push(Array(C).fill(null));heights.push(Math.max(12,g.ys[r+1]-g.ys[r]))}
-  for(let r=0;r<Rn;r++)for(let c=0;c<C;c++){border.push([R0+r,c]);if(own[r][c])continue;let c2=c;while(c2+1<C&&!hasV(xs[c2+1],g.ys[r],g.ys[r+1]))c2++;let r2=r;while(r2+1<Rn&&!hasH(g.ys[r2+1],xs[c],xs[c2+1]))r2++;
-    const it=[];for(let a=r;a<=r2;a++)for(let b=c;b<=c2;b++){own[a][b]=1;it.push(...box[a][b])}if(r2>r||c2>c)merges.push([R0+r,c,R0+r2,c2]);
-    if(it.length){rows[R0+r][c]=lineGroups(it).map(l=>lineText(l.it)).join('\n');look[R0+r][c]=lookOf(it,xs[c],xs[c2+1])}}
-  py=null;for(const l of after){if(py==null){py=g.y1}gap(l);addLine(l)}
-  const all=rows.flat().filter(Boolean),rtl=all.filter(x=>rtlOf(x)).length*2>=all.length;
-  let widths=xs.slice(1).map((x,c)=>x-xs[c]);
-  if(rtl){const f=a=>[...a].reverse();for(let i=0;i<rows.length;i++){rows[i]=f(rows[i]);look[i]=f(look[i])}widths=f(widths);for(const m of merges){const [a,b,c,d]=m;m[1]=C-1-d;m[3]=C-1-b}for(const q of border)q[1]=C-1-q[1]}
-  // شكل الخلية المدموجة بيتحط في أول خانة فيها
-  for(const [a,b,c,d] of merges)if(!look[a][b])for(let r=a;r<=c&&!look[a][b];r++)for(let k=b;k<=d;k++)if(look[r][k]){look[a][b]=look[r][k];break}
-  return{rtl,rows,look,heights,widths,merges,border}}
+const lookOf=(it,x0,x1)=>{const v=it.filter(i=>i.s.trim());if(!v.length)return null;const hs=v.map(i=>i.h).sort((a,b)=>a-b),sz=Math.round(hs[hs.length>>1]*2)/2,l=Math.min(...v.map(i=>i.x)),r=Math.max(...v.map(i=>i.x+i.w));
+  const f={};for(const i of v)f[i.fn]=(f[i.fn]||0)+1;return{b:v.every(i=>i.b),sz:Math.max(6,Math.min(40,sz)),f:Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0],al:alignIn(l,r,x0,x1)}};
+// تركيب الشيت: كام جدول تحت بعض + السطور اللي برّاهم، على أعمدة مشتركة. القياسات بالنقطة (pt)
+// bands: {xs,y0,y1,hs:[ارتفاع الصفوف],cells:[{r,c0,r2,c1,t,k,u,q}]}  —  lines: {y,h,segs:[{t,x0,x1,k,u}]}
+function compose(bands,lines,tol){
+  bands.sort((a,b)=>a.y0-b.y0);
+  // الجدول اللي أعمدته أكتر هو الأساس، والباقي بيتظبط عليه: نفس الخط على نفس الامتداد = عمود واحد
+  const cl=[];for(const b of [...bands].sort((p,q)=>q.xs.length-p.xs.length)){if(!cl.length){b.xs.forEach(x=>cl.push({x}));b.ref=[...cl];continue}
+    const near=x=>cl.reduce((m,c)=>Math.abs(c.x-x)<Math.abs(m.x-x)?c:m),df=b.xs.map(x=>near(x).x-x).filter(d=>Math.abs(d)<tol*1.6).sort((p,q)=>p-q),dx=df.length>b.xs.length/2?df[df.length>>1]:0;
+    let last=-1e9;b.ref=b.xs.map((x,j)=>{const w=Math.min(j?x-b.xs[j-1]:1e9,j+1<b.xs.length?b.xs[j+1]-x:1e9),c=near(x+dx);if(Math.abs(c.x-x-dx)<Math.min(tol*1.3,w*.48)&&c.x>last){last=c.x;return c}const n={x:Math.max(x+dx,last+2)};cl.push(n);last=n.x;return n});cl.sort((p,q)=>p.x-q.x)}
+  const xs=cl.map(c=>c.x),C=xs.length-1;bands.forEach(b=>b.map=b.ref.map(c=>cl.indexOf(c)));
+  const rows=[],look=[],heights=[],merges=[],border=[],unsure=[],box={};
+  const blankRow=h=>{rows.push(Array(C).fill(''));look.push(Array(C).fill(null));heights.push(h);return rows.length-1};
+  const putLine=l=>{const r=blankRow(Math.max(11,l.h*1.5)),S=l.segs;
+    const place=(s,c0,c1)=>{rows[r][c0]=rows[r][c0]?rows[r][c0]+' '+s.t:s.t;look[r][c0]={...s.k,al:alignIn(s.x0,s.x1,xs[c0],xs[c1+1])};if(c1>c0)merges.push([r,c0,r,c1]);if(s.u)unsure.push([r,c0])};
+    if(S.length===1)return place(S[0],0,C-1);
+    // كل جزء من السطر ياخد الأعمدة الأقرب له
+    const M=S.map(s=>(s.x0+s.x1)/2),own=Array.from({length:C},(_,c)=>{const x=(xs[c]+xs[c+1])/2;let j=0;M.forEach((m,i)=>{if(Math.abs(m-x)<Math.abs(M[j]-x))j=i});return j});
+    S.forEach((s,j)=>{const cs=own.map((o,c)=>o===j?c:-1).filter(c=>c>=0);if(cs.length)place(s,cs[0],cs.at(-1));else{let c=0;while(c<C-1&&M[j]>=xs[c+1])c++;rows[r][c]=(rows[r][c]+' '+s.t).trim();look[r][c]||={...s.k,al:'center'}}})};
+  const flow=[...bands.map(b=>({y:b.y0,b})),...lines.map(l=>({y:l.y,l}))].sort((a,b)=>a.y-b.y);let end=null;
+  for(const f of flow){const top=f.b?f.b.y0:f.l.y-f.l.h*.75,g=end==null?0:top-end;if(g>5)blankRow(Math.min(60,g));
+    if(f.l){putLine(f.l);end=f.l.y+f.l.h*.75;continue}
+    const b=f.b,R0=rows.length;b.hs.forEach(h=>blankRow(Math.max(9,h)));end=b.y1;
+    for(const c of b.cells){const r=R0+c.r,r2=R0+c.r2,c0=b.map[c.c0],c1=b.map[c.c1+1]-1;if(c.t){rows[r][c0]=c.t;look[r][c0]=c.k}if(c.u)unsure.push([r,c0]);if(c.q)box[r+','+c0]=c.q;
+      if(r2>r||c1>c0)merges.push([r,c0,r2,c1]);for(let i=r;i<=r2;i++)for(let j=c0;j<=c1;j++)border.push([i,j])}}
+  const txt=rows.flat().filter(x=>/\p{L}/u.test(x)),rtl=txt.filter(x=>rtlOf(x)).length*2>=txt.length;let widths=xs.slice(1).map((x,c)=>x-xs[c]),bx=box;
+  if(rtl){const f=a=>[...a].reverse();rows.forEach((r,i)=>{rows[i]=f(r);look[i]=f(look[i])});widths=f(widths);for(const m of merges)[m[1],m[3]]=[C-1-m[3],C-1-m[1]];for(const q of [...border,...unsure])q[1]=C-1-q[1];
+    // مكان الخانة المدموجة = أول عمود فيها بعد القلب
+    for(const [a,b,,d] of merges)if(d>b){rows[a][b]=rows[a][d];rows[a][d]='';look[a][b]=look[a][d];look[a][d]=null;for(const q of unsure)if(q[0]===a&&q[1]===d)q[1]=b}
+    bx={};for(const s in box){const [r,c]=s.split(',').map(Number);let n=C-1-c;const m=merges.find(m=>m[0]===r&&m[3]===n);if(m)n=m[1];bx[r+','+n]=box[s]}}
+  return{rtl,rows,look,heights,widths,merges,border,unsure,box:bx}}
+const alignIn=(l,r,x0,x1)=>{const w=x1-x0,a=l-x0,b=x1-r;const n=Math.min(a,b),m=Math.max(a,b);return n<w*.04+3&&m>Math.max(n,2)*2.5||m-n>=Math.max(w*.14,3)?a>b?'right':'left':'center'};
+function sheetOf(its,grids){
+  const gs=[];for(const g of [...grids].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)))if(g.xs.length>=3&&!gs.some(o=>g.y0<o.y1-1&&g.y1>o.y0+1))gs.push(g);if(!gs.length)return null;
+  const at=(i,g)=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return x>g.x0&&x<g.x1&&y>g.y0&&y<g.y1},outside=its.filter(i=>!gs.some(g=>at(i,g)));
+  const bands=gs.map(g=>{const xs=g.xs,ys=g.ys,C=xs.length-1,R=ys.length-1,cells=[],own=Array.from({length:R},()=>[]),bx=Array.from({length:R},()=>Array.from({length:C},()=>[]));
+    for(const i of its){if(!at(i,g))continue;const x=i.x+i.w/2,y=i.y-i.h*.3;let r=0,c=0;while(r<R-1&&y>=ys[r+1])r++;while(c<C-1&&x>=xs[c+1])c++;bx[r][c].push(i)}
+    const hasV=(x,a,b)=>g.V.some(v=>Math.abs(v.x-x)<2.5&&v.y0<=a+2&&v.y1>=b-2),hasH=(y,a,b)=>g.H.some(h=>Math.abs(h.y-y)<2.5&&h.x0<=a+2&&h.x1>=b-2);
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(own[r][c])continue;let c1=c,r2=r;while(c1+1<C&&!own[r][c1+1]&&!hasV(xs[c1+1],ys[r],ys[r+1]))c1++;while(r2+1<R&&!hasH(ys[r2+1],xs[c],xs[c1+1]))r2++;
+      const it=[];for(let a=r;a<=r2;a++)for(let b=c;b<=c1;b++){own[a][b]=1;it.push(...bx[a][b])}cells.push({r,c0:c,r2,c1,t:it.some(i=>i.s.trim())?lineGroups(it).map(l=>lineText(l.it)).join('\n').trim():'',k:lookOf(it,xs[c],xs[c1+1])})}
+    return{xs,y0:g.y0,y1:g.y1,hs:ys.slice(1).map((y,i)=>y-ys[i]),cells}});
+  const lines=lineGroups(outside).map(l=>{const segs=[];let cur=[];for(const i of [...l.it].sort((p,q)=>p.x-q.x)){const p=cur.filter(q=>q.s.trim()).at(-1);if(p&&i.s.trim()&&i.x-(p.x+p.w)>l.h*1.6){segs.push(cur);cur=[]}cur.push(i)}segs.push(cur);
+    return{y:l.y-l.h*.35,h:l.h,segs:segs.map(q=>q.filter(i=>i.s.trim()).length?{t:lineText(q),x0:Math.min(...q.filter(i=>i.s.trim()).map(i=>i.x)),x1:Math.max(...q.filter(i=>i.s.trim()).map(i=>i.x+i.w)),k:lookOf(q,0,1)}:null).filter(Boolean)}}).filter(l=>l.segs.length);
+  return compose(bands,lines,8)}
 async function fromText(pg,mode){
   const vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const tc=await pg.getTextContent({disableNormalization:true});await pg.getOperatorList().catch(()=>{});
@@ -179,64 +188,89 @@ function group(lines,W,o={}){
   return fixParens(out)}
 
 
-// ---- ورقة متصوّرة (سكانر): كلام المحرك + خطوط الجدول من الصورة → شيت بنفس الشكل ----
-async function scanSheet(o){const {L,WH:[W,H],img}=o,pw=o.pw||595.3,k=pw/W;if(!L.length)return null;
+// ---- ورقة متصوّرة (سكانر): كلام المحرك + خطوط الجداول من الصورة → شيت بنفس الشكل ----
+// كلمات الحسابات اللي المحرك بيغلط في نقطها (ب/ي، ط/ظ، د/ذ، ح/ج): بتتصلح لو نفس رسم الكلمة من غير نقط
+const SK=w=>w.replace(/[أإآ]/g,'ا').replace(/[يئنتثى](?=.)/g,'ب').replace(/ى$/,'ي').replace(/ظ/g,'ط').replace(/ذ/g,'د').replace(/[جخ]/g,'ح').replace(/ض/g,'ص').replace(/ة$/,'ه').replace(/ز/g,'ر').replace(/ش/g,'س').replace(/غ/g,'ع');
+const LEX=new Map('يورو دولار جنيه مصري بيان ملاحظات تحويل تحويلات وتحويلات والتحويلات التحويلات تحريرا تحريرها تمويل التمويل اجمالي الاجمالي المطلوب الرصيد شيك شيكات الشيك الشيكات المرتبات مرتبات فاتورة حساب العلاج مصروفات متبقي التامينات الاجتماعية الدكتور التسليم المالية العهدة استعاضة المنصرف والتجارية الهندسية المشروعات'.split(' ').map(w=>[SK(w),w])),HZ=w=>w.replace(/[أإآ]/g,'ا').replace(/ة$/,'ه').replace(/ى$/,'ي'),LX=new Set([...LEX.values()].map(HZ));
+const lex=s=>s.replace(/[\u0621-\u064a]{4,}/g,w=>LX.has(HZ(w))?w:LEX.get(SK(w))||w);
+async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.length)return null;
   const im=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=img});if(!im)return null;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(im,0,0,W,H);
-  const D=cx.getImageData(0,0,W,H).data,dk=new Uint8Array(W*H),lum=i=>D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11;
-  // لون الورقة = أكتر لون منتشر؛ الخط = أغمق منها بشكل واضح (خطوط الجدول في السكانر بتبقى رمادي فاتح)
-  const hist=new Uint32Array(256);for(let i=0;i<W*H;i+=7)hist[lum(i)|0]++;let bg=255,mx=0;for(let v=0;v<256;v++)if(hist[v]>mx){mx=hist[v];bg=v}const th=bg-18;
-  for(let i=0;i<W*H;i++)dk[i]=lum(i)<th?1:0;
-  const hs=L.map(l=>l.b.y1-l.b.y0).sort((a,b)=>a-b),hm=hs[hs.length>>1]||20;
-  // خط رأسي جوه سطر: عمود غامق في معظم ارتفاع السطر
-  const vcut=(y0,y1)=>{y0=Math.max(0,Math.floor(y0));y1=Math.min(H,Math.ceil(y1));const n=y1-y0,out=[];if(n<4)return out;let run=null;
-    for(let x=0;x<W;x++){let c=0;for(let y=y0;y<y1;y++)c+=dk[y*W+x];if(c>=n*.8){if(run&&x-run[1]<=2)run[1]=x;else out.push(run=[x,x])}}return out.filter(r=>r[1]-r[0]<hm*.5).map(r=>(r[0]+r[1])/2)};
-  // خط أفقي بين سطرين
-  const hline=(y0,y1,x0,x1)=>{y0=Math.max(0,Math.floor(y0));y1=Math.min(H-1,Math.ceil(y1));x0=Math.max(0,Math.floor(x0));x1=Math.min(W,Math.ceil(x1));const n=x1-x0;if(n<10)return null;
-    for(let y=y0;y<=y1;y++){let c=0;for(let x=x0;x<x1;x++)c+=dk[y*W+x]|dk[Math.min(H-1,y+1)*W+x]|dk[Math.max(0,y-1)*W+x];if(c>=n*.8)return y}return null};
-  const words=l=>(l.w||[]).filter(w=>w.t&&w.t.replace(/[\u2047\ue000\ue001]/g,'').trim());
-  const ls=L.map(l=>({b:l.b,w:words(l),y:(l.b.y0+l.b.y1)/2,h:l.b.y1-l.b.y0})).filter(l=>l.w.length).sort((a,b)=>a.y-b.y);
-  // سطور المحرك اللي على نفس الارتفاع (خانات جنب بعض) تبقى سطر واحد
-  const rows=[];for(const l of ls){const r=rows.find(r=>Math.min(r.y1,l.b.y1)-Math.max(r.y0,l.b.y0)>.5*Math.min(l.h,r.y1-r.y0));if(r){r.w.push(...l.w.map(w=>({...w,o:r.n++})));r.y0=Math.min(r.y0,l.b.y0);r.y1=Math.max(r.y1,l.b.y1)}else rows.push({y0:l.b.y0,y1:l.b.y1,n:l.w.length,w:l.w.map((w,i)=>({...w,o:i}))})}
-  rows.forEach(r=>{r.y=(r.y0+r.y1)/2;r.h=r.y1-r.y0;const h=Math.min(r.h,hm*1.4);r.cut=vcut(r.y-h*.4,r.y+h*.4)});
-  // أعمدة الجدول = خطوط رأسية متكررة في سطور كتير
-  const T0=rows.filter(r=>r.cut.length>=2);if(T0.length<2)return null;const all=T0.flatMap(r=>r.cut).sort((a,b)=>a-b),cl=[];
-  for(const x of all){const c=cl.at(-1);if(c&&x-c.x<hm*.6){c.s+=x;c.n++;c.x=c.s/c.n}else cl.push({x,s:x,n:1})}
-  // الخط الحقيقي ماشي متصل طول الجدول؛ حروف الكلام مش كده
-  const run=x=>{let best=[0,0],s=-1,miss=0;for(let y=0;y<H;y++){let d=0;for(let j=-2;j<=2;j++)d|=dk[y*W+Math.max(0,Math.min(W-1,Math.round(x)+j))];
-      if(d){if(s<0)s=y;miss=0}else if(s>=0&&++miss>6){if(y-miss-s>best[1]-best[0])best=[s,y-miss];s=-1;miss=0}}if(s>=0&&H-s>best[1]-best[0])best=[s,H];return best};
-  const V=[];for(const x of [...new Set(all.map(Math.round))]){const r=run(x);if(r[1]-r[0]<hm*3)continue;const v=V.find(v=>Math.abs(v.x-x)<hm*.6);if(v){if(r[1]-r[0]>v.r[1]-v.r[0]){v.x=x;v.r=r}}else V.push({x,r})}if(V.length<3)return null;
-  const med=a=>[...a].sort((p,q)=>p-q)[a.length>>1],Y0=med(V.map(v=>v.r[0])),Y1=med(V.map(v=>v.r[1]));
-  const xs=V.filter(v=>Math.min(v.r[1],Y1)-Math.max(v.r[0],Y0)>=(Y1-Y0)*.75).map(v=>v.x).sort((a,b)=>a-b);if(xs.length<3)return null;
-  const T=rows.filter(r=>r.y>Y0&&r.y<Y1);if(!T.length)return null;
-  const t0=rows.indexOf(T[0]),t1=rows.indexOf(T.at(-1)),C=xs.length-1;
-  const colOf=x=>{for(let c=0;c<C;c++)if(x<xs[c+1])return c;return C-1};
-  const clean=s=>s.replace(/[\ue000\ue001]/g,'').replace(/\u2047/g,'').replace(/\s+/g,' ').trim(),doubtful=ws=>ws.some(w=>/\u2047/.test(w.t)||/\ue000/.test(w.t)&&/[0-9٠-٩]/.test(w.t));
-  const txt=ws=>punct(fixText(clean([...ws].sort((a,b)=>a.o-b.o).map(w=>w.t).join(' '))));
-  const look=(ws,x0,x1,h)=>{const l=Math.min(...ws.map(w=>w.x0)),r=Math.max(...ws.map(w=>w.x1)),mid=(l+r)/2-(x0+x1)/2,w=x1-x0;return{b:false,sz:Math.max(7,Math.min(28,Math.round(h*k*.85*2)/2)),f:'Arial',al:Math.abs(mid)<w*.12?'center':mid>0?'right':'left'}};
-  const out=[],lk=[],hts=[],merges=[],border=[],unsure=[],box={};
-  const put=(r,ws)=>{const R=out.length,row=Array(C).fill(''),lo=Array(C).fill(null);
-    const s=[...ws].sort((a,b)=>a.x0-b.x0),segs=[];let cur=[];for(const w of s){const p=cur.at(-1);if(p&&w.x0-p.x1>r.h*1.6){segs.push(cur);cur=[]}cur.push(w)}if(cur.length)segs.push(cur);
-    const M=segs.map(q=>(Math.min(...q.map(w=>w.x0))+Math.max(...q.map(w=>w.x1)))/2);
-    if(segs.length===1){row[0]=txt(segs[0]);lo[0]=look(segs[0],xs[0],xs[C],r.h);if(C>1)merges.push([R,0,R,C-1]);if(doubtful(segs[0]))unsure.push([R,0])}
-    else{const own=Array.from({length:C},(_,c)=>{const x=(xs[c]+xs[c+1])/2;let j=0;M.forEach((m,i)=>{if(Math.abs(m-x)<Math.abs(M[j]-x))j=i});return j});
-      segs.forEach((q,j)=>{let cs=own.map((o,c)=>o===j?c:-1).filter(c=>c>=0);if(!cs.length)cs=[colOf(M[j])];const c0=cs[0],c1=cs.at(-1);row[c0]=row[c0]?row[c0]+' '+txt(q):txt(q);lo[c0]=look(q,xs[c0],xs[c1+1],r.h);if(c1>c0)merges.push([R,c0,R,c1]);if(doubtful(q))unsure.push([R,c0])})}
-    out.push(row);lk.push(lo);hts.push(Math.max(12,r.h*k*1.5))};
-  let py=null;const gap=r=>{if(py!=null&&r.y-py>r.h*2.6){out.push(Array(C).fill(''));lk.push(Array(C).fill(null));hts.push(Math.min(30,(r.y-py-r.h*1.5)*k))}py=r.y};
-  for(let i=0;i<t0;i++){gap(rows[i]);put(rows[i],rows[i].w)}
-  // الجدول: كل كلمة في خانتها، والسطر اللي مافيش خط فوقه يكمّل الخانة اللي قبله
-  const R0=out.length;let last=-1;
-  for(let i=t0;i<=t1;i++){const r=rows[i],by=Array.from({length:C},()=>[]);for(const w of r.w)by[colOf((w.x0+w.x1)/2)].push(w);
-    const p=rows[i-1],sep=i===t0||hline(p.y1-2,r.y0+2,xs[0]+4,xs[C]-4)!=null;
-    if(!sep&&last>=0){const R=last;by.forEach((ws,c)=>{if(!ws.length)return;out[R][c]=(out[R][c]?out[R][c]+'\n':'')+txt(ws);lk[R][c]||=look(ws,xs[c],xs[c+1],r.h);if(doubtful(ws))unsure.push([R,c])});hts[R]+=r.h*k*1.2;for(let c=0;c<C;c++)box[R+','+c][3]=r.y1+r.h*.25;continue}
-    const R=out.length;for(let c=0;c<C;c++)box[R+','+c]=[xs[c]+3,r.y0-r.h*.25,xs[c+1]-3,r.y1+r.h*.25];out.push(by.map(ws=>ws.length?txt(ws):''));lk.push(by.map((ws,c)=>ws.length?look(ws,xs[c],xs[c+1],r.h):null));by.forEach((ws,c)=>{if(doubtful(ws))unsure.push([R,c])});hts.push(Math.max(14,r.h*k*1.7));last=R}
-  for(let r=R0;r<out.length;r++)for(let c=0;c<C;c++)border.push([r,c]);
-  // خط واحد بنفس المقاس لكل خانات الجدول، زي الورقة
-  {const z=[];for(let r=R0;r<out.length;r++)for(const q of lk[r])if(q)z.push(q.sz);z.sort((a,b)=>a-b);const m=z[z.length>>1];if(m)for(let r=R0;r<out.length;r++)for(const q of lk[r])if(q)q.sz=m}
-  py=rows[t1].y;for(let i=t1+1;i<rows.length;i++){gap(rows[i]);put(rows[i],rows[i].w)}
-  const txts=out.flat().filter(Boolean),rtl=txts.filter(x=>rtlOf(x)).length*2>=txts.length;let widths=xs.slice(1).map((x,c)=>(x-xs[c])*k);
-  if(rtl){const f=a=>[...a].reverse();for(let i=0;i<out.length;i++){out[i]=f(out[i]);lk[i]=f(lk[i])}widths=f(widths);for(const m of merges){const [a,b,c,d]=m;m[1]=C-1-d;m[3]=C-1-b}for(const q of border)q[1]=C-1-q[1];for(const q of unsure)q[1]=C-1-q[1];const b2={};for(const kk in box){const [a,c]=kk.split(',').map(Number);b2[a+','+(C-1-c)]=box[kk]}Object.keys(box).forEach(kk=>delete box[kk]);Object.assign(box,b2)}
-  for(const [a,b,c,d] of merges)if(!lk[a][b])for(let r=a;r<=c&&!lk[a][b];r++)for(let j=b;j<=d;j++)if(lk[r][j]){lk[a][b]=lk[r][j];break}
-  return{rtl,rows:out,look:lk,heights:hts,widths,merges,border,unsure,box,W,H}}
+  const gray=c=>{const D=c.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);for(let i=0;i<W*H;i++)g[i]=D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11;return g};
+  const G=gray(cx),dk=new Uint8Array(W*H);
+  // الخط = أغمق من الورقة حواليه (خطوط السكانر رمادي فاتح، ولون الورقة نفسه بيتغير من حتة لحتة)
+  {const B=32,bw=Math.ceil(W/B),bh=Math.ceil(H/B),bg=new Uint8Array(bw*bh);for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const h=new Uint16Array(256);let n=0;for(let y=j*B;y<Math.min(H,j*B+B);y+=2)for(let x=i*B;x<Math.min(W,i*B+B);x+=2){h[G[y*W+x]]++;n++}let a=0,v=255;while(v>0&&(a+=h[v])<n*.35)v--;bg[j*bw+i]=v}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)dk[y*W+x]=G[y*W+x]<bg[(y/B|0)*bw+(x/B|0)]-18?1:0}
+  const hs0=L.map(l=>l.b.y1-l.b.y0).sort((a,b)=>a-b),hm=hs0[hs0.length>>1]||20;
+  // قطع مستقيمة طويلة: at(i,j) = فيه حبر عند الخط i والمكان j (مع سماحية بكسل)
+  const strokes=(N,M,at,min)=>{const runs=[];for(let i=1;i<N-1;i++){let s=-1,last=-1,n=0;for(let j=0;j<=M;j++){if(j<M&&at(i,j)){if(s<0){s=j;n=0}n++;last=j}else if(s>=0&&(j-last>4||j===M)){if(last-s+1>=min&&n>=(last-s+1)*.8)runs.push({i,a:s,b:last+1,p:runs.length});s=-1}}}
+    const f=x=>{while(runs[x].p!==x)x=runs[x].p=runs[runs[x].p].p;return x};let st=0;for(let q=0;q<runs.length;q++){while(runs[q].i-runs[st].i>2)st++;for(let z=st;z<q;z++)if(runs[z].i<runs[q].i&&runs[z].a<runs[q].b+4&&runs[z].b>runs[q].a-4)runs[f(q)].p=f(z)}
+    const g=new Map;runs.forEach((r,x)=>{const y=f(x);g.has(y)?g.get(y).push(r):g.set(y,[r])});
+    return[...g.values()].map(R=>{let w=0,mi=0,mj=0;for(const r of R){const l=r.b-r.a;w+=l;mi+=r.i*l;mj+=(r.a+r.b)/2*l}mi/=w;mj/=w;let u=0,v=0;for(const r of R){const l=r.b-r.a,d=(r.a+r.b)/2-mj;u+=l*d*(r.i-mi);v+=l*d*d}
+      const a=Math.min(...R.map(r=>r.a)),b=Math.max(...R.map(r=>r.b)),is=R.map(r=>r.i),m=v>b-a?u/v:0;return{a,b,i:mi,j:mj,m:Math.abs(m)<.06?m:0,th:Math.max(...is)-Math.min(...is)}}).filter(s=>s.th<Math.max(10,(s.b-s.a)*.05))};
+  const V0=strokes(W,H,(x,y)=>dk[y*W+x]|dk[y*W+x-1]|dk[y*W+x+1],hm*1.5),H0=strokes(H,W,(y,x)=>dk[y*W+x]|dk[(y-1)*W+x]|dk[(y+1)*W+x],hm*2.6);
+  // مكان الخط وميله بالظبط من درجة السواد حواليه، والخط الحقيقي جنبيه فاضي (عكس حروف الكلام)
+  const tune=(S,g,d)=>S.filter(s=>{let n=0,sj=0,si=0,jj=0,ij=0,near=[0,0];const st=Math.max(1,(s.b-s.a)>>8);let N=0;for(let j=s.a;j<s.b;j+=st){const c=Math.round(s.i+s.m*(j-s.j));let w=0,m=0,lo=255,hi=0;for(let q=-3;q<=3;q++){const v=g(c+q,j);lo=Math.min(lo,v);hi=Math.max(hi,v)}for(let q=-3;q<=3;q++){const v=Math.max(0,(hi+lo)/2-g(c+q,j));w+=v;m+=v*(c+q)}
+      N++;for(const z of[0,1]){let on=0;for(let q=5;q<=8;q++)on|=d(c+(z?q:-q),j);near[z]+=on}if(w&&hi-lo>12){const i=m/w;n++;sj+=j;si+=i;jj+=j*j;ij+=i*j}}
+    if(n<4)return false;const v=jj-sj*sj/n;s.m=v?(ij-si*sj/n)/v:0;s.i=si/n;s.j=sj/n;return Math.max(...near)<N*.42});
+  const pix=(x,y)=>x<0||y<0||x>=W||y>=H?255:G[y*W+x],on=(x,y)=>x<0||y<0||x>=W||y>=H?0:dk[y*W+x];
+  V0.splice(0,V0.length,...tune(V0,pix,on));H0.splice(0,H0.length,...tune(H0,(y,x)=>pix(x,y),(y,x)=>on(x,y)));
+  const slope=(S,min)=>{const z=S.filter(s=>s.b-s.a>=min).sort((a,b)=>a.m-b.m),t=z.reduce((s,q)=>s+q.b-q.a,0);let a=0;for(const q of z)if((a+=q.b-q.a)>=t/2)return q.m;return 0};
+  const sv=slope(V0,hm*4),sh=slope(H0,hm*8),FX=(x,y)=>x-sv*y,FY=(x,y)=>y-sh*x;
+  // بعد عدل الميل: كل خط رأسي له X واحدة وكل خط أفقي له Y واحدة
+  const join=(S,tol,gap)=>{S.sort((a,b)=>a.p-b.p||a.a-b.a);let on=true;while(on){on=false;for(let i=0;i<S.length;i++)for(let j=S.length-1;j>i;j--){const a=S[i],b=S[j];if(Math.abs(a.p-b.p)<tol&&b.a<a.b+gap&&b.b>a.a-gap){const la=a.b-a.a,lb=b.b-b.a;a.p=(a.p*la+b.p*lb)/(la+lb);a.a=Math.min(a.a,b.a);a.b=Math.max(a.b,b.b);S.splice(j,1);on=true}}}return S};
+  const t0=Math.max(4,hm*.22),VL=join(V0.map(s=>({p:FX(s.i,s.j),a:FY(s.i,s.a),b:FY(s.i,s.b)})),t0,hm*1.2),HL=join(H0.map(s=>({p:FY(s.j,s.i),a:FX(s.a,s.i),b:FX(s.b,s.i)})),t0,hm*2);
+  // خط الجدول الرأسي بيقابل خطوط أفقية؛ ضل الورقة وحروف الكلام لأ
+  const hits=v=>HL.filter(h=>h.p>v.a-hm*.6&&h.p<v.b+hm*.6&&v.p>h.a-hm*.6&&v.p<h.b+hm*.6).length;
+  const VG=VL.filter(v=>hits(v)>=2).sort((a,b)=>a.a-b.a);
+  // جدول = خطوط رأسية متراكبة في الارتفاع
+  const groups=[];for(const v of [...VG].sort((a,b)=>(b.b-b.a)-(a.b-a.a))){const g=groups.find(g=>Math.min(g.b,v.b)-Math.max(g.a,v.a)>(v.b-v.a)*.5);if(g){g.v.push(v);if(v.b-v.a>hm*3){g.a=Math.min(g.a,v.a);g.b=Math.max(g.b,v.b)}}else groups.push({a:v.a,b:v.b,v:[v]})}
+  // الكلام بمكانه بعد عدل الميل. ارتفاع الكلمة = نص سطرها
+  const clean=s=>s.replace(/[\ue000\ue001\u2047]/g,'').replace(/\s+/g,' ').trim();let ord=0;
+  const words=L.flatMap(l=>{const my=(l.b.y0+l.b.y1)/2,mx=(l.b.x0+l.b.x1)/2,y=FY(mx,my),h=l.b.y1-l.b.y0;return(l.w||[]).filter(w=>clean(w.t)||/\u2047/.test(w.t)).map(w=>({t:clean(w.t),bad:/\u2047/.test(w.t),un:/\ue000/.test(w.t),x0:FX(w.x0,my),x1:FX(w.x1,my),y,h,o:ord++,l}))});
+  const txt=ws=>lex(punct(fixText([...ws].sort((a,b)=>a.o-b.o).map(w=>w.t).filter(Boolean).join(' '))).replace(/([\u0621-\u064a٠-٩])\s*\.$/,'$1')),unsure=ws=>ws.some(w=>w.bad||w.un&&/[0-9٠-٩]/.test(w.t));
+  // سطور الكلام: كلمات على نفس الارتفاع
+  const linesOf=ws=>{const o=[];for(const w of [...ws].sort((a,b)=>a.y-b.y)){const l=o.find(l=>Math.abs(l.y-w.y)<Math.min(Math.max(l.h,w.h),hm*1.2)*.5);if(l){l.w.push(w);l.y=l.w.reduce((s,q)=>s+q.y,0)/l.w.length;l.h=Math.max(l.h,w.h)}else o.push({y:w.y,h:w.h,w:[w]})}return o.sort((a,b)=>a.y-b.y)};
+  // سمك الحبر بالنسبة لحجم الكلمة: بيفرّق الخط التخين من العادي
+  const ink=w=>{const y0=Math.max(1,w.l.b.y0|0),y1=Math.min(H-1,w.l.b.y1|0),x0=Math.max(1,(w.x0+sv*w.y)|0),x1=Math.min(W-1,(w.x1+sv*w.y)|0);let d=255;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(G[y*W+x]<d)d=G[y*W+x];const t=(d+245)/2;let a=0,e=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(G[y*W+x]<t){a++;if(G[y*W+x-1]>=t||G[y*W+x+1]>=t||G[(y-1)*W+x]>=t||G[(y+1)*W+x]>=t)e++}return e?a/e:1};
+  for(const w of words)w.ink=ink(w)/Math.pow(Math.min(w.h,hm*1.6),.7);const cls=w=>/[\u0621-\u064a]/.test(w.t)?0:1,md=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]},base=[0,1].map(c=>md(words.filter(w=>cls(w)===c&&w.t.length>1).map(w=>w.ink))||1);
+  const bold=ws=>{const z=ws.filter(w=>w.t.length>1);return z.length>0&&z.reduce((s,w)=>s+w.ink/base[cls(w)]*(w.x1-w.x0),0)/z.reduce((s,w)=>s+w.x1-w.x0,0)>1.16};
+  const look=(ws,x0,x1,h)=>({b:bold(ws),sz:Math.max(6,Math.min(28,Math.round(h*k*1.1*2)/2)),f:'Arial',al:alignIn(Math.min(...ws.map(w=>w.x0)),Math.max(...ws.map(w=>w.x1)),x0,x1)});
+  // شرطة «-» لوحدها في نص الخانة: المحرك مابيقراهاش، فبتتعرف من الصورة
+  const dash=(X0,Y0,X1,Y1)=>{let a=1e9,b=-1,c=1e9,d=-1,n=0;for(let Y=Math.ceil(Y0+hm*.3);Y<Y1-hm*.3;Y++)for(let X=Math.ceil(X0+hm*.4);X<X1-hm*.4;X++){const x=Math.round(X+sv*Y),y=Math.round(Y+sh*X);if(pix(x,y)<170){n++;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}}
+    const w=b-a+1,h=d-c+1;return n>=5&&h<=hm*.25&&w>=h*1.4&&w>hm*.15&&w<hm*.9&&n>=w*h*.55&&Math.abs((a+b)/2-(X0+X1)/2)<(X1-X0)*.2};
+  const bands=[],used=new Set;
+  for(const g of groups){const Hs=HL.filter(h=>h.p>g.a-hm*.7&&h.p<g.b+hm*.7);let xs=[];for(const v of g.v.sort((a,b)=>a.p-b.p))if(v.b-v.a>=(g.b-g.a)*.55&&(!xs.length||v.p-xs.at(-1)>hm*.45))xs.push(v.p);
+    // حرف الجدول اللي خطه باهت بيتعرف من نهايات الخطوط الأفقية
+    if(Hs.length>=2&&xs.length){const a=md(Hs.map(h=>h.a)),b=md(Hs.map(h=>h.b));if(a<xs[0]-hm*.8)xs.unshift(a);if(b>xs.at(-1)+hm*.8)xs.push(b)}
+    if(xs.length<3)continue;const X0=xs[0],X1=xs.at(-1),C=xs.length-1;
+    // حدود الصفوف: خطوط أفقية ماسكة جزء كبير من عرض الجدول
+    const ys=[];for(const h of Hs.sort((a,b)=>a.p-b.p)){const c=Math.min(h.b,X1)-Math.max(h.a,X0),q=ys.at(-1);if(q&&h.p-q.y<hm*.4)q.c+=c;else ys.push({y:h.p,c})}
+    let Y=ys.filter(q=>q.c>(X1-X0)*.45).map(q=>q.y);if(!Y.length||Y[0]>g.a+hm*.7)Y.unshift(g.a);if(Y.at(-1)<g.b-hm*.7)Y.push(g.b);
+    const col=w=>{const x=(w.x0+w.x1)/2;let c=0;while(c<C-1&&x>=xs[c+1])c++;return c},ins=words.filter(w=>{const x=(w.x0+w.x1)/2;return!used.has(w)&&x>X0-hm*.3&&x<X1+hm*.3&&w.y>Y[0]&&w.y<Y.at(-1)});ins.forEach(w=>used.add(w));
+    const R=[];for(let i=0;i+1<Y.length;i++){const ws=ins.filter(w=>w.y>=Y[i]&&w.y<Y[i+1]),by=Array.from({length:C},(_,c)=>linesOf(ws.filter(w=>col(w)===c))),multi=by.filter(l=>l.length>1);
+      // خط أفقي باهت ما ظهرش: لو أكتر من عمود فيه كام سطر، يبقوا كام صف
+      if(multi.length>=2){const ref=linesOf(ws),cut=[Y[i],...ref.slice(1).map((l,j)=>(l.y+ref[j].y)/2),Y[i+1]];ref.forEach((_,j)=>R.push({a:cut[j],b:cut[j+1],w:ws.filter(w=>w.y>=cut[j]&&w.y<cut[j+1])}))}
+      else if(ws.length||Y[i+1]-Y[i]>hm*.6)R.push({a:Y[i],b:Y[i+1],w:ws})}
+    const cells=[];R.forEach((r,ri)=>{const by=Array.from({length:C},()=>[]);for(const w of r.w)by[col(w)].push(w);
+      for(let c=0;c<C;c++){let e=c;const over=x=>by[e].concat(by[e+1]||[]).some(w=>w.x0<x-hm*.6&&w.x1>x+hm*.6)&&!g.v.some(v=>Math.abs(v.p-x)<t0*1.5&&Math.min(v.b,r.b)-Math.max(v.a,r.a)>(r.b-r.a)*.5);
+        while(e+1<C&&over(xs[e+1])){by[c].push(...by[e+1]);e++}
+        const ws=by[c],ls=linesOf(ws);if(!ws.length&&dash(xs[c],r.a,xs[e+1],r.b)){cells.push({r:ri,r2:ri,c0:c,c1:e,t:'-',k:{b:false,sz:8,f:'Arial',al:'center'}});c=e;continue}cells.push({r:ri,r2:ri,c0:c,c1:e,t:ls.map(l=>txt(l.w)).filter(Boolean).join('\n'),k:ws.length?look(ws,xs[c],xs[e+1],md(ws.map(w=>w.h))):null,u:unsure(ws),q:[xs[c]+4,r.a+4,xs[e+1]-4,r.b-4]});c=e}});
+    // خط بمقاس واحد لخانات الجدول، زي الورقة
+    let m=md(cells.filter(c=>c.k).map(c=>c.k.sz));
+    // الرقم لازم يساع عرض عموده، وإلا إكسل بيكتبه ####
+    for(const c of cells)if(/^[\d.,٠-٩]{5,}$/.test(c.t))m=Math.min(m,((xs[c.c1+1]-xs[c.c0])*k-5)/(c.t.length*.5+.6));m=Math.max(6,Math.floor(m*2)/2);cells.forEach(c=>{if(c.k)c.k.sz=m});
+    // التخين بالصف كله (رأي أغلب الصف)، عشان مايبقاش كلمة تخينة وكلمة لأ
+    R.forEach((_,ri)=>{const z=cells.filter(c=>c.r===ri&&c.k&&c.t.length>1),s=z.filter(c=>c.k.b).length;cells.forEach(c=>{if(c.r===ri&&c.k)c.k.b=s>z.length/2})});
+    // محاذاة العمود واحدة: رأي الأغلبية بين الصفوف العادية
+    for(let c=0;c<C;c++){const z=cells.filter(q=>q.c0===c&&q.c1===c&&q.k&&!q.k.b&&q.r>0),n={};z.forEach(q=>n[q.k.al]=(n[q.k.al]||0)+1);const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=z.length*.5)z.forEach(q=>q.k.al=top[0])}
+    if(R.length)bands.push({xs:xs.map(x=>x*k),y0:Y[0]*k,y1:Y.at(-1)*k,hs:R.map(r=>(r.b-r.a)*k),cells})}
+if(!bands.length)return null;
+  const lines=linesOf(words.filter(w=>!used.has(w))).map(l=>{const segs=[];let cur=[];for(const w of l.w.sort((a,b)=>a.x0-b.x0)){if(cur.length&&w.x0-Math.max(...cur.map(q=>q.x1))>l.h*1.6){segs.push(cur);cur=[]}cur.push(w)}segs.push(cur);
+    return{y:l.y*k,h:Math.min(l.h,hm*2)*k,segs:segs.map(q=>({t:txt(q),x0:Math.min(...q.map(w=>w.x0))*k,x1:Math.max(...q.map(w=>w.x1))*k,k:look(q,0,1,Math.min(md(q.map(w=>w.h)),hm*2)),u:unsure(q)})).filter(s=>/[\p{L}\p{N}]/u.test(s.t))}}).filter(l=>l.segs.length);
+  const s=compose(bands,lines,hm*.9*k);
+  // نفس الصورة بعد عدل الميل، لمراجعة الأرقام خانة خانة
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,W,H);x2.setTransform(1,-sh,-sv,1,0,0);x2.drawImage(im,0,0,W,H);
+  return{...s,W,H,hm,flat:c2}}
 self.PdfLayout={scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
 })();
