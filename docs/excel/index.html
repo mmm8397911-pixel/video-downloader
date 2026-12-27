@@ -792,7 +792,7 @@ $('add').onclick=()=>$('file').click();
 $('go').onclick=()=>{self.__busy=1;say('بجهز محرك القراءة…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)))};$('stop').onclick=()=>ctl?.abort();$('save').onclick=save;
 $('zoom').onclick=()=>{$('zoom').lastChild.textContent=$('src').classList.toggle('zoom')?'تصغير':'تكبير'};
 $('rot').onclick=()=>{const p=pages[cur],s=p.canvas,c=canvas(s.height,s.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);p.canvas=c;draw()};
-$('del').onclick=()=>{pages.splice(cur,1);undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw()};
+$('del').onclick=()=>{pages.splice(cur,1);cur=Math.max(0,Math.min(cur,pages.length-1));undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw();if(!pages.length){dirty=false;demo()}};
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]];if(f.length&&!ctl){e.preventDefault();load(f)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
