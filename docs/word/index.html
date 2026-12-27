@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF إلى Word — برامج مبروك</title>
+<meta name="description" content="حوّل ملف PDF أو صورة أو ورقة متصوّرة لملف Word أو PDF مرتب، بالعربي والإنجليزي، على جهازك ومن غير رفع.">
+<link rel="canonical" href="https://mmm8397911-pixel.github.io/video-downloader/word/">
+<link rel="icon" href="../icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
+<style>
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;vertical-align:-.22em;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 1,"wght" 500}
+
+:root{--ink:#1f3b73;--gold1:#f9d976;--gold2:#e6b422}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo","Segoe UI",Tahoma,sans-serif;color:#41507a;line-height:1.8;background:#faf7f1 url(../bg.jpg) center top/cover fixed;padding-bottom:110px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+h1{color:var(--ink);text-align:center;font-size:32px;margin:18px 0 0}
+h1 span{background:linear-gradient(135deg,var(--gold1),var(--gold2));padding:0 14px;border-radius:14px}
+.lead{text-align:center;color:#6b7a95;margin:4px 0 16px}
+.start{background:rgba(255,255,255,.9);border:2px dashed #e6c35a;border-radius:20px;padding:30px 20px;text-align:center;box-shadow:0 10px 26px -18px rgba(42,74,140,.35)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;padding:12px 30px;border-radius:999px;background:linear-gradient(135deg,var(--gold1),var(--gold2) 60%,#f3cd5c);color:var(--ink);box-shadow:0 12px 26px -12px rgba(214,160,20,.85)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn.ghost{background:#fff;border:1px solid #e3e8f2;box-shadow:none;font-size:15px;padding:9px 18px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+.rules div{background:rgba(255,255,255,.88);border:1px solid #e3e8f2;border-radius:14px;padding:10px;font-size:14px;color:var(--ink);font-weight:700}
+.note{font-size:13px;color:#6b7a95;margin-top:12px}
+.msg{background:#eaf4ff;color:var(--ink);border-radius:14px;padding:10px 14px;margin:14px 0;font-weight:600}
+.msg.bad{background:#fdecea;color:#a12a20}
+#pages{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+.pgno{color:#6b7a95;font-size:13px;margin-top:10px}
+.pg{position:relative;background:#fff;box-shadow:0 10px 30px -14px rgba(42,74,140,.45);border-radius:4px;overflow:visible}
+.pg canvas{display:block}
+.layer{position:absolute;inset:0}
+.ti{position:absolute;border-radius:3px;cursor:text;transition:background .1s}
+.ti:hover{background:rgba(47,155,230,.16);outline:1px dashed rgba(47,155,230,.7)}
+.ti.done{outline:1.5px dashed #e6b422;outline-offset:1px}
+.tune{position:absolute;z-index:6;display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:1.5px solid #e6b422;border-radius:14px;padding:5px;box-shadow:0 6px 18px rgba(30,50,90,.18);max-width:340px}
+.tune button{font:inherit;font-size:13px;font-weight:700;border:1px solid #d8e0ee;background:#f6f8fc;color:#1f3b73;border-radius:10px;padding:5px 8px;cursor:pointer}
+.tune button:hover{background:#fff4d6;border-color:#e6b422}
+.pg.busy::after{content:"📷 بنقرا الكلام…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);font-weight:800;color:#1f3b73;font-size:19px}
+.edit-in{position:absolute;z-index:5;border:2px solid #e6b422;border-radius:10px;padding:0 6px;background:#fffef6;font-family:inherit;box-shadow:0 8px 20px -8px rgba(42,74,140,.5);outline:none}
+.bar{position:fixed;bottom:0;inset-inline:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid #e6eaf2;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:900}
+.bar #count{color:#6b7a95;font-weight:700;margin-inline-end:8px}
+@media(max-width:760px){.rules{grid-template-columns:repeat(2,1fr)}h1{font-size:26px}}
+/* شريط التنقل الثابت فوق في كل الصفحات */
+.mlogo{flex:none}.mlogo img{width:50px;height:50px;border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55);display:block}
+.mbar-in .mlinks{flex:1;justify-content:center}
+.mbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6eaf2;box-shadow:0 6px 20px -16px rgba(42,74,140,.5)}
+.mbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 24px}
+.mbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#1f3b73;font-weight:800;font-size:22px;white-space:nowrap;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mbrand b{background:linear-gradient(135deg,#f9d976,#e6b422);color:#1f3b73;padding:0 10px;border-radius:999px}
+.mbrand img{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55)}
+.mlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+.mlinks::-webkit-scrollbar{display:none}
+.mlinks a{white-space:nowrap;padding:7px 14px;border-radius:999px;text-decoration:none;color:#41507a;font-weight:600;font-size:15px}
+.mlinks a:hover{background:#f1f5fb}
+.mlinks a.on{background:linear-gradient(135deg,#f9d976,#e6b422);color:#1f3b73}
+@media(max-width:760px){.mlogo{position:absolute;left:12px;top:6px}.mlogo img{width:40px;height:40px}.mbar-in{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px}.mbrand{justify-content:flex-start;font-size:19px}.mbrand img{width:38px;height:38px}.mlinks a{font-size:14px;padding:6px 12px}}
+
+/* برامج مبروك كلها دهبي والخط أبيض */
+.mbrand span{background:linear-gradient(135deg,#e9b733,#c9900e);color:#fff;padding:3px 18px;border-radius:999px;text-shadow:0 1px 2px rgba(120,80,0,.45);box-shadow:0 8px 18px -10px rgba(201,144,14,.9)}
+.mbrand span b{background:none!important;color:#fff!important;padding:0!important}
+
+
+/* ===== المقاسات القياسية (زي البرامج المعروفة: Material / ويندوز) ===== */
+/* الأزرار: ارتفاع 48، حبة مدوّرة، خط 16 تقيل، أيقونة جنب الكلمة */
+.btn,.btn-main,.btn-ghost,a.back,.apk-link{min-height:48px;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;padding:0 24px!important;border-radius:999px!important;font-size:16px!important;font-weight:800!important;line-height:1.2!important;box-shadow:0 4px 12px -6px rgba(31,59,115,.45)!important;transition:transform .15s,box-shadow .15s}
+.btn:hover,.btn-main:hover,.btn-ghost:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(31,59,115,.5)!important}
+.btn:focus-visible,.btn-main:focus-visible,.btn-ghost:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1F3B73;outline-offset:2px}
+.btn .ms,.btn-main .ms,.btn-ghost .ms{font-size:22px}
+/* العناوين: مقاس واحد في كل الصفحات */
+h1{font-size:clamp(30px,4.2vw,44px)!important;line-height:1.25!important;font-weight:800!important}
+h2{font-size:clamp(24px,3vw,32px)!important;line-height:1.3!important;font-weight:800!important}
+/* الموبايل: القايمة اللي فوق تبان كلها (سطرين) بدل ما تتقص */
+@media(max-width:760px){.mlinks{flex-wrap:wrap;justify-content:center;overflow:visible!important;row-gap:4px}.mlinks a{padding:6px 11px!important;font-size:14px!important}}
+
+/* ===== من غير دهبي: الدهبي لاسم «برامج مبروك» بس ===== */
+html body .btn-main,html body .appc .btn,html body .final .btn-main,html body .rc .rb,html body .final .pill,html body .switch a.on,html body .topband .switch a.on{background:#1F3B73!important;color:#fff!important;border:0!important}
+html body .btn-main .ms,html body .rc .rb .ms{color:#fff!important}
+html body .btn-main:hover,html body .rc:hover .rb{background:#2A4A8C!important}
+html body a.dl-link,html body a.apk-link,html body .rc#relWin .rb,html body .rc#relApk .rb{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+html body a.dl-link:hover,html body a.apk-link:hover{background:#05961f!important}
+html body .mlinks a.on{background:#1F3B73!important;color:#fff!important}
+html body .freebar span,html body .topband .freebar span{background:#e8eef9!important;color:#1F3B73!important}
+html body h1 span:not(.ms),html body .apps-t span,html body .topband h1 span,html body .brand .bn{background:none!important;color:#1F3B73!important;padding:0!important;box-shadow:none!important;transform:none!important}
+html body .step:before{background:#1F3B73!important;color:#fff!important}
+html body .hi,html body .ti2{background:#e8eef9!important}
+html body .mk-arrow{color:#1F3B73!important}
+html body .app .bar i,html body .mk-bar i{background:#06B025!important}
+html body a.btn.btn-main.dl-link,html body a.btn.btn-main.apk-link{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+html body .start{border-color:#c9d4e8!important}
+html body .start .btn,html body button.btn#save,html body #installBtn{background:#1F3B73!important;color:#fff!important;border:0!important;background-image:none!important}
+html body #save{background:#06B025!important}
+html body .install{border-color:#c9d4e8!important}
+html body .mbrand{background:none!important;box-shadow:none!important}
+html body .mbrand span{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,120,.35)!important;box-shadow:0 8px 18px -10px rgba(47,155,230,.9)!important}
+html body .mbrand b{background:none!important;color:#fff!important;padding:0!important}html body .brand b{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;padding:0 12px!important;border-radius:999px}
+html body .mk-top span:nth-child(2){background:#c9d4e8!important}
+
+/* الزراير التلاتة ثابتة فوق في كل الصفحات */
+.tbar{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;flex-wrap:nowrap}
+.tb{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;min-height:56px;border-radius:16px;text-decoration:none;color:#1F3B73;background:linear-gradient(180deg,#fff,#eef4fb);border:1px solid #dfe8f3;box-shadow:0 6px 14px -10px rgba(31,59,115,.5),inset 0 2px 0 #fff;transition:transform .12s}
+.tb:hover{transform:translateY(-2px)}
+.tb.on{border-color:#2f9be6;box-shadow:0 0 0 2px #2f9be6 inset,0 6px 14px -10px rgba(31,59,115,.5)}
+.tb-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -3px 6px rgba(47,155,230,.25)}
+.tb-i svg{width:28px;height:28px}
+.tb b{font:800 15px "Cairo","Segoe UI",Tahoma,sans-serif;white-space:nowrap}
+.tb-about{color:#6b7a95;text-decoration:none;font:600 14px "Cairo",Tahoma,sans-serif;padding:6px 10px}
+@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}.tb-about{flex-basis:100%;text-align:center;padding:0;font-size:12px}}
+
+@media(max-width:760px){.mbar-in{gap:6px!important;padding:6px 10px!important}.mbrand span{font-size:16px!important;padding:2px 14px!important}.mlogo img{width:34px!important;height:34px!important}.tb-about{display:none}.tbar{flex-wrap:nowrap!important}}
+
+/* شريط «مجاني» فوق خالص */
+.fstrip{text-align:center;font:700 13px "Cairo","Segoe UI",Tahoma,sans-serif;color:#1F3B73;background:linear-gradient(90deg,#eaf4fd,#f3f8fe,#eaf4fd);padding:4px 10px;border-bottom:1px solid #e1e8f2}
+.fstrip .ms{font-size:16px;vertical-align:-3px;color:#2f9be6}
+@media(max-width:760px){.fstrip .fs-x{display:none}}
+
+/* الكروت اللي فوق كلها مقاس واحد */
+html body .tbar{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+html body .tbar .tb{width:auto!important;min-width:0!important;justify-content:center!important;box-sizing:border-box}
+@media(min-width:761px){html body .tbar{width:min(620px,60vw)!important}html body .tbar .tb{width:100%!important}}
+@media(max-width:760px){html body .tbar{gap:8px!important;width:100%!important}html body .tbar .tb{height:78px!important}}
+
+/* الكروت اللي فوق: مستطيلات باينة */
+html body .tbar .tb{border-radius:12px!important;background:#fff!important;border:1.5px solid #b9cbe3!important;box-shadow:0 3px 10px -4px rgba(31,59,115,.35)!important}
+html body .tbar .tb:hover{border-color:#2f9be6!important;background:#f5faff!important}
+html body .tbar .tb.on{border:2px solid #2f9be6!important;background:#eef7fe!important;box-shadow:0 3px 12px -4px rgba(47,155,230,.55)!important}
+
+/* كل كارت بلون صفحته: بيظهر لما تدوس عليه أو تكون في صفحته */
+html body .tbar .tb[href*="video"],html body .tbar .tb[data-kind]{--c:#7E57C2;--cl:#f3effb}
+html body .tbar .tb[href*="tool"]{--c:#00897B;--cl:#e7f6f4}
+html body .tbar .tb[href*="about"]{--c:#1E88E5;--cl:#eaf3fd}
+html body .tbar .tb:hover,html body .tbar .tb:active,html body .tbar .tb.on{border-color:var(--c)!important;background:var(--cl)!important}
+html body .tbar .tb.on{border-width:2px!important;box-shadow:0 4px 14px -5px var(--c)!important}
+html body .tbar .tb.on b{color:var(--c)!important}
+
+/* الكروت اللي فوق: أصغر ومقاس واحد بالظبط في كل الصفحات */
+html body .tbar{grid-template-columns:repeat(3,150px)!important;width:auto!important;gap:10px!important;justify-content:center!important}
+html body .tbar .tb,html body .tbar .tb.on{width:150px!important;height:54px!important;min-height:0!important;padding:0 10px!important;gap:8px!important;border-width:2px!important}
+html body .tbar .tb:not(.on):not(:hover){border-color:#c3d2e6!important}
+html body .tbar .tb .tb-i{width:36px!important;height:36px!important;flex:none}
+html body .tbar .tb .tb-i svg{width:24px!important;height:24px!important}
+html body .tbar .tb b{font-size:14px!important;white-space:nowrap}
+@media(max-width:760px){html body .tbar{grid-template-columns:repeat(3,1fr)!important;width:100%!important;gap:8px!important}
+ html body .tbar .tb,html body .tbar .tb.on{width:auto!important;height:64px!important;padding:4px!important;gap:3px!important}
+ html body .tbar .tb .tb-i{width:32px!important;height:32px!important}html body .tbar .tb .tb-i svg{width:21px!important;height:21px!important}
+ html body .tbar .tb b{font-size:12.5px!important}}
+
+/* الشريط اللي فوق خالص: «برامج مبروك» جنب «مجاني» (دهبي) */
+html body .fstrip{display:flex!important;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:7px 12px!important;background:#fff!important;border-bottom:1px solid #e1e8f2}
+html body .fstrip .top-brand{display:inline-block;font:800 18px "Cairo","Segoe UI",Tahoma,sans-serif;color:#fff!important;text-decoration:none;background:linear-gradient(135deg,#4fb3ec,#2f9be6);padding:3px 18px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(47,155,230,.7)}
+html body .fstrip .free{display:inline-flex;align-items:center;gap:6px;font:800 14px "Cairo","Segoe UI",Tahoma,sans-serif;color:#6b4a00;background:linear-gradient(135deg,#ffe58a,#f5c542 55%,#e0a91f);padding:4px 14px;border-radius:999px;border:1px solid #d9a521;box-shadow:0 3px 10px -4px rgba(201,150,20,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+html body .fstrip .free svg path{fill:#8a5d00}
+html body .mbar .mbrand,html body .mb-top .mb-brand{display:none!important}
+html body .mbar-in,html body .mb-top{justify-content:center!important}
+@media(max-width:760px){html body .fstrip{gap:8px;padding:6px 8px!important}html body .fstrip .top-brand{font-size:16px;padding:2px 14px}html body .fstrip .free{font-size:12.5px;padding:3px 10px}
+ html body .mbar-in{flex-direction:row!important;flex-wrap:nowrap!important}html body .mlogo{display:none!important}html body .mb-top{flex-direction:row!important}}
+
+@media(min-width:761px){html body .mbar-in{padding:8px 24px!important;min-height:0!important}html body .mlogo img{width:40px!important;height:40px!important}html body .mlogo{position:absolute;left:24px}html body .mbar-in{position:relative}}
+
+html body .tbar{padding:0!important;margin:0!important}
+html body .fstrip{padding:5px 12px!important}
+
+html body .tbar .tb[href*="tool"] .tb-i{border-radius:10px!important;width:56px!important}
+html body .tbar .tb[href*="tool"] .tb-i svg{width:48px!important;height:48px!important}
+@media(max-width:760px){html body .tbar .tb[href*="tool"] .tb-i{width:54px!important}html body .tbar .tb[href*="tool"] .tb-i svg{width:46px!important;height:46px!important}}
+
+@media(min-width:761px){html body .tbar{grid-template-columns:repeat(3,172px)!important}html body .tbar .tb,html body .tbar .tb.on{width:172px!important}}
+
+/* «برامج مبروك» في أقصى اليمين */
+html body .fstrip{position:relative}
+@media(min-width:761px){html body .fstrip .top-brand{position:absolute;right:24px;top:50%;transform:translateY(-50%)}}
+@media(max-width:760px){html body .fstrip{justify-content:space-between!important}}
+
+/* «مجاني»: الخانة بيضا والعلامة بس دهبي */
+html body .fstrip .free{background:#fff!important;color:#1F3B73!important;border:1.5px solid #e6c35a!important;box-shadow:0 3px 10px -5px rgba(31,59,115,.35)!important}
+html body .fstrip .free svg{width:18px!important;height:18px!important}
+html body .fstrip .free svg path{fill:#E0A91F!important}
+
+/* «برامج مبروك» دهبي */
+html body .fstrip .top-brand{background:linear-gradient(135deg,#ffe08a,#f5c542 50%,#d99a14)!important;color:#5a3d00!important;border:1px solid #c98f12;box-shadow:0 4px 12px -4px rgba(201,143,18,.75),inset 0 1px 0 rgba(255,255,255,.6)!important;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+
+/* مسافة بين الكروت */
+html body .tbar{gap:24px!important;column-gap:24px!important}
+@media(max-width:760px){html body .tbar{gap:14px!important;column-gap:14px!important;padding:0 2px!important}}
+
+/* «برامج مبروك»: دهبي والكلام أبيض */
+html body .fstrip .top-brand{color:#fff!important;text-shadow:0 1px 2px rgba(120,80,0,.55)!important;background:linear-gradient(135deg,#f2c94c,#e0a91f 55%,#c98a0c)!important}
+
+/* «مجاني 100%» ظاهرة ومميزة */
+html body .fstrip .free{font-size:15px!important;padding:5px 16px!important;border:2px solid #e0a91f!important;box-shadow:0 0 0 3px rgba(240,190,60,.18),0 4px 12px -5px rgba(201,143,18,.6)!important;gap:7px!important}
+html body .fstrip .free .f1{color:#fff;background:linear-gradient(135deg,#f2c94c,#d99a14);padding:1px 10px;border-radius:999px;font-weight:900;text-shadow:0 1px 1px rgba(120,80,0,.5)}
+html body .fstrip .free .f2{color:#1F3B73;font-weight:800}
+html body .fstrip .free .dt{color:#e0a91f;font-weight:900}
+@media(max-width:760px){html body .fstrip .free{font-size:11.5px!important;padding:3px 8px!important;gap:4px!important}html body .fstrip .free .f1{padding:0 7px}html body .fstrip .free svg{display:none}html body .fstrip .top-brand{font-size:15px!important;padding:2px 12px!important}}
+
+/* زرارين بس فوق، على ناحية اليمين */
+html body .tbar{grid-template-columns:repeat(2,172px)!important;justify-content:start!important;margin-inline-start:0!important}
+html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
+@media(max-width:760px){html body .tbar{grid-template-columns:repeat(2,1fr)!important;width:100%!important}}
+
+/* «مجاني» على الشمال عشان ما تبقاش فوق الزراير */
+@media(min-width:761px){html body .fstrip{justify-content:flex-end!important;padding-left:24px!important;min-height:48px}}
+
+@media(min-width:761px){html body .tbar{width:max-content!important;flex:none!important}}
+html body .mbar,html body .mb-wrap{overflow-x:clip}
+
+/* «مجاني» ترجع في النص */
+@media(min-width:761px){html body .fstrip{justify-content:center!important;padding-left:12px!important}}
+
+html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
+@media(min-width:761px){html body .tbar{grid-template-columns:repeat(3,172px)!important}}
+@media(max-width:760px){html body .tbar{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}html body .tbar .tb b{font-size:11.5px!important;white-space:normal!important;text-align:center;line-height:1.2}}
+</style>
+<style>
+/* صفحات العمل: من غير شريط «برامج مبروك / مجاني»، والكروت فوق خالص */
+html body .fstrip{display:none!important}
+html body .tbar{transform:none!important}
+@media(min-width:761px){html body .mb-top,html body .mbar-in{justify-content:flex-start!important;padding:6px 24px!important;min-height:0!important}}
+@media(max-width:760px){html body .mb-top,html body .mbar-in{padding:6px 8px!important}}
+</style><style>/* إطار أبيض للكروت */
+html body .tbar .tb{border:3px solid #fff!important;outline:1.5px solid var(--c,#b9cbe3)!important;outline-offset:0!important}
+html body .tbar .tb.on{border:3px solid #fff!important;outline:2.5px solid var(--c,#2f9be6)!important}
+html body .tbar .tb[href*="excel"]{--c:#16A34A;--cl:#e9f8ef}
+html body .fstrip .free{border:3px solid #fff!important;outline:1.5px solid #e0a91f!important}
+</style><style>/* إطار أبيض واضح للكروت */
+html body .tbar .tb{border:4px solid #fff!important;outline:2px solid var(--c,#7f9cc4)!important;outline-offset:0!important}
+html body .tbar .tb.on{outline-width:2.5px!important}
+</style><style>/* إطار أبيض واضح للزراير */
+html body :is(#btn,#save,#share,#reset,#other){border:4px solid #fff!important;outline:1.5px solid #fff!important;outline-offset:0!important}</style><style>/* إطار أبيض لأيقونات الكروت */html body .tbar .tb .tb-i{border:3px solid #fff!important;box-shadow:0 0 0 1.5px #e1e8f2,0 3px 8px -3px rgba(31,59,115,.4)!important;box-sizing:border-box}</style><style>html body .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 1px 1.5px rgba(31,59,115,.35))}</style><link rel="stylesheet" href="word.css">
+<style>/* 4 كروت فوق: PDF إلى Word */
+html body .tbar .tb[href*="word"]{--c:#1E6FFF;--cl:#eaf1ff}
+html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
+@media(min-width:761px){html body .tbar{grid-template-columns:repeat(4,172px)!important}}
+@media(min-width:761px) and (max-width:1100px){html body .tbar{grid-template-columns:repeat(4,150px)!important;gap:10px!important}html body .tbar .tb{width:150px!important;min-width:0!important}html body .tbar .tb b{font-size:13px!important;white-space:normal!important;line-height:1.15}}
+@media(max-width:760px){html body .tbar{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}}
+/* صفحة الإكسل: الكروت الأربعة في نفس المساحة اللي كانت للتلاتة، عشان شريط الأدوات مايتزنقش */
+@media(min-width:980px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,110px)!important;gap:6px!important}html body .mb-top.withbar .tbar .tb{width:110px!important;height:48px!important;padding:0 5px!important;gap:4px!important}html body .mb-top.withbar .tbar .tb .tb-i{width:30px!important;height:30px!important;flex:none}html body .mb-top.withbar .tbar .tb .tb-i svg{width:24px!important;height:24px!important}html body .mb-top.withbar .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important}html body .mb-top.withbar .tbar .tb b{font-size:11px!important;line-height:1.15;white-space:normal!important;text-align:center}}
+@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,58px)!important;gap:5px!important}html body .mb-top.withbar .tbar .tb{width:58px!important;padding:0!important;justify-content:center}html body .mb-top.withbar .tbar .tb b{display:none!important}}
+@media(min-width:1600px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,140px)!important;gap:8px!important}html body .mb-top.withbar .tbar .tb{width:140px!important}html body .mb-top.withbar .tbar .tb b{font-size:12.5px!important}}
+</style></head>
+<body>
+<header class="mbar"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mbar-in">
+  <a class="mbrand" href="../"><span>برامج <b>مبروك</b></span></a>
+  <nav class="tbar" aria-label="البرامج"><a class="tb" href="../#video" title="تنزيل فيديو"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="34" height="24" rx="5" fill="#7E57C2"/><path d="M17 14.5v11l9-5.5z" fill="#fff"/><circle cx="35" cy="34" r="10" fill="#06B025" stroke="#fff" stroke-width="2.5"/><path d="M35 28.5v9m0 0l-4-4m4 4l4-4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>تنزيل فيديو</b></a><a class="tb" href="../tool/" title="تعديل الملفات"><span class="tb-i"><svg class="wp" viewBox="0 0 52 32" aria-hidden="true"><g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><rect x="2.5" y="2.5" width="22" height="27" rx="4.5" fill="#1E6FFF" stroke="#fff" stroke-width="2.5"/><text x="13.5" y="21.5" font-size="14">W</text><rect x="27.5" y="2.5" width="22" height="27" rx="4.5" fill="#E53935" stroke="#fff" stroke-width="2.5"/><text x="38.5" y="20" font-size="7.8">PDF</text></g></svg></span><b>تعديل الملفات</b></a><a class="tb" href="../excel/" title="صورة إلى إكسل"><span class="tb-i"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="19" y="8" width="23" height="32" rx="3" fill="#fff" stroke="#16A34A" stroke-width="1.6"/><path d="M19 16.5h23M19 24h23M19 31.5h23M30.5 8v32" stroke="#16A34A" stroke-width="1.4"/><rect x="5" y="12" width="24" height="24" rx="4.5" fill="#16A34A"/><rect x="5" y="12" width="24" height="12" rx="4.5" fill="#22C55E" opacity=".35"/><path d="M11.5 18.5l11 11M22.5 18.5l-11 11" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></span><b>صورة إلى إكسل</b></a><a class="tb on" href="../word/" title="PDF إلى Word"><span class="tb-i"><svg class="wp" viewBox="0 0 52 32" aria-hidden="true"><g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle" fill="#fff"><rect x="27.5" y="2.5" width="22" height="27" rx="4.5" fill="#E53935" stroke="#fff" stroke-width="2.5"/><text x="38.5" y="20" font-size="7.8">PDF</text><rect x="2.5" y="2.5" width="22" height="27" rx="4.5" fill="#1E6FFF" stroke="#fff" stroke-width="2.5"/><text x="13.5" y="21.5" font-size="14">W</text></g><circle cx="26" cy="25" r="6" fill="#06B025" stroke="#fff" stroke-width="2"/><path d="M29 25h-6m0 0l2.6-2.6M23 25l2.6 2.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>PDF إلى Word</b></a></nav>
+  <a class="mlogo" href="../"><img src="../icon.png" alt="برامج مبروك"></a>
+</div></header>
+<div class="wrap">
+  <h1>PDF إلى <span>Word</span></h1>
+  <p class="lead">حوّل ملف PDF أو صورة أو ورقة متصوّرة لملف Word أو PDF مرتب وجاهز للطباعة، بالعربي والإنجليزي.</p>
+  <div class="start" id="start">
+    <div class="pickrow">
+      <button class="btn" id="choose" type="button"><span class="ms" aria-hidden="true">folder_open</span> اختار ملف PDF أو صورة</button>
+      <button class="btn ghost" id="paste" type="button"><span class="ms" aria-hidden="true">content_paste</span> الصق صورة</button>
+    </div>
+    <input type="file" id="pick" accept="application/pdf,.pdf,image/*" multiple hidden>
+    <p class="note"><span class="ms" aria-hidden="true">lock</span> الملف بيتحوّل على جهازك ومابيترفعش على أي سيرفر • أو اسحب الملف هنا، أو دوس Ctrl+V</p>
+  </div>
+  <div class="files" id="files" hidden><div id="flist"></div><button class="btn ghost sm" id="add" type="button"><span class="ms" aria-hidden="true">add</span> إضافة</button></div>
+  <div class="acts" id="acts" hidden>
+    <button class="big w" id="toW" type="button"><span class="ic">W</span><span><b>حوّل لـ Word</b><small>ملف تقدر تعدّل فيه</small></span></button>
+    <button class="big p" id="toP" type="button"><span class="ic">PDF</span><span><b>حوّل لـ PDF</b><small>جاهز للطباعة والإرسال</small></span></button>
+  </div>
+  <div class="prog" id="prog" hidden><div class="pt"><span id="progT"></span><button class="btn ghost sm" id="stop" type="button" hidden>إيقاف</button></div><div class="pb"><i id="progB"></i></div></div>
+  <div class="msg" id="msg" hidden></div>
+  <div class="dhead" id="dsum"></div>
+  <div id="doc" hidden></div>
+</div>
+<div class="bar" id="bar" hidden>
+  <button class="btn" id="save" type="button"></button>
+  <button class="btn ghost" id="send" type="button"><span class="ms" aria-hidden="true">send</span> إرسال</button>
+  <button class="btn ghost" id="print" type="button"><span class="ms" aria-hidden="true">print</span> طباعة</button>
+  <button class="btn ghost" id="again" type="button"><span class="ms" aria-hidden="true">restart_alt</span> ملف تاني</button>
+</div>
+<script src="app.js"></script>
+<script>
+/* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
+(function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f||!b.offsetParent)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
+var c=[].slice.call(t.querySelectorAll(".tb")).map(function(e){return e.getBoundingClientRect()});if(!c.length)return;
+var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.map(function(r){return r.left})),dx=Math.round(b.getBoundingClientRect().left-R);
+t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
+addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
+</script>
+</body>
+</html>
