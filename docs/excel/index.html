@@ -375,7 +375,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 <script src="lib/lib4.js"></script>
 <script src="lib/lib5.js"></script>
 <script src="lib/lib6.js"></script>
-<script src="../word/layout.js?v=4"></script>
+<script src="../word/layout.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -617,6 +617,9 @@ function sums(t){const w=width(t),num=(r,c)=>typeof t.rows[r]?.c[c]==='number',T
   for(let c=0;c<w;c++)for(let a=0;a<w;a++)for(let b=a+1;b<w;b++){if(c===a||c===b)continue;const R=t.rows.map((_,r)=>r).filter(r=>num(r,a)&&num(r,b)&&num(r,c)&&!t.f[ref(r,c)]&&!t.rows[r].b);
     if(R.length<2)continue;const ok=R.filter(r=>Math.abs(t.rows[r].c[a]*t.rows[r].c[b]-t.rows[r].c[c])<.011&&t.rows[r].c[a]!==1&&t.rows[r].c[b]!==1);
     if(ok.length<2||ok.length<R.length*.6)continue;
+    // ورق ممسوح: رقم اتكرر في القراءة (2220 بدل 220) والضرب بيثبت الصح. بيفضل أصفر عشان يتراجع
+    if(t.scan)for(const r of R){const v=t.rows[r].c,ok=()=>Math.abs(v[a]*v[b]-v[c])<.011;if(ok())continue;const hit=[];for(const q of[a,b,c]){const o=v[q],s=String(o),seen=new Set;for(let i=1;i<s.length;i++)if(s[i]===s[i-1]){const n=+(s.slice(0,i)+s.slice(i+1));if(seen.has(n))continue;seen.add(n);v[q]=n;if(ok())hit.push([q,n]);v[q]=o}}
+      if(hit.length===1){const[q,n]=hit[0];t.u[ref(r,q)]=`اتقرا ${show(v[q])} واتصلّح لـ ${show(n)} عشان الضرب يظبط`;v[q]=n}}
     for(const r of R){const x=Math.round(t.rows[r].c[a]*t.rows[r].c[b]*1e6)/1e6;if(Math.abs(x-t.rows[r].c[c])<.011)t.f[ref(r,c)]=`=${ref(r,a)}*${ref(r,b)}`;else for(const q of[a,b,c])t.u[ref(r,q)]??=`${show(t.rows[r].c[a])} × ${show(t.rows[r].c[b])} = ${x}، والمكتوب ${show(t.rows[r].c[c])}`}}}
 const LOW=80,doubt=c=>`المحرك مش متأكد من القراءة (${Math.round(Math.min(99,c))}%)`;
 // page edges, shadows and frames are not text
@@ -699,7 +702,12 @@ async function asScan(p,tell,stop){const w=await scanner(),c=p.canvas,r=await w.
 async function recheck(p,sh,tell,stop){
   const L2=x=>latin(String(x)).replace(/٫/g,'.').replace(/٬/g,','),money=x=>/^-?\d{1,3}(,\d{3})*\.\d{2}$/.test(L2(x)),bad=new Set((sh.unsure||[]).map(q=>q.join())),todo=[];
   const vals=Object.keys(sh.box).map(a=>{const [r,c]=a.split(',');return sh.rows[r][c]}).filter(money),west=vals.filter(x=>/^[\d.,-]+$/.test(x)).length>vals.length*.8;
+  // عمود أرقام: مفيهوش كلام غير في راس الجدول
+  const colOf=(r,c)=>{let a=r,b=r;while(sh.box[(a-1)+','+c])a--;while(sh.box[(b+1)+','+c])b++;return[a,b]},numCol=(r,c)=>{const [a,b]=colOf(r,c);if(r===a)return false;let n=0,l=0;for(let i=a+1;i<=b;i++)if(i!==r){const x=sh.rows[i][c];if(money(x))n++;else if(/\p{L}/u.test(x))l++}const am=sh.rows[r].filter((x,j)=>j!==c&&money(x)).length;return!l&&(n>0&&am>0||am>1&&sh.rows[r].some((x,j)=>j!==c&&TOTAL.test(x))&&!TOTAL.test(sh.rows[r][c]))};
   for(const a in sh.box){const [r,c]=a.split(',').map(Number);let x=sh.rows[r][c];
+    // فاصلة عربي جوه مبلغ
+    if(/^[\d٠-٩][\d٠-٩.,،]*$/.test(x)&&x.includes('،'))sh.rows[r][c]=x=x.replace(/،(?=[\d٠-٩]{2}$)/,'.').replace(/،/g,',');
+    if(/\p{L}/u.test(x)&&numCol(r,c)){sh.rows[r][c]=x.replace(/\n/g,' ');bad.add(a);if(!sh.unsure.some(u=>u[0]===r&&u[1]===c))sh.unsure.push([r,c]);todo.push([r,c,'num']);continue}
     // علامة غريبة لازقة في رقم؛ و«٥» في ورقة أرقامها إنجليزي هي صفر
     const y=x.replace(/^[(^*'"\s]+(?=[\d٠-٩])|(?<=[\d٠-٩])[)^*'"\s]+$/g,'');if(y!==x&&!/^\(.*\)$/.test(x)&&/^[\d٠-٩.,]+$/.test(y)){sh.rows[r][c]=x=y;bad.add(a);sh.unsure.push([r,c])}
     {const m=/^(-?\d{1,3}(?:[.,]\d{3})*\.\d{2})(?:\s*[_|~^'"`]+|\s+[^\d\s٠-٩]{1,2})?$/.exec(L2(x)),z=m&&m[1].replace(/[.,](?=\d{3}([.,]|$))/g,',');if(z&&z!==L2(x)){sh.rows[r][c]=x=z;bad.add(a);sh.unsure.push([r,c])}}
@@ -725,6 +733,9 @@ async function recheck(p,sh,tell,stop){
     else if(why==='serial'&&old!=='?'){// حرف شبه رقم في عمود المسلسل: يتقبل لو هو الرقم اللي عليه الدور بس
       let pr=null;for(let j=r-1;j>=0&&pr==null&&sh.box[j+','+c];j--){const m=/^\d+$/.exec(L2(sh.rows[j][c]));if(m)pr=+m[0]}if(look[old]!=null&&look[old]===(pr||0)+1){sh.rows[r][c]=String(look[old]);clear(r,c)}else flag(r,c)}
     else if(q.h>hm*.45||old==='?'){sh.rows[r][c]=isNum?n:old==='?'?'':old;flag(r,c)}}
+  // المسلسل: الرقم اللي بين اتنين معروفين
+  for(const a in sh.box){const [r,c]=a.split(',').map(Number),[s,e]=colOf(r,c);if(r<=s||r>=e)continue;const g=i=>{const x=L2(sh.rows[i][c]);return/^\d{1,3}$/.test(x)?+x:null},p=g(r-1),n=g(r+1),x=sh.rows[r][c];if(p==null||n!==p+2||g(r)===p+1)continue;
+    let ok=0,no=0;for(let i=s+1;i<e;i++)if(i!==r&&i!==r-1&&g(i)!=null&&g(i+1)!=null)g(i+1)===g(i)+1?ok++:no++;if(ok>no&&ok){sh.rows[r][c]=String(p+1);sh.look[r][c]||=sh.look[r-1][c];x?clear(r,c):flag(r,c)}}
   // مقاس الخط للخانات اللي اتقرت دلوقتي زي باقي صفها
   sh.look.forEach(l=>{const z=l.find(q=>q&&q.sz!==10)?.sz;if(z)l.forEach(q=>{if(q&&q.sz===10)q.sz=z})})}
 async function asPaper(p,tell,stop){let s=null;const typed0=p.items?.some(i=>/[\p{L}\p{N}]/u.test(i.s));
@@ -732,7 +743,7 @@ async function asPaper(p,tell,stop){let s=null;const typed0=p.items?.some(i=>/[\
   const t=blank('جدول 1');t.rtl=s.rtl;t.border=false;t.exact=true;t.pw=s.widths;const bx=new Set(s.border.map(q=>q.join()));
   // شكل كل صف (الخط والمحاذاة والبرواز والارتفاع والكسور) متخزن مع الصف نفسه
   t.rows=s.rows.map((r,i)=>({c:r.map(typed),b:false,fill:null,h:s.heights[i],k:r.map((x,c)=>({...(s.look[i][c]||{f:'Arial',sz:10,al:'right',b:false}),x:bx.has(i+','+c),...(/^[(-]?[\d٠-٩]{1,3}([,٬]?[\d٠-٩]{3})*[.٫][\d٠-٩]{2}\)?$/.test(x)?{d:2}:/[,٬]/.test(x)?{d:0}:{})}))}));
-  t.merges=s.merges.map(m=>[...m]);for(const [r,c] of s.unsure||[])t.u[ref(r,c)]='المحرك مش متأكد من القراءة';finish(t);sums(t);
+  t.merges=s.merges.map(m=>[...m]);for(const [r,c] of s.unsure||[])t.u[ref(r,c)]='المحرك مش متأكد من القراءة';t.scan=!(typed0&&p.pg);finish(t);sums(t);
   // مراجعة أوتوماتيك: كل صف إجمالي لازم يساوي مجموع اللي فوقه في نفس الجدول، وإلا يتعلّم أصفر
   t.rows.forEach((r,i)=>{if(!r.c.some(v=>typeof v==='string'&&TOTAL.test(v)))return;r.c.forEach((v,c)=>{const a=ref(i,c);if(typeof v!=='number'||!v||t.f[a]||t.u[a])return;let s=0,n=0;for(let k=i-1;k>=0&&t.rows[k].k[c].x;k--){const x=t.rows[k].c[c];if(typeof x==='string'&&!/^\W*$/.test(x))break;if(typeof x==='number'){s+=x;n++}}
     if(n>1&&Math.abs(s-v)>.011)t.u[a]=`المكتوب ${v.toLocaleString('en-US')} ومجموع اللي فوقه ${(+s.toFixed(2)).toLocaleString('en-US')}. راجع أرقام العمود ده`})});
@@ -932,4 +943,5 @@ pb.onclick=()=>{const X=self.__xl,list=X.pages.flatMap(p=>p.tables);if(!list.len
       return '<td'+(m?' rowspan="'+(m[2]-m[0]+1)+'" colspan="'+(m[3]-m[1]+1)+'" style="text-align:center"':'')+' class="'+(r.b?'b ':'')+(num?'n':'')+'"'+(r.fill?' bgcolor="'+esc(r.fill)+'"':'')+'>'+esc(v)+'</td>'}).join('')+'</tr>').join('')+'</table>'}).join('<div class="gap"></div>');
   const doc='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:16pt;margin:0 0 8mm;text-align:center}table{width:100%;border-collapse:collapse;font-size:11pt;page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #444;padding:4px 7px;vertical-align:middle}table.paper{table-layout:fixed;margin:0 auto;font-family:Arial,sans-serif}table.paper td{border:0;padding:0 3pt;line-height:1.1;white-space:pre-wrap}table.paper td.x{border:.6pt solid #666}td.b{font-weight:700}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.gap{height:10mm}</style></head><body>'+(list.every(t=>t.exact)?'':'<h1>'+esc(title)+'</h1>')+html+'</body></html>';
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
-  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script></body></html>
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script><script src="../update.js" defer></script>
+</body></html>
