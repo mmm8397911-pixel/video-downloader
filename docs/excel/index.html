@@ -371,6 +371,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 <script src="lib/lib4.js"></script>
 <script src="lib/lib5.js"></script>
 <script src="lib/lib6.js"></script>
+<script src="../word/layout.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -430,13 +431,13 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
   try{for(const f of files){say(`بفتح ${f.name}…`);const n=f.name.toLowerCase();
     try{
       if(f.type==='application/pdf'||n.endsWith('.pdf')){
-        pdfjsLib.GlobalWorkerOptions.workerSrc||='lib/pdf.worker.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc||='../word/lib/pdf.worker.min.js';
         const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
         for(let i=1;i<=d.numPages;i++){say(`بفتح ${f.name}: صفحة ${i} من ${d.numPages}`);
           const g=await d.getPage(i),v=g.getViewport({scale:1}),q=g.getViewport({scale:2600/Math.max(v.width,v.height)}),c=canvas(q.width,q.height);
           await g.render({canvasContext:c.getContext('2d'),viewport:q}).promise;
           const items=(await g.getTextContent()).items.filter(x=>x.str).map(x=>{const m=pdfjsLib.Util.transform(q.transform,x.transform);return{s:x.str,x:m[4],y:m[5],w:x.width*q.scale,h:Math.hypot(m[2],m[3])}});
-          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items})}
+          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items,pg:g})}
       }else if(n.endsWith('.docx')){
         const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(async()=>({src:''}))})).value;
         const x=new DOMParser().parseFromString(h,'text/html');
@@ -685,6 +686,11 @@ function wordTables(html){const x=new DOMParser().parseFromString(html,'text/htm
     t.rows.forEach(r=>{for(let i=0;i<r.c.length;i++)r.c[i]??=null});t.rtl=AR.test(e.textContent);if(t.rows.length)out.push(t)}
   flush();out.forEach(t=>{t.rtl=t.rtl&&AR.test(JSON.stringify(t.rows));finish(t);sums(t)});return out}
 
+/* ---------- PDF مكتوب بالكمبيوتر: الشيت بنفس شكل الورقة ---------- */
+async function asPaper(p){let s=null;try{s=await PdfLayout.sheet(p.pg)}catch(e){console.warn(e)}if(!s||!s.rows.some(r=>r.some(Boolean)))return null;
+  const t=blank('جدول 1');t.rtl=s.rtl;t.border=false;t.exact=true;t.look=s.look;t.heights=s.heights;t.pw=s.widths;t.box=new Set(s.border.map(([r,c])=>r+','+c));
+  t.rows=s.rows.map((r,i)=>({c:r.map(typed),b:false,fill:null}));t.merges=s.merges.map(m=>[...m]);finish(t);sums(t);return[t]}
+
 /* ---------- conversion ---------- */
 let dirty=false;
 async function run(){
@@ -693,7 +699,7 @@ async function run(){
   if(!todo.length)return say('ضيف ملف الأول.',1);
   ctl=new AbortController;undo.length=0;let bad='';
   for(const p of todo){cur=pages.indexOf(p);tab=0;p.state='busy';p.demo=false;draw();
-    try{const t=p.html?wordTables(p.html):await localRead(p,s=>say(`${p.name}: ${s}`),()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty';dirty=true}
+    try{const t=p.html?wordTables(p.html):(p.pg&&await asPaper(p))||await localRead(p,s=>say(`${p.name}: ${s}`),()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty';dirty=true}
     catch(e){p.state='bad';console.error(e);bad=e?.code==='cancelled'?'التحويل وقف.':'القراءة ما كملتش. اقفل البرامج التقيلة وجرّب تاني، أو استخدم Chrome أو Edge حديث.';break}
     draw()}
   ctl=null;say(bad||(todo.every(p=>p.state==='empty')?'مالقتش كتابة في الصفحة.':'التحويل خلص. راجع الخلايا الصفراء وبعدين احفظ.'),bad?1:0);draw()}
@@ -716,7 +722,8 @@ async function workbook(){
   const name=n=>{n=n.replace(/[\[\]:*?/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,28)||'جدول';let x=n,i=2;while(names.has(x.toLowerCase()))x=n.slice(0,25)+' '+i++;names.add(x.toLowerCase());return x};
   const thin={style:'thin',color:{argb:'FF8A9BA5'}},box={top:thin,bottom:thin,left:thin,right:thin};
   for(const t of list){const n=name(t.name),ws=wb.addWorksheet(n,{views:[{rightToLeft:t.rtl}]}),w=width(t);
-    for(let c=0;c<w;c++)ws.getColumn(c+1).width=Math.min(60,Math.max(8,t.widths[c]||0,...t.rows.map((r,i)=>t.merges.some(m=>m[0]===i&&m[1]===c&&m[3]>c)?0:show(r.c[c]).length+2)));
+    if(t.exact){ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}};t.pw.forEach((x,c)=>ws.getColumn(c+1).width=Math.max(2,x/5.25));t.heights.forEach((h,i)=>ws.getRow(i+1).height=Math.max(9,h))}
+    else for(let c=0;c<w;c++)ws.getColumn(c+1).width=Math.min(60,Math.max(8,t.widths[c]||0,...t.rows.map((r,i)=>t.merges.some(m=>m[0]===i&&m[1]===c&&m[3]>c)?0:show(r.c[c]).length+2)));
     // amounts get thousands separators and bracketed negatives; small numbers, years and serials stay plain
     const money=Array.from({length:w},(_,c)=>{const v=t.rows.map((_,i)=>value(t,i,c)).filter(x=>typeof x==='number');return v.some(x=>Math.abs(x)>=10000||x<0)?v.some(x=>x%1)?'#,##0.00;(#,##0.00)':'#,##0;(#,##0)':null});
     t.rows.forEach((r,i)=>{for(let c=0;c<w;c++){const x=ws.getCell(i+1,c+1),a=ref(i,c),v=r.c[c];
@@ -724,6 +731,7 @@ async function workbook(){
       if(!made&&v!=null){if(typeof v==='object'){x.value=new Date(v.d+'T00:00:00Z');x.numFmt='dd/mm/yyyy'}else{x.value=v;if(typeof v==='string'&&/^\+?\d+$/.test(v))x.numFmt='@'}}
       if(money[c]&&typeof (made?x.value.result:v)==='number')x.numFmt=money[c];
       x.font={name:'Arial',size:11,bold:r.b};x.alignment={vertical:'middle',wrapText:true,horizontal:r.b?'center':undefined};
+      if(t.exact){const k=t.look[i]?.[c];if(k){x.font={name:k.f,size:k.sz,bold:k.b};x.alignment={vertical:'middle',wrapText:true,horizontal:k.al}}if(t.box.has(i+','+c))x.border=box}
       if(t.border)x.border=box;
       const fill=t.u[a]?'FFFF00':r.fill?.slice(1);if(fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+fill.toUpperCase()}};
       }});

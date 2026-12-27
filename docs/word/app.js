@@ -44,90 +44,9 @@ async function add(files){
   }
   prog('');S.doc=null;ready=null;draw()}
 
-// ---- قراءة الكلام من ملف PDF مكتوب بالكمبيوتر ----
-const AR=/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/,ARg=new RegExp(AR.source,'g'),LAT=/[A-Za-z\u00c0-\u024f]/g,MARK=/^[\u064b-\u065f\u0670\u06d6-\u06ed]+$/;
-const kind=s=>/[A-Za-z0-9\u00c0-\u024f\u0660-\u0669\u06f0-\u06f9]/.test(s)?'L':AR.test(s)?'R':'N';
-const rtlOf=s=>{const a=(s.match(ARg)||[]).length,l=(s.match(LAT)||[]).length;return a>0&&a>=l*.3};
-// السطر في ملف PDF متخزن بالترتيب اللي بيتشاف بيه، فبنرجّعه لترتيب القراية
-function logical(parts,rtl){
-  const out=rtl?[...parts].reverse():[...parts];
-  // نوع كل جزء: L إنجليزي، E أرقام، R عربي، C فاصل بين الأرقام، N مسافة أو علامة
-  const ty=out.map(s=>/[A-Za-z\u00c0-\u024f]/.test(s)?'L':/^[0-9\u0660-\u0669\u06f0-\u06f9]+([.,٫٬/:-][0-9\u0660-\u0669\u06f0-\u06f9]+)*$/.test(s)?'E':AR.test(s)?'R':/^[.,٫٬/:-]$/.test(s)?'C':/[0-9]/.test(s)?'E':'N');
-  if(rtl){let last='R';for(let i=0;i<out.length;i++){if(ty[i]==='E'&&last==='L')ty[i]='L';if(ty[i]==='L'||ty[i]==='R')last=ty[i]}
-    const runs=[];for(let i=0;i<out.length;){const t=ty[i];if(t!=='L'&&t!=='E'){i++;continue}let j=i,k=i;
-      if(t==='L'){while(j+1<out.length&&ty[j+1]!=='R'&&ty[j+1]!=='E'){j++;if(ty[j]==='L')k=j}}
-      else{while(j+2<out.length&&ty[j+1]==='C'&&ty[j+2]==='E'){j+=2;k=j}while(k+1<out.length&&ty[k+1]==='E')k++}
-      runs.push([i,k]);i=k+1}
-    for(const [i,k] of runs)out.splice(i,k-i+1,...out.slice(i,k+1).reverse())}
-  else for(let i=0;i<out.length;){if(ty[i]!=='R'){i++;continue}let j=i,k=i;while(j+1<out.length&&ty[j+1]!=='L'){j++;if(ty[j]==='R')k=j}out.splice(i,k-i+1,...out.slice(i,k+1).reverse());i=k+1}
-  return out.map(s=>s.normalize('NFKC')).join('')}
-// علامة الترقيم اللي في آخر الجملة بتظهر في أول السطر لما اتجاه الصفحة عكس اتجاه الجملة
-const punct=s=>{const m=/^(\ue000?)([.،,:;؛!?؟]+)\s*(\S.*)$/s.exec(s);return m&&!/^[.]{2,}/.test(m[2])?m[1]+m[3]+m[2]:s};
-const MIRROR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<','«':'»','»':'«'};
-const fixText=s=>s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ([،.,:؛!?؟)\]»])/g,'$1').replace(/([(\[«]) /g,'$1').trim();
-
-async function fromText(page){
-  const pg=await page.pdf.getPage(page.pg),vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
-  const tc=await pg.getTextContent();await pg.getOperatorList().catch(()=>{});
-  const boldOf=n=>{try{const f=pg.commonObjs.get(n);return /bold|black|heavy|semibold|demi/i.test((f?.name||'')+(f?.fallbackName||''))||(f?.bold)}catch{return false}};
-  const bc={};
-  // كل جزء: مكانه على الصفحة (بنقلب المحور الرأسي عشان فوق = صفر)
-  let its=[];for(const i of tc.items){if(!('str' in i)||!i.str)continue;const [a,b,c,d,e,f]=pdfjsLib.Util.transform(vp.transform,i.transform);
-    if(Math.abs(b)>Math.abs(a)*.2&&Math.abs(a)>0)continue;// كلام مايل أو بالطول
-    const h=Math.hypot(c,d)||i.height||0;its.push({s:i.str,x:e,y:f,w:i.width,h,b:bc[i.fontName]??=boldOf(i.fontName)})}
-  const chars=its.map(i=>i.s).join(''),bad=(chars.match(/[\ufffd\ue000-\uf8ff\u0000-\u0008]/g)||[]).length,letters=(chars.match(/[\p{L}\p{N}]/gu)||[]).length;
-  if(letters<12||bad>chars.length*.03)return null;
-  // التشكيل بيتلزق في حرفه
-  const marks=its.filter(i=>MARK.test(i.s.trim())&&i.s.trim());its=its.filter(i=>!marks.includes(i));
-  for(const m of marks){const cx=m.x+m.w/2,o=its.filter(i=>i.s.trim()&&Math.abs(i.y-m.y)<Math.max(i.h,m.h)*.6).sort((p,q)=>Math.abs(p.x+p.w/2-cx)-Math.abs(q.x+q.w/2-cx))[0];if(o)o.s+=m.s.trim()}
-  // علامة ترقيم الملف حطّها جوه جزء تاني: بنرجّعها في مكانها بين الكلمات
-  for(const m of its.filter(i=>/^[.,:;،؛!?؟]{1,2}$/.test(i.s.trim()))){const c=its.find(o=>o!==m&&o.s.length>3&&Math.abs(o.y-m.y)<Math.max(o.h,4)*.4&&m.x>o.x+1&&m.x+m.w<o.x+o.w-1);if(!c)continue;
-    const r=AR.test(c.s),f=r?(c.x+c.w-(m.x+m.w/2))/c.w:(m.x+m.w/2-c.x)/c.w,at=f*c.s.length,sp=[...c.s.matchAll(/ /g)].map(q=>q.index);if(!sp.length)continue;const k=sp.sort((p,q)=>Math.abs(p-at)-Math.abs(q-at))[0];
-    c.s=c.s.slice(0,k)+m.s.trim()+c.s.slice(k);its.splice(its.indexOf(m),1)}
-  // تجميع السطور
-  const L=[];for(const i of [...its].sort((p,q)=>p.y-q.y)){const h=i.h||0;let l=L.find(l=>Math.abs(l.y-i.y)<Math.max(h,l.h,4)*.45);if(!l){if(!i.s.trim())continue;L.push(l={y:i.y,h,it:[]})}l.it.push(i);if(i.s.trim()&&h>l.h)l.h=h}
-  L.sort((p,q)=>p.y-q.y);
-  const lines=[];for(const l of L){const it=l.it.sort((p,q)=>p.x-q.x),h=l.h||10;let seg=[],segs=[];const push=()=>{if(seg.some(i=>i.s.trim()))segs.push(seg);seg=[]};
-    for(const [k,i] of it.entries()){const p=it[k-1];if(p){const gap=i.x-(p.x+p.w);if(gap>h*.85&&i.s.trim()&&seg.some(q=>q.s.trim()))push();else if(gap>h*.18&&p.s.trim()&&i.s.trim()&&!/\s$/.test(p.s)&&!/^\s/.test(i.s))seg.push({s:' ',x:p.x+p.w,w:gap,h:0})}seg.push(i)}push();
-    const cells=segs.map(s=>{const raw=s.map(i=>i.s).join(''),rtl=rtlOf(raw.normalize('NFKC'));let t=punct(fixText(logical(s.map(i=>i.s),rtl)));if(rtl)t=t.replace(/[()[\]{}<>«»]/g,c=>MIRROR[c]||c);return{t,rtl,weak:!(raw.normalize('NFKC').match(ARg)||raw.match(LAT)),x0:Math.min(...s.map(i=>i.x)),x1:Math.max(...s.map(i=>i.x+i.w)),b:s.filter(i=>i.s.trim()).every(i=>i.b)}}).filter(c=>c.t);
-    // رقم الصفحة اللي فوق أو تحت بيتشال، لأن الملف الجديد بيكتب أرقام صفحاته
-    const all=cells.map(c=>c.t).join(' ');if(cells.length&&(l.y>H*.9||l.y<H*.07)&&/^[\s\-–—|]*((صفحة|page)\s*)?[\d\u0660-\u0669]{1,4}(\s*(من|of|\/)\s*[\d\u0660-\u0669]{1,4})?[\s\-–—|]*$/i.test(all))continue;
-    if(cells.length)lines.push({y:l.y,h,cells})}
-  return group(lines,W)}
-
-// لو الملف عامل الأقواس صح من الأول، بنرجّعها
-function fixParens(blocks){for(const b of blocks){const fix=s=>{const o=(s.match(/\(/g)||[]).length,c=(s.match(/\)/g)||[]).length;if(!o&&!c)return s;const r=s.replace(/[()]/g,c=>c==='('?')':'(');const ok=t=>{let d=0;for(const ch of t){if(ch==='(')d++;else if(ch===')'&&--d<0)return false}return d===0};return ok(s)||!ok(r)?s:r};
-  if(b.t==='table')b.rows=b.rows.map(r=>r.map(fix));else if(b.text)b.text=fix(b.text)}return blocks}
-
-// سطور → عناوين وفقرات وقوايم وجداول
-function group(lines,W,o={}){
-  if(!lines.length)return[];
-  const sz=[];for(const l of lines)for(const c of l.cells)for(let n=0;n<c.t.length;n+=20)sz.push(l.h);sz.sort((a,b)=>a-b);const body=sz[sz.length>>1]||12;
-  const left=Math.min(...lines.map(l=>l.cells[0].x0)),right=Math.max(...lines.map(l=>l.cells.at(-1).x1)),cw=right-left||W;
-  const out=[];let i=0;
-  const BUL=/^\s*([•●▪◦·○■□►✓✔\-–*]|[\d\u0660-\u0669]{1,2}\s*[.)\-–]|[أ-ي]\s*[)\-–])\s*/;
-  while(i<lines.length){const l=lines[i];
-    // جدول: سطرين ورا بعض أو أكتر فيهم كذا عمود
-    if(l.cells.length>=2){let j=i;while(j+1<lines.length&&lines[j+1].cells.length>=2&&lines[j+1].y-lines[j].y<Math.max(lines[j].h,lines[j+1].h)*3.2)j++;
-      if(j>i){const run=lines.slice(i,j+1),iv=[];for(const r of run)for(const c of r.cells){const o=iv.filter(v=>c.x0<v[1]-2&&c.x1>v[0]+2);if(o.length){const m=[Math.min(c.x0,...o.map(v=>v[0])),Math.max(c.x1,...o.map(v=>v[1]))];for(const v of o)iv.splice(iv.indexOf(v),1);iv.push(m)}else iv.push([c.x0,c.x1])}
-        const rtl=run.flatMap(r=>r.cells).filter(c=>c.rtl).length*2>=run.flatMap(r=>r.cells).length;iv.sort((a,b)=>rtl?b[0]-a[0]:a[0]-b[0]);
-        const fit=run.filter(r=>r.cells.length>=iv.length-1&&r.cells.every(c=>iv.filter(v=>c.x0<v[1]-1&&c.x1>v[0]+1).length===1)).length;
-        if(iv.length>=2&&iv.length<=14&&fit>=run.length*.7){const rows=run.map(r=>iv.map(v=>r.cells.filter(c=>c.x0<v[1]-1&&c.x1>v[0]+1).map(c=>c.t).join(' ')));
-          out.push({t:'table',rtl,rows,head:run[0].cells.every(c=>c.b)||run.length>=3});i=j+1;continue}}}
-    const txt=l.cells.map(c=>c.t).join('    '),rtl=l.cells.every(c=>c.weak)&&out.length?!!out.at(-1).rtl:rtlOf(txt),bold=l.cells.every(c=>c.b),r=l.h/body;
-    const mid=(l.cells[0].x0+l.cells.at(-1).x1)/2,wide=l.cells.at(-1).x1-l.cells[0].x0,center=Math.abs(mid-(left+right)/2)<cw*.06&&wide<cw*.8;
-    if(r>=1.25&&txt.length<140){out.push({t:r>=1.6?'h1':'h2',text:txt,rtl,align:center?'center':rtl?'right':'left'});i++;continue}
-    let b={t:BUL.test(txt)?'li':'p',text:txt,rtl,bold,align:center?'center':rtl?'right':'left',lines:1};
-    // الفقرة بتكمّل لحد سطر قصير أو مسافة كبيرة
-    // السطر «مليان» لو عرضه قريب من أعرض سطر بنفس الاتجاه (السطر القصير بيقفل الفقرة)
-    const full=q=>{const w=q.cells.at(-1).x1-q.cells[0].x0,ws=lines.filter(z=>z.cells.length===1&&z.cells[0].rtl===rtl).map(z=>z.cells[0].x1-z.cells[0].x0).sort((a,b)=>a-b),m=ws[Math.floor(ws.length*.9)]||cw;return w>=Math.min(m,cw)*.8||(rtl?q.cells[0].x0-left<cw*.12:right-q.cells.at(-1).x1<cw*.12)};
-    let p=l;while(i+1<lines.length){const n=lines[i+1];if(n.cells.length!==1)break;const nt=n.cells[0].t,nr=n.h/body;
-      if(!full(p)||center||BUL.test(nt)||(!n.cells[0].weak&&rtlOf(nt)!==rtl)||(Math.abs(n.h-p.h)>p.h*(o.tol||.2)&&!(n.cells[0].weak&&n.h<p.h))||n.y-p.y>Math.max(n.h,p.h)*1.9||nr>=1.25||n.cells[0].b!==bold)break;
-      b.text+=(/[\u0600-\u06ffA-Za-z0-9]-$/.test(b.text)&&!rtl?'':' ')+nt;b.lines++;p=n;i++}
-    if(b.t==='p'&&bold&&b.lines===1&&b.text.length<90&&!/[.:،]$/.test(b.text))b.t='h3';
-    if(b.t==='p'&&b.lines>1&&!center)b.align='justify';
-    out.push(b);i++}
-  return fixParens(out)}
+const {rtlOf,punct,fixText}=self.PdfLayout,group=self.PdfLayout.group,fromText=p=>p.pdf.getPage(p.pg).then(self.PdfLayout.read);
+const AR=/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/,ARg=new RegExp(AR.source,'g'),LAT=/[A-Za-z\u00c0-\u024f]/g;
+const fixParens=b=>b;
 
 // ---- قراءة الصور والورق المتصوّر ----
 async function render(page,max=2200){
@@ -308,6 +227,6 @@ $('stop').onclick=()=>stopper?.abort();
 $('save').onclick=save;$('send').onclick=send;$('print').onclick=print;
 $('again').onclick=()=>{if(S.busy)return;S.pages=[];S.doc=null;ready=null;say('');draw();scrollTo({top:0,behavior:'smooth'})};
 if(!navigator.canShare)$('send').title='لو الجهاز مابيدعمش الإرسال، الملف هيتحفظ وتبعته من التنزيلات';
-self.__w={S,group,logical};
+self.__w={S};
 draw();
 }
