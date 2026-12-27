@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8"><title>scan</title><meta name="robots" content="noindex"></head><body>
+<script>
+// محرك قراءة الصور لوحده في صفحة مخفية، عشان مايتلخبطش مع مكتبات الصفحة اللي بتستخدمه
+const T='../tool/',script=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
+let P=null;const ocr=()=>P||=(async()=>{
+  const buf=r=>r.arrayBuffer().then(b=>new Uint8Array(b)),get=n=>fetch(T+'m/'+n).then(r=>{if(!r.ok)throw 0;return r});
+  const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1,gz=typeof DecompressionStream=='function';
+  const wasm=gz?get(MT?'wasmmt.gz':'wasm1.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip')))).then(buf):(MT?fetch(T+'lib/ort-wasm-simd-threaded.wasm').then(buf):get('wasm.bin').then(buf));
+  const [w,d,a,e]=await Promise.all([wasm,...['det','ar','en'].map(n=>get(n+'.bin').then(buf)),script(T+'lib/ort.wasm.min.js')]);
+  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js')})().catch(e=>{P=null;throw e});
+self.readScan=async(src,tell,stop)=>{await ocr();self.__ocrL=null;const r=await localOCR.read(src,n=>tell&&tell(n),stop);return{L:self.__ocrL||[],WH:self.__ocrWH,img:r.src||src}};
+</script></body></html>

@@ -437,7 +437,7 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
           const g=await d.getPage(i),v=g.getViewport({scale:1}),q=g.getViewport({scale:2600/Math.max(v.width,v.height)}),c=canvas(q.width,q.height);
           await g.render({canvasContext:c.getContext('2d'),viewport:q}).promise;
           const items=(await g.getTextContent()).items.filter(x=>x.str).map(x=>{const m=pdfjsLib.Util.transform(q.transform,x.transform);return{s:x.str,x:m[4],y:m[5],w:x.width*q.scale,h:Math.hypot(m[2],m[3])}});
-          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items,pg:g})}
+          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items,pg:g,pw:v.width})}
       }else if(n.endsWith('.docx')){
         const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(async()=>({src:''}))})).value;
         const x=new DOMParser().parseFromString(h,'text/html');
@@ -687,9 +687,22 @@ function wordTables(html){const x=new DOMParser().parseFromString(html,'text/htm
   flush();out.forEach(t=>{t.rtl=t.rtl&&AR.test(JSON.stringify(t.rows));finish(t);sums(t)});return out}
 
 /* ---------- PDF مكتوب بالكمبيوتر: الشيت بنفس شكل الورقة ---------- */
-async function asPaper(p){let s=null;try{s=await PdfLayout.sheet(p.pg)}catch(e){console.warn(e)}if(!s||!s.rows.some(r=>r.some(Boolean)))return null;
+// الورق المتصوّر جوه PDF: محرك القراءة بتاع «PDF إلى Word» في صفحة مخفية لوحده
+let scanF=null;const scanner=()=>scanF||=new Promise((res,rej)=>{const f=el('iframe',{src:'../word/scan.html',title:'',tabIndex:-1});f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.onload=()=>res(f.contentWindow);f.onerror=()=>{scanF=null;rej(Error('scan'))};document.body.append(f)});
+async function asScan(p,tell,stop){const w=await scanner(),c=p.canvas,r=await w.readScan(c.toDataURL('image/jpeg',.92),n=>tell(`بيقرا الورقة… ${n}%`),undefined);if(stop())throw{code:'cancelled'};
+  const sh=await PdfLayout.scanSheet({...r,pw:p.pw||595.3});if(sh)await recheck(p,sh,tell,stop);return sh}
+// الأرقام اللي المحرك مش متأكد منها بتتقرا تاني بمحرك الأرقام بتاع الصفحة دي
+async function recheck(p,sh,tell,stop){const todo=(sh.unsure||[]).filter(([r,c])=>sh.box[r+','+c]&&/[0-9٠-٩]/.test(sh.rows[r][c]));if(!todo.length)return;
+  tell('بيراجع الأرقام…');await engine();const P=prepare(p.canvas),k=P.w/sh.W;
+  for(const [r,c] of todo){if(stop())throw{code:'cancelled'};const [x0,y0,x1,y1]=sh.box[r+','+c],q=inkBox(P,x0*k,y0*k,x1*k,y1*k);if(!q)continue;
+    const v=[];for(const l of pieces(P,q,1.6))for(const z of l)v.push(await readPiece(P,z));if(!v.length)continue;settle(v);
+    const str=[...v].sort((a,b)=>a.q.x-b.q.x).map(o=>o.s).join(' ').trim(),conf=Math.min(...v.map(o=>o.conf));
+    const dg=x=>latin(String(x)).replace(/[^0-9]/g,''),A=dg(sh.rows[r][c]),B=dg(str),sub=A.length<B.length&&[...A].every((ch,i,_,j=B.indexOf(ch,i?B.indexOf(A[i-1])+1:0))=>j>=0);
+    if(typeof typed(str)==='number'&&(conf>=LOW||sub)){sh.rows[r][c]=str;sh.unsure=sh.unsure.filter(u=>u[0]!==r||u[1]!==c)}}}
+async function asPaper(p,tell,stop){let s=null;const typed0=p.items?.some(i=>/[\p{L}\p{N}]/u.test(i.s));
+  try{s=typed0?await PdfLayout.sheet(p.pg):await asScan(p,tell,stop)}catch(e){if(e?.code==='cancelled')throw e;console.warn(e)}if(!s||!s.rows.some(r=>r.some(Boolean)))return null;
   const t=blank('جدول 1');t.rtl=s.rtl;t.border=false;t.exact=true;t.look=s.look;t.heights=s.heights;t.pw=s.widths;t.box=new Set(s.border.map(([r,c])=>r+','+c));
-  t.rows=s.rows.map((r,i)=>({c:r.map(typed),b:false,fill:null}));t.merges=s.merges.map(m=>[...m]);finish(t);sums(t);return[t]}
+  t.rows=s.rows.map((r,i)=>({c:r.map(typed),b:false,fill:null}));t.merges=s.merges.map(m=>[...m]);for(const [r,c] of s.unsure||[])t.u[ref(r,c)]='المحرك مش متأكد من القراءة';finish(t);sums(t);return[t]}
 
 /* ---------- conversion ---------- */
 let dirty=false;
@@ -699,7 +712,7 @@ async function run(){
   if(!todo.length)return say('ضيف ملف الأول.',1);
   ctl=new AbortController;undo.length=0;let bad='';
   for(const p of todo){cur=pages.indexOf(p);tab=0;p.state='busy';p.demo=false;draw();
-    try{const t=p.html?wordTables(p.html):(p.pg&&await asPaper(p))||await localRead(p,s=>say(`${p.name}: ${s}`),()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty';dirty=true}
+    try{const t=p.html?wordTables(p.html):(p.pg&&await asPaper(p,s=>say(`${p.name}: ${s}`),()=>ctl.signal.aborted))||await localRead(p,s=>say(`${p.name}: ${s}`),()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty';dirty=true}
     catch(e){p.state='bad';console.error(e);bad=e?.code==='cancelled'?'التحويل وقف.':'القراءة ما كملتش. اقفل البرامج التقيلة وجرّب تاني، أو استخدم Chrome أو Edge حديث.';break}
     draw()}
   ctl=null;say(bad||(todo.every(p=>p.state==='empty')?'مالقتش كتابة في الصفحة.':'التحويل خلص. راجع الخلايا الصفراء وبعدين احفظ.'),bad?1:0);draw()}
