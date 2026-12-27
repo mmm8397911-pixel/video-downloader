@@ -754,7 +754,7 @@ function drawGrid(){const t=T(),g=$('grid'),p=pages[cur];
 function draw(){
   cur=Math.max(0,Math.min(cur,pages.length-1));const p=pages[cur],busy=!!ctl;tab=Math.min(tab,Math.max(0,(p?.tables.length||1)-1));
   $('pages').replaceChildren(...pages.map((q,i)=>{const n=q.tables.reduce((s,t)=>s+Object.keys(t.u).length,0),b=el('button',{onclick(){cur=i;tab=0;sel=null;draw()}},el('span',{textContent:q.name}),el('small',{textContent:q.demo?'مثال للتجربة':STATE[q.state]+(n?`، ${n} خلية صفرا`:'')}));b.setAttribute('aria-current',i===cur);return b}));
-  $('src').replaceChildren(p?.canvas||el('p',{className:'note',textContent:p?.plain||(p?'الأصل مش محفوظ بعد تحديث الأداة. الجدول نفسه موجود.':'اسحب الملفات هنا، أو الصق صورة، أو اضغط "إضافة ملفات".')}));
+  $('src').replaceChildren(p?.canvas||el('p',{className:'note',textContent:p?.plain||(p?'الأصل مش محفوظ بعد تحديث الأداة. الجدول نفسه موجود.':'اسحب الملفات هنا، أو الصق صورة، أو اضغط "إضافة".')}));
   drawGrid();
   const list=pages.flatMap((q,i)=>q.tables.flatMap((t,j)=>Object.entries(t.u).map(([a,u])=>({i,j,t,a,u}))));
   $('review').hidden=true;
@@ -792,7 +792,7 @@ $('add').onclick=()=>$('file').click();
 $('go').onclick=()=>{self.__busy=1;say('بجهز محرك القراءة…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)))};$('stop').onclick=()=>ctl?.abort();$('save').onclick=save;
 $('zoom').onclick=()=>{$('zoom').lastChild.textContent=$('src').classList.toggle('zoom')?'تصغير':'تكبير'};
 $('rot').onclick=()=>{const p=pages[cur],s=p.canvas,c=canvas(s.height,s.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);p.canvas=c;draw()};
-$('del').onclick=()=>{pages.splice(cur,1);cur=Math.max(0,Math.min(cur,pages.length-1));undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw();if(!pages.length){dirty=false;demo()}};
+$('del').onclick=()=>{pages.splice(cur,1);cur=Math.max(0,Math.min(cur,pages.length-1));undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw();if(!pages.length)dirty=false};
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]];if(f.length&&!ctl){e.preventDefault();load(f)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
@@ -816,7 +816,7 @@ function start(d){d=d||{};
   try{for(const i of['nums','join'])if(localStorage['x-'+i])$(i).value=localStorage['x-'+i]}catch{}
   if(d.hint)$('hint').value=d.hint;
   if(d.pages?.length){pages=d.pages.map(p=>({...p,id:nextId++}));say('جداولك رجعت بعد تحديث الأداة.')}
-  draw();if(!pages.length)demo()}
+  draw()}
 start();
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 }
