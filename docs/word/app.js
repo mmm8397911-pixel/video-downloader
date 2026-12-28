@@ -21,10 +21,12 @@ const ocr=once(async()=>{
   const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1,gz=typeof DecompressionStream=='function';
   const wasm=gz?get(MT?'wasmmt.gz':'wasm1.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip')))).then(buf):(MT?fetch(T+'lib/ort-wasm-simd-threaded.wasm').then(buf):get('wasm.bin').then(buf));
   const [w,d,a,e]=await Promise.all([wasm,...['det','ar','en'].map(n=>get(n+'.bin').then(buf)),window.ort?0:script(T+'lib/ort.wasm.min.js')]);
-  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js')});
+  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js?v=2')});
 
 // ---- إضافة الملفات ----
 const canvas=(w,h)=>{const c=el('canvas',{width:Math.round(w),height:Math.round(h)}),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]};
+// المحرك بيجهز أول ما الورقة المتصوّرة تترفع، مش لما تدوس «حوّل»
+const warm=()=>ocr().then(()=>localOCR.warm()).catch(()=>{});
 async function add(files){
   if(S.busy)return;say('');files=[...files].filter(Boolean);if(!files.length)return;
   if(!S.pages.length){const f=files[0];S.name=(f.name||'').replace(/\.[^.]+$/,'').trim()||'مستند'}
@@ -34,11 +36,11 @@ async function add(files){
       if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')){
         prog('بيفتح الملف…',0,1,f.name);await pdfjs();
         const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
-        for(let n=1;n<=d.numPages&&S.pages.length<MAX;n++)S.pages.push({id:Math.random().toString(36).slice(2),name:f.name,n,of:d.numPages,pdf:d,pg:n});
+        for(let n=1;n<=d.numPages&&S.pages.length<MAX;n++)S.pages.push({id:Math.random().toString(36).slice(2),name:f.name,n,of:d.numPages,pdf:d,pg:n});d.getPage(1).then(g=>g.getTextContent()).then(c=>{if(!c.items.some(x=>/[\p{L}\p{N}]/u.test(x.str)))warm()}).catch(()=>{});
         if(d.numPages>MAX)say(`الملف فيه ${d.numPages} صفحة، واتحمّل منه أول ${MAX}.`);
       }else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'')){
         const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=canvas(b.width*k,b.height*k);
-        x.drawImage(b,0,0,c.width,c.height);S.pages.push({id:Math.random().toString(36).slice(2),name:f.name||'صورة',img:c.toDataURL('image/jpeg',.92)});
+        x.drawImage(b,0,0,c.width,c.height);S.pages.push({id:Math.random().toString(36).slice(2),name:f.name||'صورة',img:c.toDataURL('image/jpeg',.92)});warm();
       }else say(`"${f.name}" مش PDF ولا صورة.`,1);
     }catch(e){console.error(e);say(`تعذّر فتح "${f.name||'الملف'}". استخدم PDF من غير كلمة سر، أو صورة JPG أو PNG.`,1)}
   }

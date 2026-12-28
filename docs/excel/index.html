@@ -348,7 +348,13 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 #grid table.paper{table-layout:fixed;min-width:0;margin:0 auto;background:#fff;font-family:Arial,sans-serif}
 #grid table.paper td{border:0;min-width:0!important;max-width:none;height:auto!important;padding:0 4px!important;line-height:1.15;white-space:pre-wrap;color:#121212}
 #grid table.paper td.x{border:1px solid #8a9ba5}#grid table.paper td.b{font-weight:700}
-</style><script src="../dash.js?v=2"></script><script src="../paste.js?v=1"></script>
+</style><script src="../dash.js?v=3"></script><script src="../paste.js?v=1"></script>
+<style>/* الرفع واللصق بقوا في الكارت اللي تحت */html body #add[hidden],html body label[for=hint][hidden]{display:none!important}</style>
+<style>/* الاختيارات في سطر الملف، والإيقاف في الداش بورد */
+#stop{display:none!important}.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-inline-start:auto}.opts label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0;font:600 13px "Cairo",Tahoma,sans-serif;color:#4a5b78}
+html body main .opts select{min-height:30px!important;height:30px;padding:0 10px!important;font:700 13px "Cairo",Tahoma,sans-serif!important;border:1.5px solid #cfdbea!important;border-radius:10px!important;background-color:#fff;color:#1F3B73;width:auto}
+html body main .head #go#go#go:not(:disabled){background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}html body main .head #go#go#go:not(:disabled) svg *{stroke:#fff!important}
+@media(max-width:699px){.opts{margin:8px 0}html body main .opts select{min-height:44px!important;height:44px}}</style>
 <style>/* كارت رفع الملف */
 #src:has(.upl){display:flex}
 .upl{box-sizing:border-box;margin:auto;width:calc(100% - 28px);min-height:calc(100% - 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 14px;border:2.5px dashed #9fc3e6;border-radius:16px;background:linear-gradient(180deg,#f7fbff,#edf5fd);color:#1F3B73;text-align:center;font-family:"Cairo",Tahoma,sans-serif;transition:background .15s,border-color .15s}
@@ -363,16 +369,14 @@ body.drop .upl{border-color:#16A34A;background:#e9f9ef}
 </header>
 <main>
 <div class="bar">
-<button id="add" title="إضافة صورة أو PDF أو Word">إضافة</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
-<label class="wide" for="hint">اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق هنا"></label>
-<label for="nums">الأرقام<select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label>
-<label for="join">ترتيب الملف<select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label>
-<button id="print" class="prt" type="button" title="طباعة على ورقة A4" aria-label="طباعة"></button><button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button>
+<button id="add" hidden title="إضافة صورة أو PDF أو Word">إضافة</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
+<label class="wide" for="hint" hidden>اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق هنا"></label>
+<button id="print" class="prt" type="button" title="طباعة على ورقة A4" aria-label="طباعة"></button>
 <button id="save" class="save">احفظ Excel</button><button id="send" class="send" type="button">إرسال</button></div>
-<div class="row2"><div id="pages"></div><div id="status" role="status"></div></div>
+<div class="row2"><div id="pages"></div><div id="status" role="status"></div><div class="opts"><label for="nums"><span>الأرقام</span><select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label><label for="join"><span>ترتيب الملف</span><select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label></div></div>
 <div class="work">
 <section class="pane"><div class="head"><h2>الأصل</h2><button id="zoom">تكبير</button><button id="rot">لف الصورة</button><button id="del">حذف</button></div><div id="src" class="view" tabindex="0" aria-label="الصورة الأصلية"></div></section>
-<section class="pane"><div class="head"><h2>جدول Excel</h2><button id="undo">تراجع</button><button id="rowadd">صف جديد</button><button id="rowdel">حذف صف</button></div><div id="tabs"></div><div id="grid" class="view" tabindex="0" aria-label="الجدول الناتج"></div></section>
+<section class="pane"><div class="head"><h2>جدول Excel</h2><button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button><button id="undo">تراجع</button><button id="rowadd">صف جديد</button><button id="rowdel">حذف صف</button></div><div id="tabs"></div><div id="grid" class="view" tabindex="0" aria-label="الجدول الناتج"></div></section>
 </div>
 <section id="review"><h2 id="rtitle"></h2><ul id="rlist"></ul></section>
 </main>
@@ -453,7 +457,7 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
           const g=await d.getPage(i),v=g.getViewport({scale:1}),q=g.getViewport({scale:2600/Math.max(v.width,v.height)}),c=canvas(q.width,q.height);
           await g.render({canvasContext:c.getContext('2d'),viewport:q}).promise;
           const items=(await g.getTextContent()).items.filter(x=>x.str).map(x=>{const m=pdfjsLib.Util.transform(q.transform,x.transform);return{s:x.str,x:m[4],y:m[5],w:x.width*q.scale,h:Math.hypot(m[2],m[3])}});
-          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items,pg:g,pw:v.width})}
+          addPage({name:d.numPages>1?`${f.name} (${i})`:f.name,canvas:c,items,pg:g,pw:v.width});if(!items.some(x=>/[\p{L}\p{N}]/u.test(x.s)))warm()}
       }else if(n.endsWith('.docx')){
         const h=(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:mammoth.images.imgElement(async()=>({src:''}))})).value;
         const x=new DOMParser().parseFromString(h,'text/html');
@@ -466,7 +470,7 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
       }else if(/\.(xlsx?|csv)$/.test(n))throw Error('ده ملف جداول جاهز، مش محتاج تحويل.');
       else if(n.endsWith('.doc'))throw Error('احفظه من Word بصيغة docx أو PDF وارفعه تاني.');
       else{const b=await createImageBitmap(f).catch(()=>{throw Error(/hei[cf]$/.test(n)?'صور HEIC مش مدعومة. احفظها JPG وارفعها تاني.':'نوع الملف مش مدعوم أو الملف تالف.')});
-        addPage({name:f.name,canvas:fit(b,b.width,b.height)});b.close()}
+        addPage({name:f.name,canvas:fit(b,b.width,b.height)});b.close();warm()}
       cur=pages.length-1;tab=0;say(`${pages.filter(p=>p.state==='new').length} صفحة جاهزة. اضغط "حوّل".`)
     }catch(e){say(`${f.name}: ${e?.name==='PasswordException'?'الملف عليه كلمة سر. شيلها الأول.':/[\u0600-\u06ff]/.test(e?.message)?e.message:'الملف ما اتفتحش، ممكن يكون تالف.'}`,1);draw();return}}
   }finally{loading--;if(!loading&&!ctl)self.dash.hide();draw()}}
@@ -481,6 +485,8 @@ async function engine0(){if(net)return;
   DG=d.l.map(l=>({...l,w:new Int8Array(Uint8Array.from(atob(l.w),c=>c.charCodeAt(0)).buffer)}));
   const[WB,RB]=await Promise.all([bin('wasm'),bin('rec')]);ort.env.logLevel='error';ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':URL.createObjectURL(new Blob([WB],{type:'application/wasm'}))};
   net=await ort.InferenceSession.create(RB,{logSeverityLevel:3})}
+// لو عمال القراية شغالين (../word/ocr.js)، مراجعة الأرقام بتتوزع عليهم
+let fast=null;const speed=async()=>{if(fast||!scanF)return;fast=1;try{const w=await scanF,m=await w.addModel?.('rec',await bin('rec'));if(m)net=m}catch(e){console.warn(e)}};
 const breathe=()=>new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 
 function binary(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h),I=new Float64Array((w+1)*(h+1));
@@ -708,6 +714,8 @@ function wordTables(html){const x=new DOMParser().parseFromString(html,'text/htm
 /* ---------- PDF مكتوب بالكمبيوتر: الشيت بنفس شكل الورقة ---------- */
 // الورق المتصوّر جوه PDF: محرك القراءة بتاع «PDF إلى Word» في صفحة مخفية لوحده
 let scanF=null;const scanner=()=>scanF||=new Promise((res,rej)=>{const f=el('iframe',{src:'../word/scan.html',title:'',tabIndex:-1});f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.onload=()=>res(f.contentWindow);f.onerror=()=>{scanF=null;rej(Error('scan'))};document.body.append(f)});
+// المحرك بيجهز أول ما الورقة تترفع، فيبقى مستني لما تدوس «حوّل»
+function warm(){scanner().then(w=>w.warm?.()).catch(()=>{})}
 async function asScan(p,tell,stop){const w=await scanner(),c=p.canvas,r=await w.readScan(c.toDataURL('image/jpeg',.92),n=>tell(`بيقرا الورقة… ${n}%`),undefined);if(stop())throw{code:'cancelled'};
   const sh=await PdfLayout.scanSheet({...r,pw:p.pw||(c.width>c.height*1.1?841.9:595.3)});if(sh)await recheck(p,sh,tell,stop);return sh}
 // الأرقام اللي المحرك مش متأكد منها بتتقرا تاني بمحرك الأرقام بتاع الصفحة دي
@@ -729,15 +737,18 @@ async function recheck(p,sh,tell,stop){
     if(!x)todo.push([r,c,'empty']);else if(/\n|[\p{L}]{3}/u.test(x))continue;
     else if(/^[\d.,\s"'“”-]*\d[\d.,\s"'“”-]*$/.test(n)&&(bad.has(a)||n.length>2&&!money(x)))todo.push([r,c,'num']);
     else if(/^\S{1,2}$/.test(x)&&!/^\d+$/.test(n)&&x!=='م'&&x!=='-')todo.push([r,c,'serial'])}
-  if(!todo.length)return;tell('بيتأكد من الأرقام…');await engine();const P=prepare(sh.flat),k=P.w/sh.W,hm=sh.hm*k,look={ا:1,أ:1,'|':1,l:1,I:1,A:8,'٨':8,ه:5,o:5,O:5,E:4,ع:4,V:7,v:7};
+  if(!todo.length)return;tell('بيتأكد من الأرقام…');await engine();await speed();const P=prepare(sh.flat),k=P.w/sh.W,hm=sh.hm*k,look={ا:1,أ:1,'|':1,l:1,I:1,A:8,'٨':8,ه:5,o:5,O:5,E:4,ع:4,V:7,v:7};
   const clear=(r,c)=>{sh.unsure=sh.unsure.filter(u=>u[0]!==r||u[1]!==c)},flag=(r,c)=>{if(!sh.unsure.some(u=>u[0]===r&&u[1]===c))sh.unsure.push([r,c])};
-  for(const [r,c,why] of todo){if(stop())throw{code:'cancelled'};const b=sh.box[r+','+c].map(v=>v*k),q=inkBox(P,...b);
+  // القراية نفسها كلها مع بعض الأول، وبعدين القرارات بالترتيب
+  const far=(why,b,q)=>!q||q.h<hm*.3||q.w<2||why==='empty'&&(q.h>hm*1.4||q.h<hm*.4||q.x<b[0]+3||q.x+q.w>b[2]-3||q.y<=b[1]+1||q.y+q.h>=b[3]-1),spot=todo.map(([r,c])=>{const b=sh.box[r+','+c].map(v=>v*k);return[b,inkBox(P,...b)]});
+  const seen2=await Promise.all(todo.map(async([,,why],i)=>{const [b,q]=spot[i];if(far(why,b,q))return[];const v=[];for(const l of pieces(P,q,1.6))for(const z of l){if(stop())return[];v.push(await readPiece(P,z))}return v}));
+  for(const [ti,[r,c,why]] of todo.entries()){if(stop())throw{code:'cancelled'};const [b,q]=spot[ti];
     // شرطة «-» في خانة لوحدها
     if(why==='empty'&&q&&q.h<=hm*.22&&q.w>=Math.max(4,q.h*1.6)&&q.w>hm*.18&&q.w<hm&&q.x>b[0]+4&&q.x+q.w<b[2]-4){sh.rows[r][c]='-';sh.look[r][c]||={b:false,sz:10,f:'Arial',al:'center'};continue}
     if(!q||q.h<hm*.3||q.w<2){continue}
     // خانة فاضية وفيها حبر: لازم يكون بعيد عن حروف الخانة (مش بقايا خط)
     if(why==='empty'&&(q.h>hm*1.4||q.h<hm*.4||q.x<b[0]+3||q.x+q.w>b[2]-3||q.y<=b[1]+1||q.y+q.h>=b[3]-1))continue;
-    const v=[];for(const l of pieces(P,q,1.6))for(const z of l)v.push(await readPiece(P,z));if(!v.length)continue;settle(v);
+    const v=seen2[ti];if(!v.length)continue;settle(v);
     const str=[...v].sort((a,b)=>a.q.x-b.q.x).map(o=>o.s).join(' ').trim(),conf=Math.min(...v.map(o=>o.conf)),n=L2(str),old=sh.rows[r][c],dg=x=>L2(x).replace(/\D/g,''),A=dg(old),B=dg(str);
     const isNum=typeof typed(str)==='number';let i=0;for(const ch of B)if(ch===A[i])i++;const sub=A.length&&A.length<B.length&&i===A.length;
     if(why==='num'&&/^\d{7,}$/.test(L2(old))){// تليفون أو رقم قومي: القراءة التانية بتأكد أو بتكمّل الناقص
@@ -953,5 +964,5 @@ pb.onclick=()=>{const X=self.__xl,list=X.pages.flatMap(p=>p.tables);if(!list.len
       return '<td'+(m?' rowspan="'+(m[2]-m[0]+1)+'" colspan="'+(m[3]-m[1]+1)+'" style="text-align:center"':'')+' class="'+(r.b?'b ':'')+(num?'n':'')+'"'+(r.fill?' bgcolor="'+esc(r.fill)+'"':'')+'>'+esc(v)+'</td>'}).join('')+'</tr>').join('')+'</table>'}).join('<div class="gap"></div>');
   const doc='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:16pt;margin:0 0 8mm;text-align:center}table{width:100%;border-collapse:collapse;font-size:11pt;page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #444;padding:4px 7px;vertical-align:middle}table.paper{table-layout:fixed;margin:0 auto;font-family:Arial,sans-serif}table.paper td{border:0;padding:0 3pt;line-height:1.1;white-space:pre-wrap}table.paper td.x{border:.6pt solid #666}td.b{font-weight:700}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.gap{height:10mm}</style></head><body>'+(list.every(t=>t.exact)?'':'<h1>'+esc(title)+'</h1>')+html+'</body></html>';
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
-  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script><script src="../send.js?v=1" defer></script><script src="../update.js" defer></script>
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script><script src="../send.js?v=1" defer></script><script src="../update.js?v=2" defer></script>
 </body></html>

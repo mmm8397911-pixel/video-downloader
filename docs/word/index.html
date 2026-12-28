@@ -280,7 +280,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
   <button class="btn ghost" id="again" type="button"><span class="ms" aria-hidden="true">restart_alt</span> ملف تاني</button>
 </div>
 <script src="layout.js?v=9"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script>
 /* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
 (function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f||!b.offsetParent)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
@@ -289,6 +289,6 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-<script src="../send.js?v=1" defer></script><script src="../dash.js?v=2"></script><script src="../paste.js?v=1"></script><script src="../update.js" defer></script>
+<script src="../send.js?v=1" defer></script><script src="../dash.js?v=3"></script><script src="../paste.js?v=1"></script><script src="../update.js?v=2" defer></script>
 </body>
 </html>
