@@ -1,0 +1,27 @@
+/* الإطار الأبيض الموحّد: زراير البرامج الأربعة في كل الصفحات، وزراير وبراويز صفحتين التحويل.
+   :is(html,#_…) بس عشان القاعدة دي تكسب أي شكل قديم في الصفحة */
+:is(html,#_#_#_#_#_) body .tbar .tb{box-shadow:0 0 0 5px #fff,0 5px 14px 4px rgba(31,59,115,.3)!important;padding:0 6px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i{width:46px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{width:38px!important;height:38px!important}
+@media(max-width:760px){:is(html,#_#_#_#_#_) body .tbar{gap:10px!important;column-gap:10px!important;padding:0 4px!important}:is(html,#_#_#_#_#_) body .tbar .tb{box-shadow:0 0 0 4px #fff,0 4px 10px 3px rgba(31,59,115,.26)!important;padding:4px 1px!important}}
+
+/* الزراير: أبيض من جوه ومن بره */
+:is(html,#_#_#_#_#_) body:is(.xl,.wd) :is(.bar button,.head button,.upl button,.btn,.big,#pages button,.dash .st),
+:is(html,#_#_#_#_#_) body #pbox button{border:4px solid #fff!important;outline:3px solid #fff!important;outline-offset:0!important;box-shadow:0 3px 11px 3px rgba(31,59,115,.3)!important}
+:is(html,#_#_#_#_#_) body:is(.xl,.wd) :is(.bar button,.head button,.upl button,.btn,.big,#pages button,.dash .st):focus-visible{outline-color:#2f7fc4!important}
+:is(html,#_#_#_#_#_) body.xl :is(.bar,.head){gap:12px!important}
+/* الزرار اللي لسه مش شغال: أبيض برضو، والكلام بس هو اللي باهت */
+:is(html,#_#_#_#_#_) body.xl :is(.bar,.head) button:disabled{opacity:1!important;background:#fff!important;color:#8491a8!important}
+:is(html,#_#_#_#_#_) body.xl :is(.bar,.head) button:disabled svg{opacity:.45}
+:is(html,#_#_#_#_#_) body.xl .bar #send:disabled{background:#8fc3ea!important;color:#fff!important}:is(html,#_#_#_#_#_) body.xl .bar #send:disabled svg{opacity:1}
+/* البراويز */
+:is(html,#_#_#_#_#_) body.xl .pane{border:4px solid #fff!important;outline:3px solid #fff!important;box-shadow:0 4px 18px 3px rgba(31,59,115,.24)!important}
+/* مكان الرفع واللصق: أزرق هادي وإطاره أبيض */
+:is(html,#_#_#_#_#_) :is(body.xl .upl,body.wd .start){border:3px dashed #fff!important;outline:4px solid #fff!important;background:linear-gradient(180deg,#d9e9fa,#c9dff6)!important;box-shadow:0 4px 18px 5px rgba(31,59,115,.22)!important}
+:is(html,#_#_#_#_#_) body.xl.drop .upl{border-color:#16A34A!important}
+:is(html,#_#_#_#_#_) body.wd .start .note{color:#33466b!important}
+:is(html,#_#_#_#_#_) body.xl .upl .ty span{border:2px solid #fff!important;box-shadow:0 2px 7px 1px rgba(31,59,115,.24)}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i{display:grid!important;place-items:center!important;overflow:hidden}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{height:30px!important;margin:0!important}
+:is(html,#_#_#_#_#_) body.xl .upl .rw,:is(html,#_#_#_#_#_) body.wd :is(.pickrow,.bar,.acts,.files){gap:16px!important}
+@media(max-width:699px){:is(html,#_#_#_#_#_) body.xl .head button{white-space:nowrap!important;gap:4px!important;font-size:14px!important}:is(html,#_#_#_#_#_) body.xl #src:has(.upl){height:auto!important;max-height:none!important;overflow:visible!important}:is(html,#_#_#_#_#_) body.xl .upl{min-height:0!important;margin:12px auto!important}}
