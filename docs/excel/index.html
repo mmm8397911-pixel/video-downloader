@@ -375,7 +375,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 <script src="lib/lib4.js"></script>
 <script src="lib/lib5.js"></script>
 <script src="lib/lib6.js"></script>
-<script src="../word/layout.js?v=5"></script>
+<script src="../word/layout.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -728,11 +728,15 @@ async function recheck(p,sh,tell,stop){
     const v=[];for(const l of pieces(P,q,1.6))for(const z of l)v.push(await readPiece(P,z));if(!v.length)continue;settle(v);
     const str=[...v].sort((a,b)=>a.q.x-b.q.x).map(o=>o.s).join(' ').trim(),conf=Math.min(...v.map(o=>o.conf)),n=L2(str),old=sh.rows[r][c],dg=x=>L2(x).replace(/\D/g,''),A=dg(old),B=dg(str);
     const isNum=typeof typed(str)==='number';let i=0;for(const ch of B)if(ch===A[i])i++;const sub=A.length&&A.length<B.length&&i===A.length;
-    if(why==='num'){if(isNum&&A===B&&(money(str)||!money(old))){if(money(str))sh.rows[r][c]=n;clear(r,c)}else if(isNum&&money(str)&&(conf>=LOW||!money(old)||sub)){sh.rows[r][c]=n;conf>=LOW||sub?clear(r,c):flag(r,c)}else if(isNum&&(conf>=LOW||sub)&&!money(old)){sh.rows[r][c]=n;clear(r,c)}else flag(r,c)}
+    if(why==='num'&&/^\d{7,}$/.test(L2(old))){// تليفون أو رقم قومي: القراءة التانية بتأكد أو بتكمّل الناقص
+      const [a,b2]=colOf(r,c),n={};for(let i=a;i<=b2;i++){const x=L2(sh.rows[i][c]);if(i!==r&&/^\d{7,}$/.test(x))n[x.length]=(n[x.length]||0)+1}const top=+(Object.entries(n).sort((p,q)=>q[1]-p[1])[0]?.[0]||A.length);
+      if(A===B){if(A.length===top)clear(r,c)}else if(/^[\d\s]+$/.test(L2(str))&&B.length===top&&A.length!==top){sh.rows[r][c]=B;flag(r,c)}else if(conf>=LOW&&B.length===A.length)flag(r,c);else if(A.length!==top)flag(r,c)}
+    else if(why==='num'){if(isNum&&A===B&&(money(str)||!money(old))){if(money(str))sh.rows[r][c]=n;clear(r,c)}else if(isNum&&money(str)&&(conf>=LOW||!money(old)||sub)){sh.rows[r][c]=n;conf>=LOW||sub?clear(r,c):flag(r,c)}else if(isNum&&(conf>=LOW||sub)&&!money(old)){sh.rows[r][c]=n;clear(r,c)}else flag(r,c)}
     else if(isNum&&conf>=LOW){sh.rows[r][c]=n;sh.look[r][c]||={b:false,sz:10,f:'Arial',al:'center'};clear(r,c)}
     else if(why==='serial'&&old!=='?'){// حرف شبه رقم في عمود المسلسل: يتقبل لو هو الرقم اللي عليه الدور بس
       let pr=null;for(let j=r-1;j>=0&&pr==null&&sh.box[j+','+c];j--){const m=/^\d+$/.exec(L2(sh.rows[j][c]));if(m)pr=+m[0]}if(look[old]!=null&&look[old]===(pr||0)+1){sh.rows[r][c]=String(look[old]);clear(r,c)}else flag(r,c)}
     else if(q.h>hm*.45||old==='?'){sh.rows[r][c]=isNum?n:old==='?'?'':old;flag(r,c)}}
+  for(const [r,c] of PdfLayout.oddNums(sh.rows,sh.tabs||[]))flag(r,c);
   // المسلسل: الرقم اللي بين اتنين معروفين
   for(const a in sh.box){const [r,c]=a.split(',').map(Number),[s,e]=colOf(r,c);if(r<=s||r>=e)continue;const g=i=>{const x=L2(sh.rows[i][c]);return/^\d{1,3}$/.test(x)?+x:null},p=g(r-1),n=g(r+1),x=sh.rows[r][c];if(p==null||n!==p+2||g(r)===p+1)continue;
     let ok=0,no=0;for(let i=s+1;i<e;i++)if(i!==r&&i!==r-1&&g(i)!=null&&g(i+1)!=null)g(i+1)===g(i)+1?ok++:no++;if(ok>no&&ok){sh.rows[r][c]=String(p+1);sh.look[r][c]||=sh.look[r-1][c];x?clear(r,c):flag(r,c)}}

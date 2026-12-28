@@ -85,7 +85,7 @@ function compose(bands,lines,tol){
     for(const s of b.soft||[]){const n=b.ref.length,i=s==='R'?n-1:0,e=b.ref[i],o=b.ref[s==='R'?n-2:1],z=cl.filter(c=>c!==e&&!b.ref.includes(c)&&(s==='R'?c.x>o.x+2:c.x<o.x-2)).sort((p,q)=>Math.abs(p.x-o.x)-Math.abs(q.x-o.x))[0];if(z&&cl.indexOf(e)>=0&&!bands.some(q=>q!==b&&q.ref?.includes(e))){cl.splice(cl.indexOf(e),1);b.ref[i]=z;if(z.s)z.x=s==='R'?Math.max(z.x,e.x):Math.min(z.x,e.x)}}
     cl.sort((p,q)=>p.x-q.x)}
   const xs=cl.map(c=>c.x),C=xs.length-1;bands.forEach(b=>b.map=b.ref.map(c=>cl.indexOf(c)));
-  const rows=[],look=[],heights=[],merges=[],border=[],unsure=[],box={};
+  const rows=[],look=[],heights=[],merges=[],border=[],unsure=[],box={},tabs=[];
   const blankRow=h=>{rows.push(Array(C).fill(''));look.push(Array(C).fill(null));heights.push(h);return rows.length-1};
   const putLine=l=>{const r=blankRow(Math.max(11,l.h*1.5)),S=l.segs;
     const place=(s,c0,c1)=>{rows[r][c0]=rows[r][c0]?rows[r][c0]+' '+s.t:s.t;look[r][c0]={...s.k,al:alignIn(s.x0,s.x1,xs[c0],xs[c1+1])};if(c1>c0)merges.push([r,c0,r,c1]);if(s.u)unsure.push([r,c0])};
@@ -96,15 +96,15 @@ function compose(bands,lines,tol){
   const flow=[...bands.map(b=>({y:b.y0,b})),...lines.map(l=>({y:l.y,l}))].sort((a,b)=>a.y-b.y);let end=null;
   for(const f of flow){const top=f.b?f.b.y0:f.l.y-f.l.h*.75,g=end==null?0:top-end;if(g>5)blankRow(Math.min(60,g));
     if(f.l){putLine(f.l);end=f.l.y+f.l.h*.75;continue}
-    const b=f.b,R0=rows.length;b.hs.forEach(h=>blankRow(Math.max(9,h)));end=b.y1;
+    const b=f.b,R0=rows.length;b.hs.forEach(h=>blankRow(Math.max(9,h)));end=b.y1;tabs.push({r:R0,n:b.hs.length,c0:b.map[0],c1:b.map.at(-1)-1,y0:b.y0,y1:b.y1});
     for(const c of b.cells){const r=R0+c.r,r2=R0+c.r2,c0=b.map[c.c0],c1=b.map[c.c1+1]-1;if(c.t){rows[r][c0]=c.t;look[r][c0]=c.k}if(c.u)unsure.push([r,c0]);if(c.q)box[r+','+c0]=c.q;
       if(r2>r||c1>c0)merges.push([r,c0,r2,c1]);for(let i=r;i<=r2;i++)for(let j=c0;j<=c1;j++)border.push([i,j])}}
   const txt=rows.flat().filter(x=>/\p{L}/u.test(x)),rtl=txt.filter(x=>rtlOf(x)).length*2>=txt.length;let widths=xs.slice(1).map((x,c)=>x-xs[c]),bx=box;
-  if(rtl){const f=a=>[...a].reverse();rows.forEach((r,i)=>{rows[i]=f(r);look[i]=f(look[i])});widths=f(widths);for(const m of merges)[m[1],m[3]]=[C-1-m[3],C-1-m[1]];for(const q of [...border,...unsure])q[1]=C-1-q[1];
+  if(rtl){const f=a=>[...a].reverse();rows.forEach((r,i)=>{rows[i]=f(r);look[i]=f(look[i])});widths=f(widths);for(const m of merges)[m[1],m[3]]=[C-1-m[3],C-1-m[1]];for(const q of [...border,...unsure])q[1]=C-1-q[1];for(const q of tabs)[q.c0,q.c1]=[C-1-q.c1,C-1-q.c0];
     // مكان الخانة المدموجة = أول عمود فيها بعد القلب
     for(const [a,b,,d] of merges)if(d>b){rows[a][b]=rows[a][d];rows[a][d]='';look[a][b]=look[a][d];look[a][d]=null;for(const q of unsure)if(q[0]===a&&q[1]===d)q[1]=b}
     bx={};for(const s in box){const [r,c]=s.split(',').map(Number);let n=C-1-c;const m=merges.find(m=>m[0]===r&&m[3]===n);if(m)n=m[1];bx[r+','+n]=box[s]}}
-  return{rtl,rows,look,heights,widths,merges,border,unsure,box:bx}}
+  return{rtl,rows,look,heights,widths,merges,border,unsure,tabs,box:bx}}
 const alignIn=(l,r,x0,x1)=>{const w=x1-x0,a=l-x0,b=x1-r;const n=Math.min(a,b),m=Math.max(a,b);return n<w*.04+3&&m>Math.max(n,2)*2.5||m-n>=Math.max(w*.14,3)?a>b?'right':'left':'center'};
 function sheetOf(its,grids){
   const gs=[];for(const g of [...grids].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)))if(g.xs.length>=3&&!gs.some(o=>g.y0<o.y1-1&&g.y1>o.y0+1))gs.push(g);if(!gs.length)return null;
@@ -194,7 +194,7 @@ function group(lines,W,o={}){
 // ---- ورقة متصوّرة (سكانر): كلام المحرك + خطوط الجداول من الصورة → شيت بنفس الشكل ----
 // كلمات الحسابات اللي المحرك بيغلط في نقطها (ب/ي، ط/ظ، د/ذ، ح/ج): بتتصلح لو نفس رسم الكلمة من غير نقط
 const SK=w=>w.replace(/[أإآ]/g,'ا').replace(/[يئنتثى](?=.)/g,'ب').replace(/ى$/,'ي').replace(/ظ/g,'ط').replace(/ذ/g,'د').replace(/[جخ]/g,'ح').replace(/ض/g,'ص').replace(/ة$/,'ه').replace(/ز/g,'ر').replace(/ش/g,'س').replace(/غ/g,'ع');
-const LEX=new Map('يورو دولار جنيه مصري بيان ملاحظات تحويل تحويلات وتحويلات والتحويلات التحويلات تحريرا تحريرها تمويل التمويل اجمالي الاجمالي المطلوب الرصيد شيك شيكات الشيك الشيكات المرتبات مرتبات فاتورة حساب العلاج مصروفات متبقي التامينات الاجتماعية الدكتور التسليم المالية العهدة استعاضة المنصرف والتجارية الهندسية المشروعات'.split(' ').map(w=>[SK(w),w])),HZ=w=>w.replace(/[أإآ]/g,'ا').replace(/ة$/,'ه').replace(/ى$/,'ي'),LX=new Set([...LEX.values()].map(HZ));
+const LEX=new Map('يورو دولار جنيه مصري بيان ملاحظات تحويل تحويلات وتحويلات والتحويلات التحويلات تحريرا تحريرها تمويل التمويل اجمالي الاجمالي المطلوب الرصيد شيك شيكات الشيك الشيكات المرتبات مرتبات فاتورة حساب العلاج مصروفات متبقي التامينات الاجتماعية الدكتور التسليم المالية العهدة استعاضة المنصرف والتجارية الهندسية المشروعات المبلغ القومي التليفون الاسم الفعلي المقترح'.split(' ').map(w=>[SK(w),w])),HZ=w=>w.replace(/[أإآ]/g,'ا').replace(/ة$/,'ه').replace(/ى$/,'ي'),LX=new Set([...LEX.values()].map(HZ));
 const lex=s=>s.replace(/[\u0621-\u064a]{4,}/g,w=>LX.has(HZ(w))?w:LEX.get(SK(w))||w);
 async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.length)return null;
   const im=await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=img});if(!im)return null;
@@ -245,7 +245,7 @@ async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.len
   const NC=/[اأإآدذرزوؤةىء]$/,AR=/^[\u0621-\u064a]/,hole=(a,b)=>{const m=(a.x0+b.x1)/2,h=Math.min(a.h,hm*1.6),A=Math.floor(m-h*.7),Z=Math.ceil(m+h*.7);let best=0,run=0;for(let X=A;X<=Z;X++){let k=0;for(let Y=Math.round(a.y-h*.45);Y<=a.y+h*.45;Y++){const x=Math.round(X+sv*Y);if(pix(x,Math.round(Y+sh*x))<150){k=1;break}}if(k)run=0;else best=Math.max(best,++run)}return best/h};
   {const by=new Map;for(const w of words)by.has(w.l)?by.get(w.l).push(w):by.set(w.l,[w]);const P=[];for(const ws of by.values()){ws.sort((a,b)=>a.o-b.o);for(let i=0;i+1<ws.length;i++){const a=ws[i],b=ws[i+1];if(/[\u0621-\u064a]$/.test(a.t)&&AR.test(b.t)&&b.x1<=a.x0+a.h)P.push({a,b,g:hole(a,b),nc:NC.test(a.t)})}}
     const ref=P.filter(p=>!p.nc).map(p=>p.g),T=ref.length>=4?md(ref)*.5:0;
-    for(const p of P.reverse()){const lone=p.b.t.length===1&&/[يىفهةنتك]/.test(p.b.t);if(p.nc&&(lone||T&&p.g<T&&p.a.t!=='و')){p.a.t+=p.b.t;p.a.x0=Math.min(p.a.x0,p.b.x0);p.a.un||=p.b.un;p.a.bad||=p.b.bad;words.splice(words.indexOf(p.b),1)}}}
+    for(const p of P.reverse()){const lone=p.b.t.length===1&&/[يىفهةنتك]/.test(p.b.t);if(p.nc&&(lone||T&&p.g<T*(p.a.t.length>2&&p.b.t.length>2?.6:1)&&p.a.t!=='و')){p.a.t+=p.b.t;p.a.x0=Math.min(p.a.x0,p.b.x0);p.a.un||=p.b.un;p.a.bad||=p.b.bad;words.splice(words.indexOf(p.b),1)}}}
   const once=s=>{const ls=s.split('\n'),c=x=>x.replace(/\s/g,'');if(/\p{L}/u.test(s)){if(ls.length===2&&c(ls[0])===c(ls[1]))return ls[0].length<=ls[1].length?ls[0]:ls[1];for(let i=0;i<s.length;i++)if(/\s/.test(s[i])){const a=s.slice(0,i).trim(),b=s.slice(i).trim();if(a&&c(a)===c(b))return a.length<=b.length?a:b}}return s};
   const txt=ws=>lex(punct(fixText([...ws].sort((a,b)=>a.o-b.o).map(w=>w.t).filter(Boolean).join(' '))).replace(/([\u0621-\u064a٠-٩])\s*\.$/,'$1')),unsure=ws=>ws.some(w=>w.bad||w.un&&/[0-9٠-٩]/.test(w.t));
   // سطور الكلام: كلمات على نفس الارتفاع
@@ -325,7 +325,7 @@ if(!bands.length)return null;
       if(z[0].r===0&&(num(z[0])!=null||!z[0].t)&&ink(z[0])&&bands.some(o=>o!==b&&o.cells.some(q=>q.r===0&&q.t==='م')))z[0].t='م',z[0].u=false,z[0].k||={...z[1]?.k}}}
   // اسم عمود اتقرا غلط في جدول وصح في جدولين على نفس الامتداد: يتاخد الصح
   {const H=bands.flatMap(b=>b.cells.filter(q=>q.r===0&&q.c0===q.c1&&q.t).map(q=>({q,x:(b.xs[q.c0]+b.xs[q.c0+1])/2,t:q.t}))),dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=n}return p[b.length]};
-    for(const h of H){const c={};for(const o of H)if(o!==h&&Math.abs(o.x-h.x)<hm*k*1.2)c[o.t]=(c[o.t]||0)+1;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=2&&top[0]!==h.t&&!c[h.t]&&top[0].length>3&&dist(top[0],h.t)<=2)h.q.t=top[0]}}
+    for(const h of H){const c={};for(const o of H)if(o!==h&&Math.abs(o.x-h.x)<hm*k*1.2)c[o.t]=(c[o.t]||0)+1;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=2&&top[0]!==h.t&&!c[h.t]&&!headWord(h.t)[1]&&!headWord(top[0])[1]&&!HK.has(HZ(h.t))&&top[0].length>3&&dist(top[0],h.t)<=2)h.q.t=top[0]}}
   // نفس نوع الصف في كل الجداول له نفس الشكل: رأس الجدول، الصفوف، الإجمالي
   const TOT=/^\W*(ال)?[اإ]?جمال[يى]|المجموع|^total/i,role=(b,r)=>r===0?'h':b.cells.some(q=>q.r===r&&TOT.test(q.t)&&q.t.length<12)?'t':'n';
   {const f=(r)=>bands.flatMap(b=>b.cells.filter(q=>q.ib&&amt(q.t)&&role(b,q.r)===r).map(q=>q.ib)),n=f('n'),z=f('t');if(n.length>=3&&z.length){const on=md(z)>md(n)*1.1;for(const b of bands)for(const q of b.cells)if(q.k&&role(b,q.r)==='t')q.k.b=on;if(self.__bd)console.log('bold',md(z)/md(n))}}
@@ -339,9 +339,30 @@ if(!bands.length)return null;
   // عناوين الجداول (سطر واحد فوق جدول على طول): كلها بنفس التخن والمقاس
   {const T=bands.map(b=>lines.filter(l=>l.y<b.y0&&b.y0-l.y<hm*4*k&&l.segs.length===1).at(-1)?.segs[0]).filter(q=>q&&q.ib),n=bands.flatMap(b=>b.cells.filter(q=>q.ib&&q.k&&role(b,q.r)==='n'&&/[\u0621-\u064a]{3}/.test(q.t)).map(q=>q.ib));
     if(T.length>1&&n.length>2){const on=md(T.map(q=>q.ib))>md(n)*1.12,sz=md(T.map(q=>q.k.sz));for(const q of T){q.k.b=on;q.k.sz=sz}}}
+  {const sz=md(bands.flatMap(b=>b.cells.filter(q=>q.k).map(q=>q.k.sz)));if(sz)for(const l of lines)for(const q of l.segs)if(q.k&&q.k.sz>sz&&q.k.sz<sz*1.45)q.k.sz=q.k.sz>sz*1.2?Math.round(sz*1.12*2)/2:sz}
   const s=compose(bands,lines,hm*.9*k);
   // نفس الصورة بعد عدل الميل، لمراجعة الأرقام خانة خانة
   const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,W,H);x2.setTransform(1,-sh,-sv,1,0,0);x2.drawImage(im,0,0,W,H);
-  return{...s,W,H,hm,flat:c2}}
-self.PdfLayout={scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
+  tidy(s);for(const q of oddNums(s.rows,s.tabs))if(!s.unsure.some(u=>u[0]===q[0]&&u[1]===q[1]))s.unsure.push(q);
+  return{...s,W,H,hm,sh,sv,k,flat:c2}}
+// كلمات روس الأعمدة المعتادة: كلمة ناقصها حرف أو نقطة في راس الجدول بتتصلح وتتعلّم أصفر
+const HEAD='المبلغ المقترح الفعلي القومي التليفون الموبايل المحمول الاسم الرقم رقم التاريخ تاريخ البيان بيان الكمية السعر الشهر القيمة الاجمالي اجمالي ملاحظات الملاحظات الرصيد مدين دائن العنوان الوظيفة المرتب الصافي صافي الضرائب ضرائب التامينات تامينات الحوافز حوافز البدلات بدلات الاساسي العميل العملاء المورد الصنف الوحدة التوقيع مصري دولار يورو جنيه الشيك الشيكات التسليم المستلم حالة الايصال الفاتورة الحساب البند معلق نقدي شيكات الايرادات المصروفات البنك الفرع القسم الكود النوع العدد المدة اليوم السنة الخصم الضريبة'.split(' '),HS=HEAD.map(w=>[SK(w),w]),HK=new Set(HEAD.map(HZ));
+const dist1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(p[j]+1,n[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=n}return p[b.length]};
+const headWord=(s,row='')=>{let hit=false;const t=s.replace(/[\u0621-\u064a]{3,}/g,w=>{if(HK.has(HZ(w)))return w;const k=SK(w),e=HS.filter(q=>q[0]===k),c=e.length?e:HS.filter(q=>q[0].length>=4&&dist1(q[0],k)===1);const u=[...new Set(c.map(q=>q[1]))],z=u.length>1?u.filter(v=>row.split(/\s+/).includes(v)):u;if(z.length===1){hit=true;return z[0]}return w});return[t,hit]};
+// تنضيف الخانات من اللي حواليها: رقم لازق فيه كلام زيادة، صفر اتقرا «(» أو «٥»، وتاريخ ناقصه شرطة
+function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),un=(r,c)=>{if(!s.unsure.some(u=>u[0]===r&&u[1]===c))s.unsure.push([r,c])},money=/^-?\d{1,3}(,\d{3})*\.\d{2}$/,all=s.rows.flat().map(x=>String(x).trim()),ma=all.filter(x=>money.test(lat(x))),west=ma.length&&ma.filter(x=>money.test(x)).length>ma.length*.7;
+  for(const t of s.tabs)for(let c=t.c0;c<=t.c1;c++){const n={};let z0=0,z=0;for(let r=t.r;r<t.r+t.n;r++){const x=lat(s.rows[r][c]).trim();if(/^\d{7,}$/.test(x)){n[x.length]=(n[x.length]||0)+1;z++;if(x[0]==='0')z0++}}const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0],len=top&&top[1]>=3?+top[0]:0;
+    for(let r=t.r;r<t.r+t.n;r++){let x=String(s.rows[r][c]||'').trim(),y=x;if(!x)continue;
+      if(r===t.r){const[h,hit]=headWord(x,s.rows[r].filter((_,j)=>j!==c).map(v=>headWord(String(v||''))[0]).join(' '));if(hit){s.rows[r][c]=h;un(r,c)}continue}
+      if(len&&/\d/.test(lat(x))&&!(/^\d+$/.test(lat(x))&&lat(x).length===len)){const tk=lat(x).split(/[\s\n]+/).filter(q=>/^\d+$/.test(q)&&q.length===len);if(tk.length===1)y=tk[0];else{const d=lat(x).replace(/\D/g,'');if(z0>z*.7&&lat(x).length-d.length<=2&&d.length===len-1&&d[0]!=='0'&&d.length<lat(x).length)y='0'+d;else if(d.length===len)y=d;un(r,c)}}
+      if(west&&/^[٥.,،]+$/.test(y)&&/[.،]/.test(y))y=y.replace(/٥/g,'0').replace('،','.');
+      const m=lat(y).replace(/\s+/g,'');if(/،/.test(m)&&/^[\d,،.]+$/.test(m)){const q=m.replace(/،(?=\d{2}$)/,'.').replace(/،/g,',');if(money.test(q))y=q}
+      if(y!==x){s.rows[r][c]=y;un(r,c)}}}
+  s.rows.forEach((l,r)=>l.forEach((x,c)=>{if(!x)return;const y=String(x).replace(/(^|[^\d٠-٩])((?:20|٢٠)[\d٠-٩]{2})([\d٠-٩]{2})\/([\d٠-٩]{1,2})(?![\d٠-٩\/])/g,'$1$2/$3/$4');if(y!==x){l[c]=y;un(r,c)}}));return s}
+// أرقام طويلة (تليفون، رقم قومي، حساب): اللي طوله غير باقي العمود، أو رقم قومي تاريخ ميلاده مستحيل، لازم يتراجع
+function oddNums(rows,tabs){const out=[],lat=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));for(const t of tabs)for(let c=t.c0;c<=t.c1;c++){const z=[];for(let r=t.r;r<t.r+t.n;r++){const x=lat(rows[r][c]??'').trim();if(/^\d{7,}$/.test(x))z.push([r,c,x])}
+    if(z.length<3)continue;const n={};z.forEach(q=>n[q[2].length]=(n[q[2].length]||0)+1);const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(top[1]<z.length*.6)continue;
+    const nid=+top[0]===14&&z.filter(q=>/^[23]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2])).length>=z.length*.7;
+    for(const q of z)if(q[2].length!==+top[0]||nid&&!/^[23]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2]))out.push([q[0],q[1]])}return out}
+self.PdfLayout={oddNums,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
 })();
