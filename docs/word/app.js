@@ -64,7 +64,9 @@ async function second(s,tell){
     self.__ocrL=null;await localOCR.read(c.toDataURL('image/png'),()=>{},stopper?.signal);const[,h2]=self.__ocrWH||[c.width,c.height],k=c.height/h2;
     for(const l of self.__ocrL||[]){const m=(l.b.y0+l.b.y1)/2*k,q=part.find(q=>m>q.y-pad/2&&m<q.y+q.h+pad/2);if(q)(q.l||=[]).push(l)}}
   const col=(q,f)=>{const t=s.tabs.find(t=>q.r>=t.r&&q.r<t.r+t.n);if(!t)return[];const o=[];for(let r=t.r+1;r<t.r+t.n;r++)if(r!==q.r){const v=f(lat(s.rows[r][q.c]||'').trim());if(v!=null)o.push(v)}return o},drop=q=>{s.unsure=s.unsure.filter(u=>u[0]!==q.r||u[1]!==q.c)},mark=q=>{drop(q);s.unsure.push([q.r,q.c])};
-  for(const q of todo){const raw=(q.l||[]).flatMap(l=>l.w).map(w=>w.t).join(' '),sure=!/[\u2047\ue000]/.test(raw),t=lat(raw.replace(/[\u2047\ue000\ue001]/g,'')).trim(),B=t.replace(/\s/g,'');
+  // في ورقة أرقامها إنجليزي، «٥.٥٥» هي صفر شكله خمسة عربي
+  const ns=s.rows.flat().map(x=>String(x||'')).filter(x=>money.test(lat(x).trim())),west=ns.filter(x=>/\d/.test(x)).length>ns.length*.7,zero=t=>west&&/^[٥0\s.,،]+$/.test(t)&&/[.,،]/.test(t)?'0.00':t;
+  for(const q of todo){const raw=zero((q.l||[]).flatMap(l=>l.w).map(w=>w.t).join(' ')),sure=!/[\u2047\ue000]/.test(raw),t=lat(raw.replace(/[\u2047\ue000\ue001]/g,'')).trim(),B=t.replace(/\s/g,'');
     // راس عمود: القراية التانية بتتقبل لو كلها كلمات معروفة
     if(q.hd){const h=raw.replace(/[\u2047\ue000\ue001]/g,'').trim();if(h&&self.PdfLayout.known(h)){s.rows[q.r][q.c]=h;drop(q)}continue}
     if(!q.x){if(!B)continue;const nums=col(q,v=>v?/^[\d.,]+$/.test(v):null),num=nums.length>1&&nums.filter(Boolean).length>=nums.length*.8;if(num?!/^\d[\d.,]*$/.test(B):!sure||B.length<2)continue;s.rows[q.r][q.c]=num?B:t;s.look[q.r][q.c]||={...(s.look[q.r].find(k=>k)||{sz:9,b:false}),al:num?'center':'right'};

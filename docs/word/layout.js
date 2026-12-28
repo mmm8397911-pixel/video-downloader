@@ -356,9 +356,9 @@ function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧�
     for(let r=t.r;r<t.r+t.n;r++){let x=String(s.rows[r][c]||'').trim(),y=x;if(!x)continue;
       if(r===t.r){const[h,hit]=headWord(x,s.rows[r].filter((_,j)=>j!==c).map(v=>headWord(String(v||''))[0]).join(' '));if(hit){s.rows[r][c]=h;un(r,c)}continue}
       if(len&&/\d/.test(lat(x))&&!(/^\d+$/.test(lat(x))&&lat(x).length===len)){const tk=lat(x).split(/[\s\n]+/).filter(q=>/^\d+$/.test(q)&&q.length===len);if(tk.length===1)y=tk[0];else{const d=lat(x).replace(/\D/g,'');if(z0>z*.7&&lat(x).length-d.length<=2&&d.length===len-1&&d[0]!=='0'&&d.length<lat(x).length)y='0'+d;else if(d.length===len)y=d;un(r,c)}}
-      if(west&&/^[٥.,،]+$/.test(y)&&/[.،]/.test(y))y=y.replace(/٥/g,'0').replace('،','.');
+      if(west&&/^[٥0\s.,،]+$/.test(y)&&/[.,،]/.test(y)&&/[٥0]{2}/.test(y))y='0.00';
       // مبلغ جواه مسافة، أو فاصلة مكان العلامة العشرية، أو حرف لازق فيه من الخط
-      const m=lat(y).replace(/\s+/g,'').replace(/^[^\d-](?=\d)|(?<=\d)[^\d]$/g,'');if(!money.test(lat(y))&&/^-?[\d,،.]+$/.test(m)){const q=m.replace(/[،,](?=\d{2}$)/,'.').replace(/،/g,',');if(money.test(q))y=q}
+      const m=lat(y).replace(/\s+/g,'').replace(/^[^\d-](?=\d)|(?<=\d)[^\d]$/g,'');if(!money.test(lat(y))&&/^-?[\d,،.]+$/.test(m)){const g=m.split(/[.,،]/),q=g.length>1&&/^-?\d{1,3}$/.test(g[0])&&/^\d{2}$/.test(g.at(-1))&&g.slice(1,-1).every(v=>/^\d{3}$/.test(v))?g.slice(0,-1).join(',')+'.'+g.at(-1):m;if(money.test(q))y=q}
       // عمود مبالغ: رقم شكله مش مبلغ بيتصلّح لو علامته العشرية واقعة، وفي كل الأحوال بيتعلّم. وعمود مسلسل: نقطة زيادة بتتشال
       {const v=lat(y).replace(/\s+/g,'');if(isM&&/^[\d.,]*\d[\d.,]*$/.test(v)&&!money.test(v)){const q=v.replace(/^(\d{1,3}(?:,\d{3})*,\d{3})(\d{2})$/,'$1.$2');if(q!==v&&money.test(q))y=q;un(r,c)}else if(isS&&/^\d{1,3}[.,]$/.test(v))y=y.replace(/[.,]\s*$/,'')}
       if(y!==x){s.rows[r][c]=y;if(y!==x.replace(/\s+/g,''))un(r,c)}}}

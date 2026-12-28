@@ -8,6 +8,7 @@ if [ "${1:-}" != --check ]; then
   if git diff origin/main..HEAD -- . ':!docs/*/lib' | grep -E '^\+' | grep -qE '(^|[^0-9])([23][0-9]{13}|01[0125][0-9]{8})([^0-9]|$)'; then echo "STOP: something that looks like a national id or a mobile number is in the change"; exit 1; fi
 fi
 S=${SEED:-$((RANDOM + 100))}
+node $C/check.js --self || { echo "STOP: the checker itself is broken"; exit 1; }
 python3 -I $C/papers.py "$T/a" 11 && python3 -I $C/papers.py "$T/b" $S || { echo "STOP: could not build the papers"; exit 1; }
 echo "fresh papers seed $S"; bad=0
 node $C/send.test.js "$T/a" >"$T/send" 2>&1 & p1=$!; node $C/dash.test.js "$T/a" >"$T/dash" 2>&1 & p2=$!; node $C/paste.test.js "$T/a" >"$T/paste" 2>&1 & p3=$!
