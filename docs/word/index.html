@@ -23,41 +23,41 @@ h1 span{background:linear-gradient(135deg,var(--gold1),var(--gold2));padding:0 1
 .btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;padding:12px 30px;border-radius:999px;background:linear-gradient(135deg,var(--gold1),var(--gold2) 60%,#f3cd5c);color:var(--ink);box-shadow:0 12px 26px -12px rgba(214,160,20,.85)}
 .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
 .btn.ghost{background:#fff;border:1px solid #e3e8f2;box-shadow:none;font-size:15px;padding:9px 18px}
-.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
-.rules div{background:rgba(255,255,255,.88);border:1px solid #e3e8f2;border-radius:14px;padding:10px;font-size:14px;color:var(--ink);font-weight:700}
+
+
 .note{font-size:13px;color:#6b7a95;margin-top:12px}
 .msg{background:#eaf4ff;color:var(--ink);border-radius:14px;padding:10px 14px;margin:14px 0;font-weight:600}
 .msg.bad{background:#fdecea;color:#a12a20}
 #pages{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
-.pgno{color:#6b7a95;font-size:13px;margin-top:10px}
+
 .pg{position:relative;background:#fff;box-shadow:0 10px 30px -14px rgba(42,74,140,.45);border-radius:4px;overflow:visible}
 .pg canvas{display:block}
-.layer{position:absolute;inset:0}
-.ti{position:absolute;border-radius:3px;cursor:text;transition:background .1s}
-.ti:hover{background:rgba(47,155,230,.16);outline:1px dashed rgba(47,155,230,.7)}
-.ti.done{outline:1.5px dashed #e6b422;outline-offset:1px}
+
+
+
+
 .tune{position:absolute;z-index:6;display:flex;gap:4px;flex-wrap:wrap;background:#fff;border:1.5px solid #e6b422;border-radius:14px;padding:5px;box-shadow:0 6px 18px rgba(30,50,90,.18);max-width:340px}
 .tune button{font:inherit;font-size:13px;font-weight:700;border:1px solid #d8e0ee;background:#f6f8fc;color:#1f3b73;border-radius:10px;padding:5px 8px;cursor:pointer}
 .tune button:hover{background:#fff4d6;border-color:#e6b422}
 .pg.busy::after{content:"📷 بنقرا الكلام…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);font-weight:800;color:#1f3b73;font-size:19px}
-.edit-in{position:absolute;z-index:5;border:2px solid #e6b422;border-radius:10px;padding:0 6px;background:#fffef6;font-family:inherit;box-shadow:0 8px 20px -8px rgba(42,74,140,.5);outline:none}
+
 .bar{position:fixed;bottom:0;inset-inline:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid #e6eaf2;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:900}
-.bar #count{color:#6b7a95;font-weight:700;margin-inline-end:8px}
-@media(max-width:760px){.rules{grid-template-columns:repeat(2,1fr)}h1{font-size:26px}}
+
+@media(max-width:760px){h1{font-size:26px}}
 /* شريط التنقل الثابت فوق في كل الصفحات */
 .mlogo{flex:none}.mlogo img{width:50px;height:50px;border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55);display:block}
-.mbar-in .mlinks{flex:1;justify-content:center}
+
 .mbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e6eaf2;box-shadow:0 6px 20px -16px rgba(42,74,140,.5)}
 .mbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 24px}
 .mbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#1f3b73;font-weight:800;font-size:22px;white-space:nowrap;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
 .mbrand b{background:linear-gradient(135deg,#f9d976,#e6b422);color:#1f3b73;padding:0 10px;border-radius:999px}
 .mbrand img{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(42,74,140,.55)}
-.mlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
-.mlinks::-webkit-scrollbar{display:none}
-.mlinks a{white-space:nowrap;padding:7px 14px;border-radius:999px;text-decoration:none;color:#41507a;font-weight:600;font-size:15px}
-.mlinks a:hover{background:#f1f5fb}
-.mlinks a.on{background:linear-gradient(135deg,#f9d976,#e6b422);color:#1f3b73}
-@media(max-width:760px){.mlogo{position:absolute;left:12px;top:6px}.mlogo img{width:40px;height:40px}.mbar-in{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px}.mbrand{justify-content:flex-start;font-size:19px}.mbrand img{width:38px;height:38px}.mlinks a{font-size:14px;padding:6px 12px}}
+
+
+
+
+
+@media(max-width:760px){.mlogo{position:absolute;left:12px;top:6px}.mlogo img{width:40px;height:40px}.mbar-in{position:relative;flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px}.mbrand{justify-content:flex-start;font-size:19px}.mbrand img{width:38px;height:38px}}
 
 /* برامج مبروك كلها دهبي والخط أبيض */
 .mbrand span{background:linear-gradient(135deg,#e9b733,#c9900e);color:#fff;padding:3px 18px;border-radius:999px;text-shadow:0 1px 2px rgba(120,80,0,.45);box-shadow:0 8px 18px -10px rgba(201,144,14,.9)}
@@ -66,38 +66,38 @@ h1 span{background:linear-gradient(135deg,var(--gold1),var(--gold2));padding:0 1
 
 /* ===== المقاسات القياسية (زي البرامج المعروفة: Material / ويندوز) ===== */
 /* الأزرار: ارتفاع 48، حبة مدوّرة، خط 16 تقيل، أيقونة جنب الكلمة */
-.btn,.btn-main,.btn-ghost,a.back,.apk-link{min-height:48px;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;padding:0 24px!important;border-radius:999px!important;font-size:16px!important;font-weight:800!important;line-height:1.2!important;box-shadow:0 4px 12px -6px rgba(31,59,115,.45)!important;transition:transform .15s,box-shadow .15s}
-.btn:hover,.btn-main:hover,.btn-ghost:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(31,59,115,.5)!important}
-.btn:focus-visible,.btn-main:focus-visible,.btn-ghost:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1F3B73;outline-offset:2px}
-.btn .ms,.btn-main .ms,.btn-ghost .ms{font-size:22px}
+.btn{min-height:48px;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;padding:0 24px!important;border-radius:999px!important;font-size:16px!important;font-weight:800!important;line-height:1.2!important;box-shadow:0 4px 12px -6px rgba(31,59,115,.45)!important;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(31,59,115,.5)!important}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1F3B73;outline-offset:2px}
+.btn .ms{font-size:22px}
 /* العناوين: مقاس واحد في كل الصفحات */
 h1{font-size:clamp(30px,4.2vw,44px)!important;line-height:1.25!important;font-weight:800!important}
 h2{font-size:clamp(24px,3vw,32px)!important;line-height:1.3!important;font-weight:800!important}
 /* الموبايل: القايمة اللي فوق تبان كلها (سطرين) بدل ما تتقص */
-@media(max-width:760px){.mlinks{flex-wrap:wrap;justify-content:center;overflow:visible!important;row-gap:4px}.mlinks a{padding:6px 11px!important;font-size:14px!important}}
+
 
 /* ===== من غير دهبي: الدهبي لاسم «برامج مبروك» بس ===== */
-html body .btn-main,html body .appc .btn,html body .final .btn-main,html body .rc .rb,html body .final .pill,html body .switch a.on,html body .topband .switch a.on{background:#1F3B73!important;color:#fff!important;border:0!important}
-html body .btn-main .ms,html body .rc .rb .ms{color:#fff!important}
-html body .btn-main:hover,html body .rc:hover .rb{background:#2A4A8C!important}
-html body a.dl-link,html body a.apk-link,html body .rc#relWin .rb,html body .rc#relApk .rb{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
-html body a.dl-link:hover,html body a.apk-link:hover{background:#05961f!important}
-html body .mlinks a.on{background:#1F3B73!important;color:#fff!important}
-html body .freebar span,html body .topband .freebar span{background:#e8eef9!important;color:#1F3B73!important}
-html body h1 span:not(.ms),html body .apps-t span,html body .topband h1 span,html body .brand .bn{background:none!important;color:#1F3B73!important;padding:0!important;box-shadow:none!important;transform:none!important}
+
+
+
+
+
+
+
+html body h1 span:not(.ms){background:none!important;color:#1F3B73!important;padding:0!important;box-shadow:none!important;transform:none!important}
 html body .step:before{background:#1F3B73!important;color:#fff!important}
-html body .hi,html body .ti2{background:#e8eef9!important}
-html body .mk-arrow{color:#1F3B73!important}
-html body .app .bar i,html body .mk-bar i{background:#06B025!important}
-html body a.btn.btn-main.dl-link,html body a.btn.btn-main.apk-link{background:#06B025!important;color:#fff!important;border:0!important;box-shadow:0 6px 14px -6px rgba(6,120,30,.6)!important}
+html body .hi{background:#e8eef9!important}
+
+html body .app .bar i{background:#06B025!important}
+
 html body .start{border-color:#c9d4e8!important}
-html body .start .btn,html body button.btn#save,html body #installBtn{background:#1F3B73!important;color:#fff!important;border:0!important;background-image:none!important}
+html body .start .btn,html body button.btn#save{background:#1F3B73!important;color:#fff!important;border:0!important;background-image:none!important}
 html body #save{background:#06B025!important}
-html body .install{border-color:#c9d4e8!important}
+
 html body .mbrand{background:none!important;box-shadow:none!important}
 html body .mbrand span{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,60,120,.35)!important;box-shadow:0 8px 18px -10px rgba(47,155,230,.9)!important}
-html body .mbrand b{background:none!important;color:#fff!important;padding:0!important}html body .brand b{background:linear-gradient(135deg,#4fb3ec,#2f9be6)!important;color:#fff!important;padding:0 12px!important;border-radius:999px}
-html body .mk-top span:nth-child(2){background:#c9d4e8!important}
+html body .mbrand b{background:none!important;color:#fff!important;padding:0!important}
+
 
 /* الزراير التلاتة ثابتة فوق في كل الصفحات */
 .tbar{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;flex-wrap:nowrap}
@@ -107,10 +107,10 @@ html body .mk-top span:nth-child(2){background:#c9d4e8!important}
 .tb-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -3px 6px rgba(47,155,230,.25)}
 .tb-i svg{width:28px;height:28px}
 .tb b{font:800 15px "Cairo","Segoe UI",Tahoma,sans-serif;white-space:nowrap}
-.tb-about{color:#6b7a95;text-decoration:none;font:600 14px "Cairo",Tahoma,sans-serif;padding:6px 10px}
-@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}.tb-about{flex-basis:100%;text-align:center;padding:0;font-size:12px}}
 
-@media(max-width:760px){.mbar-in{gap:6px!important;padding:6px 10px!important}.mbrand span{font-size:16px!important;padding:2px 14px!important}.mlogo img{width:34px!important;height:34px!important}.tb-about{display:none}.tbar{flex-wrap:nowrap!important}}
+@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}}
+
+@media(max-width:760px){.mbar-in{gap:6px!important;padding:6px 10px!important}.mbrand span{font-size:16px!important;padding:2px 14px!important}.mlogo img{width:34px!important;height:34px!important}.tbar{flex-wrap:nowrap!important}}
 
 /* شريط «مجاني» فوق خالص */
 .fstrip{text-align:center;font:700 13px "Cairo","Segoe UI",Tahoma,sans-serif;color:#1F3B73;background:linear-gradient(90deg,#eaf4fd,#f3f8fe,#eaf4fd);padding:4px 10px;border-bottom:1px solid #e1e8f2}
@@ -153,7 +153,7 @@ html body .fstrip{display:flex!important;align-items:center;justify-content:cent
 html body .fstrip .top-brand{display:inline-block;font:800 18px "Cairo","Segoe UI",Tahoma,sans-serif;color:#fff!important;text-decoration:none;background:linear-gradient(135deg,#4fb3ec,#2f9be6);padding:3px 18px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(47,155,230,.7)}
 html body .fstrip .free{display:inline-flex;align-items:center;gap:6px;font:800 14px "Cairo","Segoe UI",Tahoma,sans-serif;color:#6b4a00;background:linear-gradient(135deg,#ffe58a,#f5c542 55%,#e0a91f);padding:4px 14px;border-radius:999px;border:1px solid #d9a521;box-shadow:0 3px 10px -4px rgba(201,150,20,.8),inset 0 1px 0 rgba(255,255,255,.6)}
 html body .fstrip .free svg path{fill:#8a5d00}
-html body .mbar .mbrand,html body .mb-top .mb-brand{display:none!important}
+html body .mbar .mbrand{display:none!important}
 html body .mbar-in,html body .mb-top{justify-content:center!important}
 @media(max-width:760px){html body .fstrip{gap:8px;padding:6px 8px!important}html body .fstrip .top-brand{font-size:16px;padding:2px 14px}html body .fstrip .free{font-size:12.5px;padding:3px 10px}
  html body .mbar-in{flex-direction:row!important;flex-wrap:nowrap!important}html body .mlogo{display:none!important}html body .mb-top{flex-direction:row!important}}
@@ -205,7 +205,7 @@ html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
 @media(min-width:761px){html body .fstrip{justify-content:flex-end!important;padding-left:24px!important;min-height:48px}}
 
 @media(min-width:761px){html body .tbar{width:max-content!important;flex:none!important}}
-html body .mbar,html body .mb-wrap{overflow-x:clip}
+html body .mbar{overflow-x:clip}
 
 /* «مجاني» ترجع في النص */
 @media(min-width:761px){html body .fstrip{justify-content:center!important;padding-left:12px!important}}
@@ -242,9 +242,9 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 @media(min-width:761px) and (max-width:1100px){html body .tbar{grid-template-columns:repeat(4,150px)!important;gap:10px!important}html body .tbar .tb{width:150px!important;min-width:0!important}html body .tbar .tb b{font-size:13px!important;white-space:normal!important;line-height:1.15}}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}}
 /* صفحة الإكسل: الكروت الأربعة في نفس المساحة اللي كانت للتلاتة، عشان شريط الأدوات مايتزنقش */
-@media(min-width:980px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,110px)!important;gap:6px!important}html body .mb-top.withbar .tbar .tb{width:110px!important;height:48px!important;padding:0 5px!important;gap:4px!important}html body .mb-top.withbar .tbar .tb .tb-i{width:30px!important;height:30px!important;flex:none}html body .mb-top.withbar .tbar .tb .tb-i svg{width:24px!important;height:24px!important}html body .mb-top.withbar .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important}html body .mb-top.withbar .tbar .tb b{font-size:11px!important;line-height:1.15;white-space:normal!important;text-align:center}}
-@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,58px)!important;gap:5px!important}html body .mb-top.withbar .tbar .tb{width:58px!important;padding:0!important;justify-content:center}html body .mb-top.withbar .tbar .tb b{display:none!important}}
-@media(min-width:1600px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,140px)!important;gap:8px!important}html body .mb-top.withbar .tbar .tb{width:140px!important}html body .mb-top.withbar .tbar .tb b{font-size:12.5px!important}}
+
+
+
 </style></head>
 <body>
 <header class="mbar"><div class="fstrip"><a class="top-brand" href="../">برامج مبروك</a><span class="free"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path fill="#2f9be6" d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM9 5.5c.8 0 1.5.7 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5c0-.8.7-1.5 1.5-1.5zM5 13h6v7H6a1 1 0 0 1-1-1zm8 0h6v6a1 1 0 0 1-1 1h-5z"/></svg><b class="f1">مجاني 100%</b><span class="dt">•</span><span class="f2">بدون إعلانات</span><span class="fs-x dt">•</span><span class="fs-x f2">بدون تسجيل</span><span class="dt">•</span><span class="f2">بدون اشتراك</span></span></div><div class="mbar-in">
@@ -279,8 +279,8 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
   <button class="btn ghost" id="print" type="button"><span class="ms" aria-hidden="true">print</span> طباعة</button>
   <button class="btn ghost" id="again" type="button"><span class="ms" aria-hidden="true">restart_alt</span> ملف تاني</button>
 </div>
-<script src="layout.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="layout.js?v=12"></script>
+<script src="app.js?v=12"></script>
 <script>
 /* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
 (function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f||!b.offsetParent)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
@@ -289,6 +289,6 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-<script src="../send.js?v=1" defer></script><script src="../dash.js?v=3"></script><script src="../paste.js?v=1"></script><script src="../update.js?v=2" defer></script>
+<script src="../send.js?v=1" defer></script><script src="../dash.js?v=4"></script><script src="../paste.js?v=1"></script><script src="../update.js?v=3" defer></script>
 </body>
 </html>

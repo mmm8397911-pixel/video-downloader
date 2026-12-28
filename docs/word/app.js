@@ -53,14 +53,15 @@ const fixParens=b=>b;
 // ---- قراءة الصور والورق المتصوّر ----
 async function render(page,max=2200){
   if(page.img)return page.img;const pg=await page.pdf.getPage(page.pg),v=pg.getViewport({scale:1}),k=max/Math.max(v.width,v.height),[c,x]=canvas(v.width*k,v.height*k);
-  await pg.render({canvasContext:x,viewport:pg.getViewport({scale:k})}).promise;return c.toDataURL('image/jpeg',.92)}
+  await pg.render({canvasContext:x,viewport:pg.getViewport({scale:k})}).promise;return c.toDataURL('image/png')}// PNG: ضغط الـJPEG بيمسح خطوط الجدول الباهتة
+
 // ورقة فيها جدول بخطوط: نفس أعمدة الورقة ومقاساتها وخطها (نفس محرك صفحة الإكسل)
 // قراية تانية للخانات المشكوك فيها: كلها بتتقص وتتكبّر وتتحط في صورة واحدة وتتقري مرة كمان
 async function second(s,tell){
   const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),money=/^-?\d{1,3}(,\d{3})*\.\d{2}$/,fx=s.flat.getContext('2d'),key=q=>q[0]+','+q[1],odd=new Set(s.unsure.map(key)),todo=[];
   const ink=b=>{const w=Math.floor(b[2]-b[0]),h=Math.floor(b[3]-b[1]);if(w<6||h<6)return false;const m=s.hm*.12,d=fx.getImageData(b[0]|0,b[1]|0,w,h).data;let n=0,y0=h,y1=0;for(let y=Math.ceil(m);y<h-m;y++)for(let x=Math.ceil(m);x<w-m;x++)if(d[(y*w+x)*4+1]<140){n++;y0=Math.min(y0,y);y1=Math.max(y1,y)}return n>=8&&y1-y0>s.hm*.3};
   for(const a in s.box){const[r,c]=a.split(',').map(Number),x=lat(s.rows[r][c]||'').trim();const hd=s.tabs.some(t=>t.r===r)&&/\p{L}{3}/u.test(x)&&!self.PdfLayout.known(x);if(hd){todo.push({r,c,x,b:s.box[a],hd});continue}if(!x?ink(s.box[a]):odd.has(a)&&/\d/.test(x)&&!/\p{L}{2}/u.test(x))todo.push({r,c,x,b:s.box[a]})}
-  if(!todo.length)return s;tell?.('بيتأكد من الأرقام…');const Z=1.5,pad=26,N=26;
+  if(!todo.length){for(const q of self.PdfLayout.math(s.rows,s.tabs))s.unsure.push(q);return s}tell?.('بيتأكد من الأرقام…');const Z=1.5,pad=26,N=26;
   for(let i=0;i<todo.length&&i<N*5;i+=N){if(stopper?.signal.aborted)throw{code:'cancelled'};const part=todo.slice(i,i+N);let y=pad;for(const q of part){q.y=y;q.h=(q.b[3]-q.b[1])*Z;y+=q.h+pad}
     const[c,x]=canvas(Math.max(700,...part.map(q=>(q.b[2]-q.b[0])*Z+2*pad)),y);x.imageSmoothingQuality='high';for(const q of part)x.drawImage(s.flat,q.b[0],q.b[1],q.b[2]-q.b[0],q.b[3]-q.b[1],pad,q.y,(q.b[2]-q.b[0])*Z,q.h);
     self.__ocrL=null;await localOCR.read(c.toDataURL('image/png'),()=>{},stopper?.signal);const[,h2]=self.__ocrWH||[c.width,c.height],k=c.height/h2;
@@ -79,7 +80,7 @@ async function second(s,tell){
   for(const t of s.tabs)for(const c of[t.c0,t.c1]){const v=[];for(let r=t.r+1;r<t.r+t.n;r++){const x=lat(s.rows[r][c]||'').trim();v.push({r,n:/^\d{1,3}$/.test(x)?+x:null,x,ink:!!x||todo.some(q=>q.r===r&&q.c===c)})}const z=v.filter(q=>q.ink),kn=z.filter(q=>q.n!=null);if(kn.length<2||kn.some((q,i)=>i&&q.n<=kn[i-1].n))continue;
     const west=/\d/.test(s.rows[kn[0].r][c]),fill=(a,n)=>a.forEach((q,i)=>{if(q.n!=null)return;const k=s.look[kn[0].r][c];s.rows[q.r][c]=west?String(n+i):String(n+i).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);s.look[q.r][c]=k;drop({r:q.r,c})});
     const f=z.indexOf(kn[0]);if(f>0&&kn[0].n===f+1)fill(z.slice(0,f),1);for(let i=1;i<kn.length;i++){const a=z.indexOf(kn[i-1]),b=z.indexOf(kn[i]);if(b-a>1&&kn[i].n-kn[i-1].n===b-a)fill(z.slice(a+1,b),kn[i-1].n+1)}}
-  for(const q of self.PdfLayout.oddNums(s.rows,s.tabs))mark({r:q[0],c:q[1]});return s}
+  for(const q of self.PdfLayout.oddNums(s.rows,s.tabs))mark({r:q[0],c:q[1]});for(const q of self.PdfLayout.math(s.rows,s.tabs))mark({r:q[0],c:q[1]});return s}
 async function asPaper(L,W,H,img,rest,tell){
   const s=await self.PdfLayout.scanSheet({L,WH:[W,H],img,pw:W>H*1.1?PH:PT});if(!s||!s.tabs.length)return null;
   await second(s,tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e)});
@@ -99,7 +100,7 @@ async function asPaper(L,W,H,img,rest,tell){
   let at=0;for(const t of s.tabs){text(at,t.r);out.push(grid(t.r,t.r+t.n,t.c0,t.c1));gap=0;at=t.r+t.n}text(at,s.rows.length);return out}
 async function fromImage(page,tell){
   await ocr();self.__ocrL=null;const src=await render(page),r=await localOCR.read(src,n=>tell(`بيقرا الورقة… ${n}%`),stopper?.signal),L0=self.__ocrL||[],[W,H]=self.__ocrWH||[1000,1400];tell('بيرتب الجدول…');
-  const im=await new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src=r.src||r.base||''});
+  const im=await new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src=r.src||src});// src فاضي = الورقة كانت معدولة من الأول
   const x=im&&await asPaper(L0,W,H,im.src,l=>loose(l,W,H,im),tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e);return null});return x||loose(L0,W,H,im)}
 function loose(L,W,H,im){
   // كل قطعة كلام بمكانها → سطور → عناوين وفقرات وجداول (نفس طريقة ملفات PDF)

@@ -184,7 +184,8 @@
   .topband h1 span{color:#1f3b73!important;background:#e6b422;padding:0 10px;border-radius:10px;display:inline-block;transform:rotate(-1.5deg)}
   .topband .lead{color:#c9d3ff!important}
   .topband .wrap{padding-bottom:4px}
-  .share-app{background:#25d366!important;color:#fff!important;border-color:#25d366!important}
+  .share-app{background:#25d366!important;color:#fff!important;border:4px solid #fff!important;outline:2px solid #25d366}
+  .seg{gap:7px!important;padding:5px!important}.seg button{border:3px solid #fff!important;outline:1.5px solid #d3dfee}.seg button.on{outline-color:#2f7fc4}
   .topband .privacy{background:rgba(46,204,143,.16)!important;border-color:rgba(46,204,143,.45)!important;color:#d6f5e8!important}
 
   /* ===== ألوان هادية: خلفية ضوء ناعم + كحلي وسماوي وأصفر ===== */
@@ -1218,6 +1219,6 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-<script src="../update.js?v=2" defer></script>
+<script src="../update.js?v=3" defer></script>
 </body>
 </html>

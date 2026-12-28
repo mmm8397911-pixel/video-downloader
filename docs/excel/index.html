@@ -43,10 +43,6 @@ button.save{background:var(--slate);border-color:var(--slate);color:var(--onslat
 #grid td.u{background:var(--warn)!important;color:var(--ink)}
 #grid td:focus{outline:3px solid var(--slate);outline-offset:-3px}
 #tabs{display:flex;gap:6px;overflow-x:auto;padding:2px}#tabs button{flex:none}#tabs button[aria-current=true]{background:var(--slate);color:var(--onslate)}
-#review{margin-top:16px;border-top:2px solid var(--ink);padding-top:12px}
-#review ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:8px}
-#review li{display:flex;gap:8px;align-items:center;background:var(--pane);border-radius:4px;padding:8px}
-#review li button:first-child{flex:1;text-align:start;background:none;border:0;padding:4px 8px}
 footer{padding-block:28px;color:var(--soft);font-size:14px}
 body.drop main{outline:4px dashed var(--red);outline-offset:4px}
 @media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}#src{height:min(42vh,420px)}}
@@ -67,11 +63,11 @@ body.drop main{outline:4px dashed var(--red);outline-offset:4px}
 .tb-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,#dff1fd 40%,#b9def7 100%);box-shadow:inset 0 -3px 6px rgba(47,155,230,.25)}
 .tb-i svg{width:28px;height:28px}
 .tb b{font:800 15px "Cairo","Segoe UI",Tahoma,sans-serif;white-space:nowrap}
-.tb-about{color:#6b7a95;text-decoration:none;font:600 14px "Cairo",Tahoma,sans-serif;padding:6px 10px}
-@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}.tb-about{flex-basis:100%;text-align:center;padding:0;font-size:12px}}
+
+@media(max-width:760px){.tbar{gap:6px;flex-wrap:wrap}.tb{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 4px;min-height:0;border-radius:14px;min-width:0}.tb-i{width:36px;height:36px}.tb-i svg{width:24px;height:24px}.tb b{font-size:12px}}
 @media(max-width:760px){.mb-top{flex-direction:column;align-items:stretch}.mb-brand{align-self:flex-start}}
-.mb-top .tb-about{display:inline}
-@media(max-width:760px){.mb-top{padding:6px 10px!important;gap:6px!important}.mb-brand{font-size:16px!important;padding:2px 14px!important}.mb-top .tb-about{display:none}.tbar{flex-wrap:nowrap!important}}
+
+@media(max-width:760px){.mb-top{padding:6px 10px!important;gap:6px!important}.mb-brand{font-size:16px!important;padding:2px 14px!important}.tbar{flex-wrap:nowrap!important}}
 /* شريط «مجاني» فوق خالص */
 .fstrip{text-align:center;font:700 13px "Cairo","Segoe UI",Tahoma,sans-serif;color:#1F3B73;background:linear-gradient(90deg,#eaf4fd,#f3f8fe,#eaf4fd);padding:4px 10px;border-bottom:1px solid #e1e8f2}
 .fstrip .ms{font-size:16px;vertical-align:-3px;color:#2f9be6}
@@ -108,10 +104,10 @@ html body .fstrip{display:flex!important;align-items:center;justify-content:cent
 html body .fstrip .top-brand{display:inline-block;font:800 18px "Cairo","Segoe UI",Tahoma,sans-serif;color:#fff!important;text-decoration:none;background:linear-gradient(135deg,#4fb3ec,#2f9be6);padding:3px 18px;border-radius:999px;box-shadow:0 4px 10px -4px rgba(47,155,230,.7)}
 html body .fstrip .free{display:inline-flex;align-items:center;gap:6px;font:800 14px "Cairo","Segoe UI",Tahoma,sans-serif;color:#6b4a00;background:linear-gradient(135deg,#ffe58a,#f5c542 55%,#e0a91f);padding:4px 14px;border-radius:999px;border:1px solid #d9a521;box-shadow:0 3px 10px -4px rgba(201,150,20,.8),inset 0 1px 0 rgba(255,255,255,.6)}
 html body .fstrip .free svg path{fill:#8a5d00}
-html body .mbar .mbrand,html body .mb-top .mb-brand{display:none!important}
-html body .mbar-in,html body .mb-top{justify-content:center!important}
+html body .mb-top .mb-brand{display:none!important}
+html body .mb-top{justify-content:center!important}
 @media(max-width:760px){html body .fstrip{gap:8px;padding:6px 8px!important}html body .fstrip .top-brand{font-size:16px;padding:2px 14px}html body .fstrip .free{font-size:12.5px;padding:3px 10px}
- html body .mbar-in{flex-direction:row!important;flex-wrap:nowrap!important}html body .mlogo{display:none!important}html body .mb-top{flex-direction:row!important}}
+ html body .mb-top{flex-direction:row!important}}
 html body .tbar{padding:0!important;margin:0!important}
 html body .fstrip{padding:5px 12px!important}
 html body .tbar .tb[href*="tool"] .tb-i{border-radius:10px!important;width:56px!important}
@@ -141,7 +137,7 @@ html body .fstrip .free .dt{color:#e0a91f;font-weight:900}
 @media(max-width:760px){html body .fstrip .free{font-size:11.5px!important;padding:3px 8px!important;gap:4px!important}html body .fstrip .free .f1{padding:0 7px}html body .fstrip .free svg{display:none}html body .fstrip .top-brand{font-size:15px!important;padding:2px 12px!important}}
 /* زرارين بس فوق، على ناحية اليمين */
 html body .tbar{grid-template-columns:repeat(2,172px)!important;justify-content:start!important;margin-inline-start:0!important}
-html body .mbar-in,html body .mb-top{justify-content:flex-start!important}
+html body .mb-top{justify-content:flex-start!important}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(2,1fr)!important;width:100%!important}}
 @media(min-width:761px){html body .fstrip{justify-content:flex-end!important;padding-left:24px!important;min-height:48px}}
 @media(min-width:761px){html body .tbar{width:max-content!important;flex:none!important}}
@@ -163,7 +159,6 @@ body>header,body>footer{display:none}
 main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-bottom:12px}
 .bar{flex-wrap:nowrap;align-items:center;gap:8px;padding:10px 0 6px;border-top:0}
 .bar label{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
-.bar label>*{font-size:14px}
 .bar .wide{flex:1 1 180px}.bar .wide input{flex:1;width:100%}
 .bar button,.bar select,.bar input{min-height:38px;padding:4px 12px}
 .bar .go{margin-inline-start:0}
@@ -179,36 +174,16 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding-b
 }
 @media(max-width:699px){.row2{display:block}}
 </style>
-<style>
-/* العدّاد وقت القراءة: أحمر وأرقامه كبيرة */
-#status.count{display:inline-flex;align-items:center;gap:12px;flex:none!important;align-self:center;color:#c62828;font-weight:700;font-size:15px;background:#fdecea;border:2px solid #f3b4ae;border-radius:18px;padding:6px 18px 6px 12px!important;box-shadow:0 4px 14px -6px rgba(198,40,40,.7);line-height:1.1}
-#status.count::before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid #f3b4ae;border-top-color:#c62828;animation:spin .8s linear infinite;flex:none}
-#status.count .n{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
-#status.count .n small{font-size:18px;font-weight:800;opacity:.75}
-#status.count .w{display:grid;gap:5px}
-#status.count i{display:block;width:160px;height:10px;border-radius:99px;background:#d9f2e0;overflow:hidden}
-#status.count i b{display:block;height:100%;width:var(--p,0%);background:linear-gradient(90deg,#43c463,#1b8a3a);border-radius:99px;transition:width .25s}
-#status.count .n{color:#c62828}#status.count .g{font-size:30px;font-weight:900;color:#1b8a3a;font-variant-numeric:tabular-nums}#status.count .g small{font-size:16px;font-weight:800}
-#status.count i.ind b{width:40%!important;animation:ind 1.1s ease-in-out infinite}@keyframes ind{0%{transform:translateX(150%)}100%{transform:translateX(-250%)}}
-#status.count .tt{color:#1F3B73;font-size:20px;font-weight:900}
-#status.count .lb{color:#7a4b00;font-weight:800}
-#status.done{background:#e9f8ef!important;border-color:#9fdcb3!important;box-shadow:0 4px 14px -6px rgba(27,138,58,.6)!important}
-#status.done::before{display:none}
-#status.done .ok{width:30px;height:30px;border-radius:50%;background:#1b8a3a;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900}
-#status.done .lb{color:#14532d}
-#status.count .pc{font-size:22px;font-weight:900;color:#e67e00!important;font-variant-numeric:tabular-nums}
-@keyframes spin{to{transform:rotate(360deg)}}
-</style>
+
 <style>
 /* صفحات العمل: من غير شريط «برامج مبروك / مجاني»، والكروت فوق خالص */
 html body .fstrip{display:none!important}
 html body .tbar{transform:none!important}
-@media(min-width:761px){html body .mb-top,html body .mbar-in{justify-content:flex-start!important;padding:6px 24px!important;min-height:0!important}}
-@media(max-width:760px){html body .mb-top,html body .mbar-in{padding:6px 8px!important}}
+@media(min-width:761px){html body .mb-top{justify-content:flex-start!important;padding:6px 24px!important;min-height:0!important}}
+@media(max-width:760px){html body .mb-top{padding:6px 8px!important}}
 </style>
 <style>
 #grid td.u{background:var(--hf,transparent)!important}#grid td.u mark{background:#ffe45c;color:#121212;padding:1px 4px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#hint::placeholder{color:#2f7fc4;font-weight:700;opacity:1}
 /* زراير صفحة الإكسل: شكل شيك بأيقونات */
 main,:is(main,.bar) button,:is(main,.bar) select,:is(main,.bar) input{font-family:"Cairo","Segoe UI",Tahoma,sans-serif!important}
 :is(main,.bar) button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px!important;border:1.5px solid #cfdbea!important;background:#fff!important;color:#1F3B73!important;font-weight:700;box-shadow:0 2px 6px -3px rgba(31,59,115,.35);transition:transform .12s,box-shadow .12s,border-color .12s}
@@ -217,16 +192,14 @@ main,:is(main,.bar) button,:is(main,.bar) select,:is(main,.bar) input{font-famil
 :is(main,.bar) button svg{width:19px;height:19px;flex:none}
 :is(main,.bar) button.go{background:linear-gradient(180deg,#2b4f94,#1F3B73)!important;border-color:#1F3B73!important;color:#fff!important;padding-inline:20px!important;font-size:16px}
 :is(main,.bar) button.save{background:linear-gradient(180deg,#1fb04f,#16A34A 55%,#118a3d)!important;border-color:#118a3d!important;color:#fff!important;padding-inline:18px!important;font-size:16px}
-:is(main,.bar) button#stop{border-color:#f3b4ae!important;color:#c62828!important;background:#fff5f4!important}
 :is(main,.bar) button#del,:is(main,.bar) button#rowdel{color:#c62828!important}
-:is(main,.bar) button#add{color:#1F3B73!important;background:#eef4ff!important;border-color:#bcd0f2!important}
 :is(main,.bar) select,:is(main,.bar) input{border-radius:12px!important;border:1.5px solid #cfdbea!important;background:#fbfdff!important;font-weight:600;color:#1F3B73!important}
 :is(main,.bar) select:focus,:is(main,.bar) input:focus{border-color:#2f9be6!important;outline:3px solid #d6ebfb!important;outline-offset:0}
 .bar label{color:#5a6b85!important;font-weight:600}
 .pane{border-radius:14px!important;background:#eef3f9!important;border:1px solid #dbe5f1}
 .pane .head h2{color:#1F3B73;font-weight:800}
 .view{border-radius:10px;border-color:#d3dfee!important}
-#pages button{border-radius:12px!important;background:#1F3B73!important;color:#fff!important;border-color:#1F3B73!important}
+#pages[hidden]{display:none!important}.row2:has(#pages[hidden]):has(#status:empty),body.dashing .row2:has(#pages[hidden]){height:10px;padding:0!important;overflow:hidden}#pages button{border-radius:12px!important;background:#e3f0fc!important;color:#1F3B73!important;border-color:#2f7fc4!important}
 #pages button[aria-current=false]{background:#fff!important;color:#1F3B73!important}
 #pages small{color:inherit}
 </style>
@@ -246,37 +219,37 @@ main,:is(main,.bar) button,:is(main,.bar) select,:is(main,.bar) input{font-famil
 /* الكمبيوتر العريض: الزراير فوق جنب الكروت */
 @media(min-width:980px){
 html body .mb-top.withbar{display:flex!important;align-items:center;gap:14px;flex-wrap:nowrap}
-html body .mb-top.withbar .tbar{flex:none;grid-template-columns:repeat(3,150px)!important;gap:10px!important}
-html body .mb-top.withbar .tbar .tb{width:150px!important}
-html body .mb-top.withbar .tbar .tb b{font-size:12.5px!important}
+
+
+
 html body .mb-top.withbar .bar{flex:1;padding:0!important;margin:0;max-width:none;gap:8px;flex-wrap:nowrap!important}
-html body .mb-top.withbar .bar button,html body .mb-top.withbar .bar select,html body .mb-top.withbar .bar input{min-height:40px;padding:4px 12px;font-size:14px}
+html body .mb-top.withbar .bar button{min-height:40px;padding:4px 12px;font-size:14px}
 html body .mb-top.withbar .bar .go{margin-inline-start:0!important}
-html body .mb-top.withbar .bar label>span.lt{display:none}}
+}
 @media(min-width:700px){html body .bar label>span.lt{display:none}html body .bar .wide{flex:1 1 200px}
-html body .mb-top.withbar .bar .wide{flex:1 1 120px}html body .mb-top.withbar .bar label{flex:none}html body .mb-top.withbar .bar select{max-width:150px}
+
 }
 </style>
 <style>
 /* شاشة لاب توب أضيق: الكروت والزراير أصغر عشان يفضلوا في سطر واحد */
 @media(min-width:980px) and (max-width:1279px){
 html body .mb-top.withbar{gap:10px!important;padding:6px 12px!important}
-html body .mb-top.withbar .tbar{grid-template-columns:repeat(3,112px)!important;gap:6px!important}
-html body .mb-top.withbar .tbar .tb{width:112px!important;height:48px!important;padding:0 6px!important;gap:5px!important}
-html body .mb-top.withbar .tbar .tb .tb-i{width:30px!important;height:30px!important;flex:none}
-html body .mb-top.withbar .tbar .tb .tb-i svg{width:24px!important;height:24px!important}
-html body .mb-top.withbar .tbar .tb b{font-size:11px!important;line-height:1.15;white-space:normal!important}
+
+
+
+
+
 html body .mb-top.withbar .bar{gap:6px!important}
-html body .mb-top.withbar .bar button,html body .mb-top.withbar .bar select,html body .mb-top.withbar .bar input{padding:3px 9px!important;font-size:13px!important}
-html body .mb-top.withbar .bar select{max-width:118px}
-html body .mb-top.withbar .bar .wide{flex:1 1 90px}
+html body .mb-top.withbar .bar button{padding:3px 9px!important;font-size:13px!important}
+
+
 }
 </style>
 <style>
 /* زرار الإرسال واللوحة بتاعته */
-@media(min-width:1280px) and (max-width:1599px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(3,136px)!important;gap:8px!important}html body .mb-top.withbar .tbar .tb{width:136px!important}html body .mb-top.withbar .tbar .tb b{font-size:12px!important;white-space:normal!important;line-height:1.15;text-align:center}html body .mb-top.withbar .bar #join{max-width:160px}html body .mb-top.withbar .bar #nums{max-width:92px}html body .mb-top.withbar .bar button{padding:3px 10px!important;gap:5px!important}}
+@media(min-width:1280px) and (max-width:1599px){html body .mb-top.withbar .bar button{padding:3px 10px!important;gap:5px!important}}
 .bar button{white-space:nowrap}
-@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .bar #join{max-width:96px}html body .mb-top.withbar .bar #nums{max-width:84px}html body .mb-top.withbar .bar button svg{width:16px;height:16px}html body .mb-top.withbar .bar button{gap:4px!important;padding:3px 7px!important}}
+@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .bar button svg{width:16px;height:16px}html body .mb-top.withbar .bar button{gap:4px!important;padding:3px 7px!important}}
 :is(main,.bar) button.send{background:linear-gradient(180deg,#3aa7ee,#2f9be6 55%,#1f86cf)!important;border-color:#1f86cf!important;color:#fff!important;padding-inline:16px!important}
 #sendbox{position:fixed;z-index:50;inset:auto 0 0 0;margin:auto;bottom:24px;width:min(520px,calc(100% - 24px));background:#fff;border:1.5px solid #cfdbea;border-radius:16px;box-shadow:0 18px 40px -12px rgba(31,59,115,.45);padding:14px 16px;font-family:"Cairo",Tahoma,sans-serif;color:#1F3B73}
 #sendbox h3{margin:0 0 10px;font-size:16px}#sendbox .r{display:flex;flex-wrap:wrap;gap:8px}
@@ -285,21 +258,12 @@ html body .mb-top.withbar .bar .wide{flex:1 1 90px}
 #sendbox p{margin:10px 0 0;font-size:14px;color:#14532d;font-weight:700}
 </style>
 <style>
-/* سطر الملف والعداد أصغر عشان الورقة تاخد مساحة أكبر */
+/* سطر الملف أصغر عشان الورقة تاخد مساحة أكبر */
 @media(min-width:700px){
 .row2{gap:10px!important;padding:2px 0 4px}
 #pages{padding:0!important;gap:6px!important}
 #pages button{min-height:0!important;padding:3px 10px!important;line-height:1.2!important;display:inline-flex!important;align-items:center;gap:6px;font-size:13px!important;border-radius:10px!important}
 #pages button span{font-size:13px}#pages button small{font-size:11.5px!important;opacity:.85}
-#status.count{padding:2px 12px 2px 8px!important;gap:8px!important;border-radius:12px!important;font-size:12.5px!important;border-width:1.5px!important}
-#status.count::before{width:14px!important;height:14px!important;border-width:2px!important}
-#status.count .n,#status.count .g{font-size:19px!important}
-#status.count .n small,#status.count .g small{font-size:12px!important}
-#status.count .tt{font-size:14px!important}
-#status.count .pc{font-size:15px!important}
-#status.count .w{gap:2px!important}
-#status.count i{width:110px!important;height:6px!important}
-#status.done .ok{width:20px!important;height:20px!important;font-size:12px!important}
 }
 </style>
 <style>
@@ -314,18 +278,18 @@ html body .fstrip .free{border:3px solid #fff!important;outline:1.5px solid #e0a
 html body :is(main,.bar) button.go{background:#fff!important;color:#1F3B73!important;border:1.5px solid #cfdbea!important}
 html body :is(main,.bar) button.save{background:#fff!important;color:#1F3B73!important;border:1.5px solid #cfdbea!important}
 
-html body .bar :is(button:not(.send),select,input#hint){background:#fff!important;border-radius:12px!important;box-shadow:0 3px 0 #c9d7ea,0 7px 14px -6px rgba(31,59,115,.45)!important}html body .bar button.send{box-shadow:0 3px 0 #1a6fae,0 7px 14px -6px rgba(31,59,115,.5)!important}html body .bar button:active:not(:disabled){transform:translateY(2px)!important;box-shadow:0 1px 0 #c9d7ea!important}html body .bar :is(select,input#hint,button#add,button.prt){border:1.5px solid #cfdbea!important}html body .bar button#add{color:#1F3B73!important}
+html body .bar :is(button:not(.send),select){background:#fff!important;border-radius:12px!important;box-shadow:0 3px 0 #c9d7ea,0 7px 14px -6px rgba(31,59,115,.45)!important}html body .bar button.send{box-shadow:0 3px 0 #1a6fae,0 7px 14px -6px rgba(31,59,115,.5)!important}html body .bar button:active:not(:disabled){transform:translateY(2px)!important;box-shadow:0 1px 0 #c9d7ea!important}html body .bar :is(select,input#hint,button#add,button.prt){border:1.5px solid #cfdbea!important}html body .bar button#add{color:#1F3B73!important}
 html body :is(main,.bar) button.go svg *{stroke:#1F3B73}
 
 html body :is(main,.bar) button.save svg rect{fill:#16A34A}html body :is(main,.bar) button.save svg text{fill:#fff}
 html body :is(main,.bar) button:is(.go,.save):hover:not(:disabled){background:#f5faff!important}
 </style><style>/* تجسيم الزراير */
 html body .mb-top.withbar{background:linear-gradient(180deg,#eef3f9,#e7eef7)!important}
-html body .bar :is(button:not(.send),select,input#hint){background:#fff!important;border:1px solid #fff!important;box-shadow:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(31,59,115,.22),inset 0 1px 0 #fff!important}
+html body .bar :is(button:not(.send),select){background:#fff!important;border:1px solid #fff!important;box-shadow:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(31,59,115,.22),inset 0 1px 0 #fff!important}
 html body .bar button.send{box-shadow:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(31,59,115,.3),inset 0 1px 0 rgba(255,255,255,.35)!important;border:1px solid #fff!important}
 html body .bar button:active:not(:disabled){transform:translateY(1px)!important;box-shadow:inset 2px 2px 5px rgba(31,59,115,.2),inset -2px -2px 5px #fff!important}
 html body main button:not(.send):not(.mini):not(#pages button){background:#fff!important;border:1px solid #fff!important;box-shadow:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(31,59,115,.2),inset 0 1px 0 #fff!important}html body main button:active:not(:disabled){transform:translateY(1px)!important;box-shadow:inset 2px 2px 5px rgba(31,59,115,.2),inset -2px -2px 5px #fff!important}
-html body .bar :is(button,select,input#hint),html body main button:not(.mini):not(#pages button){border:4px solid #fff!important;outline:2px solid #bccde4!important;outline-offset:0!important}html body .bar button.send{outline-color:#1f86cf!important}html body main :is(#del,#rowdel){outline-color:#e57373!important}html body main button:disabled{outline-color:#fff!important}html body .bar #save{outline-color:#16A34A!important}
+html body .bar :is(button,select),html body main button:not(.mini):not(#pages button){border:4px solid #fff!important;outline:2px solid #bccde4!important;outline-offset:0!important}html body .bar button.send{outline-color:#1f86cf!important}html body main :is(#del,#rowdel){outline-color:#e57373!important}html body main button:disabled{outline-color:#fff!important}html body .bar #save{outline-color:#16A34A!important}
 @media(min-width:980px){html body .mb-top.withbar .tbar .tb{box-shadow:-3px -3px 7px rgba(255,255,255,.95),3px 4px 9px rgba(31,59,115,.2)!important}}
 </style><style>/* إطار أبيض واضح للكروت */
 html body .tbar .tb{border:4px solid #fff!important;outline:2px solid var(--c,#7f9cc4)!important;outline-offset:0!important}
@@ -334,27 +298,35 @@ html body .tbar .tb.on{outline-width:2.5px!important}
 html body main #undo{opacity:1!important;color:#1F3B73!important;background:#fff!important}
 html body main #undo svg *{stroke:#2f9be6!important}
 html body main #undo:disabled{cursor:default}
-</style><style>/* إطار أبيض لأيقونات الكروت */html body .tbar .tb .tb-i{border:3px solid #fff!important;box-shadow:0 0 0 1.5px #e1e8f2,0 3px 8px -3px rgba(31,59,115,.4)!important;box-sizing:border-box}</style><style>html body .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 1px 1.5px rgba(31,59,115,.35))}</style><style>/* زراير جوه الصفحة زي الطابعة */html body main :is(#zoom#zoom,#rot#rot,#del#del,#undo#undo,#rowadd#rowadd,#rowdel#rowdel){border:4px solid #fff!important;outline:2px solid #bccde4!important;outline-offset:0!important}</style><style>/* 4 كروت فوق: PDF إلى Word */
+</style><style>/* إطار أبيض لأيقونات الكروت */html body .tbar .tb .tb-i{border:3px solid #fff!important;box-shadow:0 0 0 1.5px #e1e8f2,0 3px 8px -3px rgba(31,59,115,.4)!important;box-sizing:border-box}</style><style>html body .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important;display:block;filter:drop-shadow(0 1px 1.5px rgba(31,59,115,.35))}</style><style>/* زراير جوه الصفحة زي الطابعة */html body main :is(#zoom#zoom,#rot#rot,#del#del,#undo#undo,#rowadd#rowdel#rowdel){border:4px solid #fff!important;outline:2px solid #bccde4!important;outline-offset:0!important}</style><style>/* 4 كروت فوق: PDF إلى Word */
 html body .tbar .tb[href*="word"]{--c:#1E6FFF;--cl:#eaf1ff}
 html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 @media(min-width:761px){html body .tbar{grid-template-columns:repeat(4,172px)!important}}
 @media(min-width:761px) and (max-width:1100px){html body .tbar{grid-template-columns:repeat(4,150px)!important;gap:10px!important}html body .tbar .tb{width:150px!important;min-width:0!important}html body .tbar .tb b{font-size:13px!important;white-space:normal!important;line-height:1.15}}
 @media(max-width:760px){html body .tbar{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}}
 /* صفحة الإكسل: الكروت الأربعة في نفس المساحة اللي كانت للتلاتة، عشان شريط الأدوات مايتزنقش */
-@media(min-width:980px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,110px)!important;gap:6px!important}html body .mb-top.withbar .tbar .tb{width:110px!important;height:48px!important;padding:0 5px!important;gap:4px!important}html body .mb-top.withbar .tbar .tb .tb-i{width:30px!important;height:30px!important;flex:none}html body .mb-top.withbar .tbar .tb .tb-i svg{width:24px!important;height:24px!important}html body .mb-top.withbar .tbar .tb .tb-i svg.wp{width:100%!important;height:100%!important}html body .mb-top.withbar .tbar .tb b{font-size:11px!important;line-height:1.15;white-space:normal!important;text-align:center}}
-@media(min-width:980px) and (max-width:1279px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,58px)!important;gap:5px!important}html body .mb-top.withbar .tbar .tb{width:58px!important;padding:0!important;justify-content:center}html body .mb-top.withbar .tbar .tb b{display:none!important}}
-@media(min-width:1600px){html body .mb-top.withbar .tbar{grid-template-columns:repeat(4,140px)!important;gap:8px!important}html body .mb-top.withbar .tbar .tb{width:140px!important}html body .mb-top.withbar .tbar .tb b{font-size:12.5px!important}}
+
+
+
 </style><style>/* معاينة بنفس شكل الورقة: برواز للجداول بس، ونفس العرض والخط */
 #grid table.paper{table-layout:fixed;min-width:0;margin:0 auto;background:#fff;font-family:Arial,sans-serif}
 #grid table.paper td{border:0;min-width:0!important;max-width:none;height:auto!important;padding:0 4px!important;line-height:1.15;white-space:pre-wrap;color:#121212}
 #grid table.paper td.x{border:1px solid #8a9ba5}#grid table.paper td.b{font-weight:700}
-</style><script src="../dash.js?v=3"></script><script src="../paste.js?v=1"></script>
-<style>/* الرفع واللصق بقوا في الكارت اللي تحت */html body #add[hidden],html body label[for=hint][hidden]{display:none!important}</style>
-<style>/* الاختيارات في سطر الملف، والإيقاف في الداش بورد */
-#stop{display:none!important}.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-inline-start:auto}.opts label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0;font:600 13px "Cairo",Tahoma,sans-serif;color:#4a5b78}
-html body main .opts select{min-height:30px!important;height:30px;padding:0 10px!important;font:700 13px "Cairo",Tahoma,sans-serif!important;border:1.5px solid #cfdbea!important;border-radius:10px!important;background-color:#fff;color:#1F3B73;width:auto}
-html body main .head #go#go#go:not(:disabled){background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}html body main .head #go#go#go:not(:disabled) svg *{stroke:#fff!important}
-@media(max-width:699px){.opts{margin:8px 0}html body main .opts select{min-height:44px!important;height:44px}}</style>
+</style><script src="../dash.js?v=4"></script><script src="../paste.js?v=1"></script>
+<style>/* «حوّل» جنب «تراجع» */
+html body main .head #go#go#go:not(:disabled){background:#16A34A!important;color:#fff!important}html body main .head #go#go#go:not(:disabled) svg *{stroke:#fff!important}
+
+/* إطار أبيض موحّد: الزراير والبراويز وكارت الرفع */
+html body main .pane{border:4px solid #fff!important;outline:1.5px solid #c9d8ea;border-radius:16px!important}
+html body main .head #go#go#go,html body main #src#src#src .upl button,html body .bar :is(#print#print#print,#save#save#save,#send#send#send){border:4px solid #fff!important;outline:2px solid #bccde4!important;outline-offset:0!important}
+html body main .head #go#go#go:not(:disabled),html body main #src#src#src .upl button.a,html body .bar #save#save#save{outline-color:#16A34A!important}html body .bar #send#send#send{outline-color:#1f86cf!important}
+html body .row2{min-height:10px}body.dashing .row2:has(#pages[hidden]){visibility:hidden}html body main #src#src#src .upl button.b{outline-color:#1F3B73!important}html body main #src#src .upl button:focus-visible,html body main .head #go#go#go:focus-visible{outline:3px solid #2f7fc4!important}
+.upl{border:4px solid #fff!important;outline:2.5px dashed #9fc3e6}body.drop .upl{outline-color:#16A34A}.upl .ty span{border:2px solid #fff!important;box-shadow:0 0 0 1.5px #cfdbea}#pages button{border:3px solid #fff!important;outline:1.5px solid #2f7fc4!important}
+/* مقاس واحد: حوّل وتراجع وحذف صف، وفوق طباعة وحفظ وإرسال */
+html body main .head :is(#go#go#go,#undo#undo#undo,#rowdel#rowdel#rowdel){width:128px!important;min-width:0!important;height:44px!important;min-height:44px!important;padding:0 8px!important;font-size:15px!important;flex:none}
+html body .bar :is(#print#print#print,#save#save#save,#send#send#send){width:142px!important;min-width:0!important;height:46px!important;min-height:46px!important;padding:0 8px!important;font-size:15px!important;flex:none;margin-inline-start:0!important;white-space:nowrap}html body .bar #print#print#print{margin-inline-start:auto!important}
+@media(min-width:1100px) and (max-width:1365px){html body .bar :is(#print#print#print,#save#save#save,#send#send#send){width:122px!important;font-size:14px!important;padding:0 4px!important}}
+@media(max-width:699px){.head:has(#go){flex-wrap:wrap}.head:has(#go) h2{flex:1 0 100%}html body main .head :is(#go#go#go,#undo#undo#undo,#rowdel#rowdel#rowdel){width:auto!important;flex:1 1 0!important;padding:0 4px!important}html body .bar :is(#print#print#print,#save#save#save,#send#send#send){width:auto!important;flex:1 1 0!important;padding:0 4px!important;margin:0!important;font-size:14px!important}}</style>
 <style>/* كارت رفع الملف */
 #src:has(.upl){display:flex}
 .upl{box-sizing:border-box;margin:auto;width:calc(100% - 28px);min-height:calc(100% - 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 14px;border:2.5px dashed #9fc3e6;border-radius:16px;background:linear-gradient(180deg,#f7fbff,#edf5fd);color:#1F3B73;text-align:center;font-family:"Cairo",Tahoma,sans-serif;transition:background .15s,border-color .15s}
@@ -369,16 +341,14 @@ body.drop .upl{border-color:#16A34A;background:#e9f9ef}
 </header>
 <main>
 <div class="bar">
-<button id="add" hidden title="إضافة صورة أو PDF أو Word">إضافة</button><input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
-<label class="wide" for="hint" hidden>اسم الملف (اختياري)<input id="hint" placeholder="📋 الصق هنا"></label>
-<button id="print" class="prt" type="button" title="طباعة على ورقة A4" aria-label="طباعة"></button>
+<input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.tif,.tiff">
+<button id="print" class="prt" type="button" title="طباعة على ورقة A4" >طباعة</button>
 <button id="save" class="save">احفظ Excel</button><button id="send" class="send" type="button">إرسال</button></div>
-<div class="row2"><div id="pages"></div><div id="status" role="status"></div><div class="opts"><label for="nums"><span>الأرقام</span><select id="nums"><option value="auto">تلقائي</option><option value="hand">عربي بخط الإيد ١٢٣</option></select></label><label for="join"><span>ترتيب الملف</span><select id="join"><option value="no">كل جدول في شيت</option><option value="yes">كله في شيت واحد</option></select></label></div></div>
+<div class="row2"><div id="pages"></div><div id="status" role="status"></div></div>
 <div class="work">
 <section class="pane"><div class="head"><h2>الأصل</h2><button id="zoom">تكبير</button><button id="rot">لف الصورة</button><button id="del">حذف</button></div><div id="src" class="view" tabindex="0" aria-label="الصورة الأصلية"></div></section>
-<section class="pane"><div class="head"><h2>جدول Excel</h2><button id="go" class="go">حوّل</button><button id="stop" hidden>إيقاف</button><button id="undo">تراجع</button><button id="rowadd">صف جديد</button><button id="rowdel">حذف صف</button></div><div id="tabs"></div><div id="grid" class="view" tabindex="0" aria-label="الجدول الناتج"></div></section>
+<section class="pane"><div class="head"><h2>جدول Excel</h2><button id="go" class="go">حوّل</button><button id="undo">تراجع</button><button id="rowdel">حذف صف</button></div><div id="tabs"></div><div id="grid" class="view" tabindex="0" aria-label="الجدول الناتج"></div></section>
 </div>
-<section id="review"><h2 id="rtitle"></h2><ul id="rlist"></ul></section>
 </main>
 <footer>البرنامج شغال على جهازك من غير إنترنت، وملفاتك مش بتتبعت لأي حد. مناسب للجداول المطبوعة وللأرقام المكتوبة بخط الإيد. الكلام المكتوب بخط الإيد مش بيتقري صح هنا.</footer>
 <script type="application/json" id="b-chars">["", "!", "\"", "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "-", ".", "/", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ":", ";", "\u003c", "=", ">", "?", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "[", "]", "_", "`", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "©", "‥", "{", "}", "\\", "|", "@", "^", "~", "÷", "∕", "∙", "⋅", "·", "±", "∓", "∩", "∪", "□", "←", "↔", "⇒", "⇐", "⇔", "∀", "∃", "∄", "∴", "∵", "∝", "∞", "⊥", "∟", "∠", "∡", "∢", "′", "″", "∥", "⊾", "⊿", "∂", "∫", "∬", "∭", "∮", "∯", "∰", "∑", "∏", "√", "∛", "∜", "∱", "∲", "∳", "∶", "∷", "∼", "®", "℉", "Ω", "℧", "Å", "⌀", "ℏ", "⅀", "⍺", "⍵", "¢", "€", "£", "¥", "₿", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ", "ⅰ", "ⅱ", "ⅲ", "ⅳ", "ⅴ", "ⅵ", "ⅶ", "ⅷ", "ⅸ", "ⅹ", "ⅺ", "ⅻ", "➀", "➁", "➂", "➃", "➄", "➅", "➆", "➇", "➈", "➉", "➊", "➋", "➌", "➍", "➎", "➏", "➐", "➑", "➒", "➓", "❶", "❷", "❸", "❹", "❺", "❻", "❼", "❽", "❾", "❿", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "●", "▶", "𝑢", "︽", "–", "﹥", "𝜓", "•", "∋", "ƒ", "०", "⬆", "Ạ", "◀", "", "▫", "︾", "À", "Á", "Â", "Ã", "Ä", "Å", "Æ", "Ç", "È", "É", "Ê", "Ë", "Ì", "Í", "Î", "Ï", "Ð", "Ñ", "Ò", "Ó", "Ô", "Õ", "Ö", "Ø", "Ù", "Ú", "Û", "Ü", "Ý", "Þ", "à", "á", "â", "ã", "ä", "å", "æ", "ç", "è", "é", "ê", "ë", "ì", "í", "î", "ï", "ð", "ñ", "ò", "ó", "ô", "õ", "ö", "ø", "ù", "ú", "û", "ü", "ý", "þ", "ÿ", "¡", "¤", "¦", "§", "¨", "ª", "«", "¬", "¯", "°", "²", "³", "´", "µ", "¶", "¸", "¹", "º", "»", "¼", "½", "¾", "¿", "×", "‐", "‑", "‒", "—", "―", "‖", "‗", "‘", "’", "‚", "‛", "“", "”", "„", "‟", "†", "‡", "‣", "․", "…", "‧", "‰", "‴", "‵", "‶", "‷", "‸", "‹", "›", "※", "‼", "‽", "‾", "₤", "₡", "₹", "−", "∖", "∗", "≈", "≠", "≡", "≤", "≥", "⊂", "⊃", "↑", "→", "↓", "↕", "™", "Ω", "℮", "∆", "✓", "✗", "✘", "▪", "◼", "✔", "✕", "☑", "☒", "№", "₽", "₴", "Α", "α", "Β", "β", "Γ", "γ", "Δ", "δ", "Ε", "ε", "Ζ", "ζ", "Η", "η", "Θ", "θ", "Ι", "ι", "Κ", "κ", "Λ", "λ", "Μ", "μ", "Ν", "ν", "Ξ", "ξ", "Ο", "ο", "Π", "π", "Ρ", "ρ", "Σ", "σ", "ς", "Τ", "τ", "Υ", "υ", "Φ", "φ", "Χ", "χ", "Ψ", "ψ", "ω", "ـ", "،", "؍", "؎", "؏", "ؐ", "ؑ", "ؒ", "ؓ", "ؔ", "ؕ", "ؖ", "ؗ", "ؘ", "ؙ", "ؚ", "؛", "؞", "؟", "ء", "آ", "أ", "ؤ", "إ", "ئ", "ا", "ب", "ة", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ى", "ي", "ً", "ٌ", "ٍ", "َ", "ُ", "ِ", "ّ", "ْ", "ٓ", "ٔ", "ٕ", "ٖ", "ٗ", "ٚ", "ٛ", "ٜ", "ٝ", "ٞ", "ٟ", "ٰ", "ٱ", "ٲ", "ٳ", "ٴ", "ٵ", "ٶ", "ٷ", "ٸ", "ٹ", "ٺ", "ٻ", "ټ", "ٽ", "پ", "ٿ", "ڀ", "ځ", "ڂ", "ڃ", "ڄ", "څ", "چ", "ڇ", "ڈ", "ډ", "ڊ", "ڋ", "ڌ", "ڍ", "ڎ", "ڏ", "ڐ", "ڑ", "ڒ", "ړ", "ڔ", "ڕ", "ږ", "ڗ", "ژ", "ڙ", "ښ", "ڛ", "ڜ", "ڝ", "ڞ", "ڟ", "ڠ", "ڡ", "ڢ", "ڣ", "ڤ", "ڥ", "ڦ", "ڧ", "ڨ", "ک", "ڪ", "ګ", "ڬ", "ڭ", "ڮ", "گ", "ڰ", "ڱ", "ڲ", "ڳ", "ڴ", "ڵ", "ڶ", "ڷ", "ڸ", "ڹ", "ں", "ڻ", "ڼ", "ڽ", "ھ", "ڿ", "ۀ", "ہ", "ۂ", "ۃ", "ۄ", "ۅ", "ۆ", "ۇ", "ۈ", "ۉ", "ۊ", "ۋ", "ی", "ۍ", "ێ", "ۏ", "ې", "ۑ", "ے", "ۓ", "۔", "ە", "ۖ", "ۗ", "ۘ", "ۙ", "ۚ", "ۛ", "ۜ", "۞", "ۡ", "ۢ", "ۣ", "ۤ", "ۥ", "ۦ", "ۧ", "ۨ", "۩", "ۭ", "ۮ", "ۯ", "ݐ", "ݑ", "ݒ", "ݓ", "ݔ", "ݕ", "ݖ", "ݗ", "ݘ", "ݙ", "ݚ", "ݛ", "ݜ", "ݝ", "ݞ", "ݟ", "ݠ", "ݡ", "ݢ", "ݣ", "ݤ", "ݥ", "ݦ", "ݧ", "ݨ", "ݩ", "ݪ", "ݫ", "ݬ", "ݭ", "ݮ", "ݯ", "ݰ", "ݱ", "ݲ", "ݳ", "ݴ", "ݵ", "ݶ", "ݷ", "ݸ", "ݹ", "ݺ", "ݻ", "ݼ", "ݽ", "ݾ", "ݿ", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٪", "٫", "٬", "۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "ﭙ", "ﭚ", "ﭪ", "ﭭ", "ﭺ", "ﭽ", "ﷲ", "﷼", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "٪", "٫", "٬", "۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "ﭙ", "ﭚ", "ﭪ", "ﭭ", "ﭺ", "ﭽ", "ﷲ", "﷼", " "]</script>
@@ -389,12 +359,12 @@ body.drop .upl{border-color:#16A34A;background:#e9f9ef}
 <script src="lib/lib4.js"></script>
 <script src="lib/lib5.js"></script>
 <script src="lib/lib6.js"></script>
-<script src="../word/layout.js?v=9"></script>
+<script src="../word/layout.js?v=12"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;self.__xl={get pages(){return pages},workbook:()=>workbook(),cell:(t,i,c)=>seen(t,i,c),width:t=>width(t),get join(){return $('join').value}};
+let pages=[],cur=0,tab=0,sel=null,ctl=null,nextId=1,sample=null,downloads=null,ready=false,loading=0;self.__xl={get pages(){return pages},workbook:()=>workbook(),cell:(t,i,c)=>seen(t,i,c),width:t=>width(t)};
 const undo=[];
 
 /* ---------- cells, references, formulas ---------- */
@@ -444,7 +414,7 @@ function finish(t){
 /* ---------- files to pages ---------- */
 const canvas=(w,h)=>el('canvas',{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))});
 function fit(src,w,h,max=3000){const k=Math.min(1,max/Math.max(w,h)),c=canvas(w*k,h*k),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);return c}
-const addPage=o=>{if(pages[0]?.demo)pages=[];pages.push({id:nextId++,tables:[],state:'new',...o})};
+const addPage=o=>{pages.push({id:nextId++,tables:[],state:'new',...o})};
 // التقدّم بيظهر داش بورد في مكان الجدول وهو فاضي
 const step=(s,k,n,name)=>{say(name?`${name}: ${s}`:s);self.dash.show(null,{text:s,page:k,pages:n,name,stop:ctl?()=>ctl?.abort():null});const g=$('grid'),b=g.querySelector('.dash');if(!b)g.replaceChildren(self.dash.show(null,{text:s,page:k,pages:n,name,stop:ctl?()=>ctl?.abort():null}))};
 async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
@@ -471,7 +441,7 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
       else if(n.endsWith('.doc'))throw Error('احفظه من Word بصيغة docx أو PDF وارفعه تاني.');
       else{const b=await createImageBitmap(f).catch(()=>{throw Error(/hei[cf]$/.test(n)?'صور HEIC مش مدعومة. احفظها JPG وارفعها تاني.':'نوع الملف مش مدعوم أو الملف تالف.')});
         addPage({name:f.name,canvas:fit(b,b.width,b.height)});b.close();warm()}
-      cur=pages.length-1;tab=0;say(`${pages.filter(p=>p.state==='new').length} صفحة جاهزة. اضغط "حوّل".`)
+      cur=pages.length-1;tab=0;{const k=pages.filter(p=>p.state==='new').length;say(k>1?`${k} صفحة جاهزة. اضغط "حوّل".`:'')}
     }catch(e){say(`${f.name}: ${e?.name==='PasswordException'?'الملف عليه كلمة سر. شيلها الأول.':/[\u0600-\u06ff]/.test(e?.message)?e.message:'الملف ما اتفتحش، ممكن يكون تالف.'}`,1);draw();return}}
   }finally{loading--;if(!loading&&!ctl)self.dash.hide();draw()}}
 /* ---------- local reading engine: find the ruled grid, then read each cell on this computer ---------- */
@@ -600,7 +570,6 @@ function settle(list){let ar=0,we=0;const all=list.filter(o=>o.d);
   for(const o of all){const body=o.s.replace(/\s/g,''),part=body.replace(/[^\d٠-٩.,/\-:]/g,'').length/Math.max(1,body.length),other=o.d.some(p=>p[23]>.5),A=spell(o.d,true),W=spell(o.d,false);
     const isAr=strong?ar>we:/[٠-٩]/.test(body)?true:/\d/.test(body)?false:A.g>W.g,D=isAr?A:W,free=o.d.every(p=>{let s=0;for(let i=0;i<23;i++)if(i>19||(i<10)===isAr)s+=p[i];return s>.8});
     if(/[()]/.test(body)&&/^\(?[\d٠-٩.,]+\)?$/.test(body)||/^\(?\d{1,3}(?:\s+\d{3})+\)?$/.test(o.s.trim())&&/[()]/.test(body)){if(o.conf<90)o.conf=Math.min(o.conf,74);continue}
-    if($('nums').value==='hand'){const H=A;if(o.d.every(p=>p[23]<.6)&&o.d.reduce((t,p)=>t+p[23],0)/o.d.length<.25&&H.c>25&&/[٠-٩]/.test(H.s)&&!(AR.test(body.replace(/[٠-٩]/g,''))&&o.conf>90)){const u=latin(body)===latin(H.s);o.s=H.s;o.conf=u?Math.max(90,H.c):H.c>90?H.c:Math.min(H.c,74)}continue}
     // a network trained on words sees Arabic digits as these letters
     const alike=isAr&&/^[oOvVYIlr|\\\/<>^.,\-°·»٨\d٠-٩]+$/.test(body);
     if(!(part>=.6&&!other||part>0&&free||alike&&(strong||free)||free&&strong&&D.c>85&&(o.conf<82||body.length<=2)))continue;
@@ -716,8 +685,8 @@ function wordTables(html){const x=new DOMParser().parseFromString(html,'text/htm
 let scanF=null;const scanner=()=>scanF||=new Promise((res,rej)=>{const f=el('iframe',{src:'../word/scan.html',title:'',tabIndex:-1});f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;border:0;visibility:hidden';f.setAttribute('aria-hidden','true');f.onload=()=>res(f.contentWindow);f.onerror=()=>{scanF=null;rej(Error('scan'))};document.body.append(f)});
 // المحرك بيجهز أول ما الورقة تترفع، فيبقى مستني لما تدوس «حوّل»
 function warm(){scanner().then(w=>w.warm?.()).catch(()=>{})}
-async function asScan(p,tell,stop){const w=await scanner(),c=p.canvas,r=await w.readScan(c.toDataURL('image/jpeg',.92),n=>tell(`بيقرا الورقة… ${n}%`),undefined);if(stop())throw{code:'cancelled'};
-  const sh=await PdfLayout.scanSheet({...r,pw:p.pw||(c.width>c.height*1.1?841.9:595.3)});if(sh)await recheck(p,sh,tell,stop);return sh}
+async function asScan(p,tell,stop){const w=await scanner(),c=p.canvas,r=await w.readScan(c.toDataURL('image/png'),n=>tell(`بيقرا الورقة… ${n}%`),undefined);if(stop())throw{code:'cancelled'};
+  const sh=await PdfLayout.scanSheet({...r,pw:p.pw||(c.width>c.height*1.1?841.9:595.3)});if(sh){await recheck(p,sh,tell,stop);sh.unsure||=[];for(const q of PdfLayout.math(sh.rows,sh.tabs))if(!sh.unsure.some(u=>u[0]===q[0]&&u[1]===q[1]))sh.unsure.push(q)}return sh}
 // الأرقام اللي المحرك مش متأكد منها بتتقرا تاني بمحرك الأرقام بتاع الصفحة دي
 async function recheck(p,sh,tell,stop){
   const L2=x=>latin(String(x)).replace(/٫/g,'.').replace(/٬/g,','),money=x=>/^-?\d{1,3}(,\d{3})*\.\d{2}$/.test(L2(x)),bad=new Set((sh.unsure||[]).map(q=>q.join())),todo=[];
@@ -778,33 +747,21 @@ async function asPaper(p,tell,stop){let s=null;const typed0=p.items?.some(i=>/[\
   t.rows.forEach(r=>{r.b=false});for(const a in t.f){const [r,c]=unref(a);if(t.rows[r].c[c]===0)delete t.f[a]}return[t]}
 
 /* ---------- conversion ---------- */
-let dirty=false;
 async function run(){
   let todo=pages.filter(p=>p.state==='new'||p.state==='bad');
   if(!todo.length&&pages[cur]&&(pages[cur].canvas||pages[cur].html))todo=[pages[cur]];
   if(!todo.length)return say('ضيف ملف الأول.',1);
   ctl=new AbortController;undo.length=0;let bad='';
-  for(const p of todo){cur=pages.indexOf(p);tab=0;p.state='busy';p.demo=false;const at=s=>step(s,todo.indexOf(p),todo.length,p.name);at('بجهز محرك القراءة…');draw();if(innerWidth<980&&p===todo[0])$('grid').scrollIntoView({behavior:'smooth',block:'center'});
-    try{const t=p.html?wordTables(p.html):((p.pg||$('nums').value!=='hand')&&await asPaper(p,at,()=>ctl.signal.aborted))||await localRead(p,at,()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty';dirty=true}
+  for(const p of todo){cur=pages.indexOf(p);tab=0;p.state='busy';const at=s=>step(s,todo.indexOf(p),todo.length,p.name);at('بجهز محرك القراءة…');draw();if(innerWidth<980&&p===todo[0])$('grid').scrollIntoView({behavior:'smooth',block:'center'});
+    try{const t=p.html?wordTables(p.html):await asPaper(p,at,()=>ctl.signal.aborted)||await localRead(p,at,()=>ctl.signal.aborted);p.tables=t;p.state=t.length?'done':'empty'}
     catch(e){p.state='bad';console.error(e);bad=e?.code==='cancelled'?'التحويل وقف.':'القراءة ما كملتش. اقفل البرامج التقيلة وجرّب تاني، أو استخدم Chrome أو Edge حديث.';break}
     draw()}
-  ctl=null;self.dash.hide();say(bad||(todo.every(p=>p.state==='empty')?'مالقتش كتابة في الصفحة.':'التحويل خلص. راجع الخلايا الصفراء وبعدين احفظ.'),bad?1:0);draw()}
+  ctl=null;self.dash.hide();say(bad||(todo.every(p=>p.state==='empty')?'مالقتش كتابة في الصفحة.':''),bad?1:0);draw()}
 
 /* ---------- Excel ---------- */
-function joined(list){const out=blank('الكل');out.rtl=list[0].rtl;let head='';if(list.every(t=>t.exact&&t.pw.length===list[0].pw.length)){out.exact=true;out.border=false;out.pw=list[0].pw.map((_,c)=>Math.max(...list.map(t=>t.pw[c])))}
-  const key=t=>{const i=t.rows.findIndex(r=>r.b&&r.c.filter(x=>x!=null).length>1);return[i,i<0?'':JSON.stringify(t.rows[i].c)]};
-  for(const t of list){const[i,k]=key(t),skip=k&&k===head?i+1:0;if(k)head=k;
-    if(out.rows.length&&!skip)out.rows.push({c:[],b:false,fill:null});
-    const d=out.rows.length-skip,g=r=>r+d;
-    t.rows.slice(skip).forEach(r=>out.rows.push({...r,c:[...r.c]}));
-    t.merges.forEach(m=>m[0]>=skip&&out.merges.push([g(m[0]),m[1],g(m[2]),m[3]]));
-    for(const[a,f]of Object.entries(t.f))if(unref(a)[0]>=skip)out.f[shiftF(a,g)]=shiftF(f,g);
-    for(const[a,u]of Object.entries(t.u))if(unref(a)[0]>=skip)out.u[shiftF(a,g)]=u;
-    t.widths.forEach((w,c)=>out.widths[c]=Math.max(out.widths[c]||0,w))}
-  const w=width(out);out.rows.forEach(r=>{while(r.c.length<w)r.c.push(null)});return out}
 async function workbook(){
-  let list=pages.flatMap(p=>p.tables);if($('join').value==='yes'&&list.length>1)list=[joined(list)];
-  const wb=new ExcelJS.Workbook,names=new Set,marks=[];wb.calcProperties.fullCalcOnLoad=true;
+  const list=pages.flatMap(p=>p.tables);
+  const wb=new ExcelJS.Workbook,names=new Set;wb.calcProperties.fullCalcOnLoad=true;
   const name=n=>{n=n.replace(/[\[\]:*?/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,28)||'جدول';let x=n,i=2;while(names.has(x.toLowerCase()))x=n.slice(0,25)+' '+i++;names.add(x.toLowerCase());return x};
   const thin={style:'thin',color:{argb:'FF8A9BA5'}},box={top:thin,bottom:thin,left:thin,right:thin};
   for(const t of list){const n=name(t.name),ws=wb.addWorksheet(n,{views:[{rightToLeft:t.rtl}]}),w=width(t);
@@ -822,11 +779,10 @@ async function workbook(){
       const fill=t.u[a]?'FFFF00':r.fill?.slice(1);if(fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+fill.toUpperCase()}};
       }});
     t.merges.forEach(m=>ws.mergeCells(m[0]+1,m[1]+1,m[2]+1,m[3]+1))}
-  if(false&&marks.length){const ws=wb.addWorksheet(name('للمراجعة'),{views:[{rightToLeft:true}]});ws.addRow(['الشيت','الخلية','القراءة الحالية','السبب']).font={bold:true};marks.forEach(m=>ws.addRow(m));[24,10,28,44].forEach((w,i)=>ws.getColumn(i+1).width=w)}
   return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 async function save(){
-  try{const n=($('hint').value.trim()||pages.find(p=>p.tables.length)?.name||'جدول').replace(/\s*\(\d+\)$/,'').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,' ');
-    const u=URL.createObjectURL(await workbook()),a=el('a',{href:u,download:n+'.xlsx'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);dirty=false;say('ملف Excel اتحفظ في فولدر التنزيلات (Downloads).')}
+  try{const n=(pages.find(p=>p.tables.length)?.name||'جدول').replace(/\s*\(\d+\)$/,'').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,' ');
+    const u=URL.createObjectURL(await workbook()),a=el('a',{href:u,download:n+'.xlsx'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say('ملف Excel اتحفظ في فولدر التنزيلات (Downloads).')}
   catch(e){console.error(e);say('الملف ما اتحفظش. جرّب تاني.',1)}}
 
 /* ---------- screen ---------- */
@@ -851,17 +807,13 @@ function drawGrid(){const t=T(),g=$('grid'),p=pages[cur];if(self.dash.on){$('tab
   g.replaceChildren(tb);g.scrollTop=y;g.scrollLeft=x}
 function draw(){
   cur=Math.max(0,Math.min(cur,pages.length-1));const p=pages[cur],busy=!!ctl;tab=Math.min(tab,Math.max(0,(p?.tables.length||1)-1));
-  $('pages').replaceChildren(...pages.map((q,i)=>{const n=q.tables.reduce((s,t)=>s+Object.keys(t.u).length,0),b=el('button',{onclick(){cur=i;tab=0;sel=null;draw()}},el('span',{textContent:q.name}),el('small',{textContent:q.demo?'مثال للتجربة':STATE[q.state]+(n?`، ${n} خلية صفرا`:'')}));b.setAttribute('aria-current',i===cur);return b}));
-  $('src').replaceChildren(!p?upload():p.canvas||el('p',{className:'note',textContent:p?.plain||(p?'الأصل مش محفوظ بعد تحديث الأداة. الجدول نفسه موجود.':'اسحب الملفات هنا، أو الصق صورة، أو اضغط "إضافة".')}));
+  // ورقة واحدة: مفيش داعي لكارت باسمها. كذا ورقة: هو اللي بيتنقل منه بينهم
+  $('pages').hidden=pages.length<2;$('pages').replaceChildren(...pages.map((q,i)=>{const n=q.tables.reduce((s,t)=>s+Object.keys(t.u).length,0),b=el('button',{onclick(){cur=i;tab=0;sel=null;draw()}},el('span',{textContent:q.name}),el('small',{textContent:STATE[q.state]+(n?`، ${n} خلية صفرا`:'')}));b.setAttribute('aria-current',i===cur);return b}));
+  $('src').replaceChildren(!p?upload():p.canvas||el('p',{className:'note',textContent:p?.plain||(p?'الأصل مش محفوظ بعد تحديث الأداة. الجدول نفسه موجود.':'اسحب الملفات هنا، أو الصق صورة، أو دوس Ctrl+V.')}));
   drawGrid();
-  const list=pages.flatMap((q,i)=>q.tables.flatMap((t,j)=>Object.entries(t.u).map(([a,u])=>({i,j,t,a,u}))));
-  $('review').hidden=true;
-  $('rtitle').textContent=list.length?`${list.length} خلية محتاجة مراجعتك`:'مفيش خلايا متعلّمة للمراجعة';
-  $('rlist').replaceChildren(...list.slice(0,100).map(o=>el('li',{},el('button',{textContent:`${o.a}: ${show(value(o.t,...unref(o.a)))||'فاضية'} (${o.u})`,onclick(){cur=o.i;tab=o.j;draw();const d=$('grid').querySelector(`[data-a="${o.a}"]`);d?.scrollIntoView({block:'center',inline:'center'});d?.focus()}}),el('button',{textContent:'صحيحة',disabled:busy,onclick(){keep();delete o.t.u[o.a];draw()}}))));
-  $('go').hidden=busy;$('stop').hidden=!busy;
-  for(const i of['add','hint','nums'])$(i).disabled=busy;
+  $('go').hidden=busy;
   $('go').disabled=!pages.length||loading>0;$('save').disabled=busy||!pages.some(q=>q.tables.length);$('del').disabled=busy||!p;$('rot').disabled=busy||!p?.canvas;$('zoom').disabled=!p?.canvas;
-  $('undo').disabled=busy||!undo.length;$('rowadd').disabled=$('rowdel').disabled=busy||!T()}
+  $('undo').disabled=busy||!undo.length;$('rowdel').disabled=busy||!T()}
 const keep=()=>{undo.push(JSON.stringify(pages.map(p=>[p.id,p.tables])));if(undo.length>40)undo.shift()};
 $('grid').addEventListener('focusin',e=>{if(e.target.dataset.a)sel=e.target.dataset.a});$('grid').addEventListener('input',e=>{if(e.target.dataset?.a)e.target.dataset.typed=1});
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.dataset.a){e.preventDefault();const[r,c]=unref(e.target.dataset.a);e.target.blur();$('grid').querySelector(`[data-a="${ref(r+1,c)}"]`)?.focus()}});
@@ -870,53 +822,34 @@ $('grid').addEventListener('focusout',e=>{const a=e.target.dataset?.a,t=T();if(!
   const iso=d&&`${d[3]}-${d[2].padStart(2,0)}-${d[1].padStart(2,0)}`;
   t.rows[r].c[c]=!s?null:/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(n)&&!(typeof was==='string'&&/^\+?\d+$/.test(was))?+n:iso&&typeof was==='object'&&was&&new Date(iso+'T00:00:00Z').getUTCDate()===+d[1]?{d:iso}:s;
   const to=e.relatedTarget?.dataset?.a;if(e.relatedTarget?.closest?.('button'))setTimeout(draw,150);else{draw();if(to)$('grid').querySelector(`[data-a="${to}"]`)?.focus()}});
-function rows(add){const t=T();if(!t)return;const k=sel?unref(sel)[0]:t.rows.length-1;if(!t.rows[k])return;keep();
-  const g=add?r=>r>k?r+1:r:r=>r>k?r-1:r,move=o=>Object.fromEntries(Object.entries(o).filter(([a])=>add||unref(a)[0]!==k).map(([a,v])=>[shiftF(a,g),v]));
-  if(!add){// a total whose range ends on the deleted row keeps the rest of its range; one that needs the row alone becomes a plain number
+function delRow(){const t=T();if(!t)return;const k=sel?unref(sel)[0]:t.rows.length-1;if(!t.rows[k])return;keep();
+  const g=r=>r>k?r-1:r,move=o=>Object.fromEntries(Object.entries(o).filter(([a])=>unref(a)[0]!==k).map(([a,v])=>[shiftF(a,g),v]));
+  // a total whose range ends on the deleted row keeps the rest of its range; one that needs the row alone becomes a plain number
     for(const a of Object.keys(t.f)){const alone=t.f[a].replace(/[A-Z]+\d+:[A-Z]+\d+/g,m=>{const q=area(m);return q[0]===k&&q[2]===k?m.split(':')[0]:''});
       if((alone.match(/[A-Z]+(\d+)/g)||[]).some(x=>unref(x)?.[0]===k)){const p=unref(a);t.rows[p[0]].c[p[1]]=value(t,...p);delete t.f[a]}}
-    for(const a of Object.keys(t.f))t.f[a]=t.f[a].replace(/([A-Z]+)(\d+):([A-Z]+)(\d+)/g,(m,c,x,d,y)=>`${c}${x}:${d}${+y-1===k?k:y}`)}
+    for(const a of Object.keys(t.f))t.f[a]=t.f[a].replace(/([A-Z]+)(\d+):([A-Z]+)(\d+)/g,(m,c,x,d,y)=>`${c}${x}:${d}${+y-1===k?k:y}`)
   const f=move(t.f);for(const a in f)f[a]=shiftF(f[a],g);
   // a deleted last row was already trimmed above, so only later rows move
   t.f=f;t.u=move(t.u);
-  t.merges=t.merges.filter(m=>add||!(m[0]===k&&m[2]===k)).map(m=>[g(m[0]),m[1],!add&&m[2]===k?k-1:g(m[2]),m[3]]).filter(m=>m[0]<=m[2]&&(m[0]!==m[2]||m[1]!==m[3]));
-  if(add){const o=t.rows[k];t.rows.splice(k+1,0,{c:Array(width(t)).fill(null),b:false,fill:null,...(o.k?{h:o.h,k:o.k.map(q=>({...q}))}:{})})}else t.rows.splice(k,1);
+  t.merges=t.merges.filter(m=>!(m[0]===k&&m[2]===k)).map(m=>[g(m[0]),m[1],m[2]===k?k-1:g(m[2]),m[3]]).filter(m=>m[0]<=m[2]&&(m[0]!==m[2]||m[1]!==m[3]));
+  t.rows.splice(k,1);
   if(!t.rows.length)pages[cur].tables.splice(tab,1);sel=null;draw()}
-$('rowadd').onclick=()=>rows(true);$('rowdel').onclick=()=>rows(false);
+$('rowdel').onclick=delRow;
 $('undo').onclick=()=>{const s=undo.pop();if(s)for(const[i,t]of JSON.parse(s)){const p=pages.find(p=>p.id===i);if(p)p.tables=t}draw()};
-$('add').onclick=()=>$('file').click();
-  const pasted=list=>{const f=list.filter(x=>x&&/^image\//.test(x.type)).map((x,i)=>new File([x],'صورة ملصقة'+(i?' '+(i+1):'')+'.'+((x.type.split('/')[1]||'png').replace('jpeg','jpg')),{type:x.type}));if(f.length)load(f);return f.length};
-  if($('paste'))$('paste').onclick=async()=>{try{const it=await navigator.clipboard.read(),fs=[];for(const c of it){const t=c.types.find(t=>t.startsWith('image/'));if(t)fs.push(await c.getType(t))}if(!pasted(fs))say('مفيش صورة منسوخة. انسخ الصورة الأول (كوبي) وبعدين دوس «لصق صورة».')}catch{say('دوس Ctrl+V عشان تلزق الصورة، أو استخدم «إضافة ملفات».')}};$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await load(f)};
-$('go').onclick=()=>{self.__busy=1;say('بجهز محرك القراءة…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)))};$('stop').onclick=()=>ctl?.abort();$('save').onclick=save;
+$('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await load(f)};
+$('go').onclick=()=>{say('بجهز محرك القراءة…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)))};$('save').onclick=save;
 $('zoom').onclick=()=>{$('zoom').lastChild.textContent=$('src').classList.toggle('zoom')?'تصغير':'تكبير'};
 $('rot').onclick=()=>{const p=pages[cur],s=p.canvas,c=canvas(s.height,s.width),g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);p.canvas=c;draw()};
-$('del').onclick=()=>{pages.splice(cur,1);cur=Math.max(0,Math.min(cur,pages.length-1));undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw();if(!pages.length)dirty=false};
+$('del').onclick=()=>{pages.splice(cur,1);cur=Math.max(0,Math.min(cur,pages.length-1));undo.length=0;sel=null;say(pages.length?'الصفحة اتشالت.':'');draw()};
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]];if(f.length&&!ctl){e.preventDefault();load(f)}});
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length&&!ctl)load(f)});
-for(const i of['nums','join'])$(i).addEventListener('change',()=>{try{localStorage['x-'+i]=$(i).value}catch{}});
 
-/* ---------- opening example ---------- */
-async function demo(){
-  const R=[['البند','الكمية','السعر','الإجمالي'],['أسمنت (شيكارة)',20,185,3700],['رمل (متر)',6,220,1320],['طوب (ألف)',3,1450,4350],['حديد (كيلو)',120,38,4560]];
-  try{await Promise.race([document.fonts.load('48px "Segoe UI"','أسمنت'),new Promise(r=>setTimeout(r,2500))])}catch{}
-  const c=canvas(1100,1000),g=c.getContext('2d'),W=[400,190,190,220],ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-  g.fillStyle='#f6f2e4';g.fillRect(0,0,1100,1000);g.strokeStyle='#bcd0dc';for(let y=60;y<1000;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(1100,y);g.stroke()}
-  g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle=g.strokeStyle='#1c3f7a';g.font='58px "Segoe UI",serif';g.fillText('كشف مواد البناء',550,95);
-  g.lineWidth=3;g.font='44px "Segoe UI",serif';
-  [...R,['الإجمالي','','',13930]].forEach((r,i)=>{let x=1050;const y=170+i*120;r.forEach((v,k)=>{g.strokeRect(x-W[k],y,W[k],120);g.save();g.translate(x-W[k]/2,y+60);g.rotate(((i*7+k*5)%5-2)*.012);g.fillText(typeof v==='number'?ar(v):v,0,0);g.restore();x-=W[k]})});
-  g.fillStyle='#1c3f7a55';g.beginPath();g.ellipse(368,712,52,24,-.2,0,7);g.fill();
-  const t=Object.assign(blank('مواد البناء'),{widths:[22,10,10,14],rows:[{c:['كشف مواد البناء',null,null,null],b:true,fill:null},...R.map((r,i)=>({c:r,b:!i,fill:i?null:'#DCE9EF'})),{c:['الإجمالي',null,null,13930],b:true,fill:null}],merges:[[0,0,0,3],[6,0,6,2]],f:{D7:'=SUM(D3:D6)'},u:{C6:'عليها بقعة حبر، ممكن تكون 38 أو 33'}});
-  for(let r=3;r<7;r++)t.f['D'+r]=`=B${r}*C${r}`;
-  if(!pages.length&&!loading){pages=[{id:nextId++,name:'كشف مواد البناء',canvas:c,tables:[t],state:'done',demo:true}];say('ده مثال. ضيف ملفاتك وهيختفي لوحده.');draw()}}
 function start(d){d=d||{};
-  try{for(const i of['nums','join'])if(localStorage['x-'+i])$(i).value=localStorage['x-'+i]}catch{}
-  if(d.hint)$('hint').value=d.hint;
   if(d.pages?.length){pages=d.pages.map(p=>({...p,id:nextId++}));say('جداولك رجعت بعد تحديث الأداة.')}
   draw()}
 start();
-addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 }
 </script><script>
 /* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
@@ -926,29 +859,13 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-<script>
-(function(){const st=document.getElementById('status');let busy=false,last=0;
-const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const bar=p=>{const i=E('i'),b=E('b');b.style.setProperty('--p',p+'%');i.append(b);return i};
-new MutationObserver(()=>{if(busy)return;const t=st.textContent,m=/(\d+)\s*من\s*(\d+)\s*(\S+)/.exec(t);
-  if(m&&/اتقرا/.test(t)&&!st.querySelector('.n')){busy=true;const d=+m[1],T=+m[2],p=Math.min(100,Math.round(d/T*100));last=T;st.className='count';st.textContent='';
-    const n=E('span','n');n.append(E('small','','اتقرا '),String(d));const g=E('span','g');g.append(E('small','','باقي '),String(T-d));
-    const w=E('span','w'),l=E('span','lb');l.append('من ',E('b','tt',String(T)),' '+m[3].replace(/…$/,'')+'… استنى شوية');w.append(l,bar(p));
-    st.append(n,g,w,E('span','pc',p+'%'));busy=false}
-  else if(/بجهز|بدور على|بقرا العناوين|بقرا الأسطر|مفيش خطوط|بفتح/.test(t)&&(self.__busy||!document.getElementById('stop').hidden)&&!st.querySelector('.n,.prep')){busy=true;st.className='count';st.textContent='';
-    const w=E('span','w prep'),l=E('span','lb',t.replace(/^.*?:\s*/,'').replace(/…$/,'')+'… استنى شوية'),i=E('i','ind'),b=E('b');i.append(b);w.append(l,i);st.append(w);busy=false}
-  else if(/^التحويل خلص/.test(t)&&last&&!st.querySelector('.ok')){self.__busy=0;busy=true;const T=last;st.className='count done';st.textContent='';
-    const ok=E('span','ok','✔');const n=E('span','g');n.append(E('small','','اتقرا '),String(T));
-    const w=E('span','w'),l=E('span','lb');l.append('خلص! من ',E('b','tt',String(T)),' خلية — راجع الأصفر واحفظ');w.append(l,bar(100));
-    st.append(ok,n,w,E('span','pc','100%'));busy=false}
-  else if(!/^التحويل خلص/.test(t)&&!st.querySelector('.n,.ok'))last=last}).observe(st,{childList:true,characterData:true,subtree:true})})();
-</script><script>(function(){const I={"add": "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" fill=\"#1F3B73\"/><path d=\"M12 10v6M9 13h6\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "paste": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\" fill=\"#2f9be6\"/><rect x=\"8.5\" y=\"2.5\" width=\"7\" height=\"4\" rx=\"1.5\" fill=\"#1F3B73\"/><path d=\"M8.5 11h7M8.5 14.5h7M8.5 18h4\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "go": "<path d=\"M4 12a8 8 0 0 1 13.6-5.7L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.6 5.7L4 15.4M4 20v-4.6h4.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#c62828\"/>", "save": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#fff\"/><text x=\"12\" y=\"16.3\" font-family=\"Arial\" font-weight=\"900\" font-size=\"11\" fill=\"#16A34A\" text-anchor=\"middle\">X</text><circle cx=\"18.5\" cy=\"18.5\" r=\"5\" fill=\"#1F3B73\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M18.5 15.7v5m0 0l-2-2m2 2l2-2\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "zoom": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\"/><path d=\"M15.5 15.5L21 21\" stroke=\"#1F3B73\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M10.5 7.5v6M7.5 10.5h6\" stroke=\"#2f9be6\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "rot": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M20 3.5v5h-5\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "del": "<path d=\"M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z\" fill=\"#e53935\"/><path d=\"M3.5 7h17M9 7V4.5h6V7\" stroke=\"#c62828\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>", "undo": "<path d=\"M9 7L4.5 11.5 9 16\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 11.5h9a5.5 5.5 0 0 1 0 11h-2\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "rowadd": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#16A34A\"/><path d=\"M18.5 15.2v4.6M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "rowdel": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#e53935\"/><path d=\"M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"};for(const k in I){const b=document.getElementById(k);if(!b)continue;b.textContent=b.textContent.replace('📋','').trim();b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')}})();</script><script>(function(){const bar=document.querySelector('main .bar'),top=document.querySelector('.mb-top'),home=bar&&bar.parentNode,next=bar&&bar.nextSibling;if(!bar||!top)return;
+<script>(function(){const I={"go": "<path d=\"M4 12a8 8 0 0 1 13.6-5.7L20 8.6M20 4v4.6h-4.6M20 12a8 8 0 0 1-13.6 5.7L4 15.4M4 20v-4.6h4.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "save": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#fff\"/><text x=\"12\" y=\"16.3\" font-family=\"Arial\" font-weight=\"900\" font-size=\"11\" fill=\"#16A34A\" text-anchor=\"middle\">X</text><circle cx=\"18.5\" cy=\"18.5\" r=\"5\" fill=\"#1F3B73\" stroke=\"#fff\" stroke-width=\"1.5\"/><path d=\"M18.5 15.7v5m0 0l-2-2m2 2l2-2\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "zoom": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\"/><path d=\"M15.5 15.5L21 21\" stroke=\"#1F3B73\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M10.5 7.5v6M7.5 10.5h6\" stroke=\"#2f9be6\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "rot": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M20 3.5v5h-5\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "del": "<path d=\"M5 7h14l-1.2 12.2A2 2 0 0 1 15.8 21H8.2a2 2 0 0 1-2-1.8z\" fill=\"#e53935\"/><path d=\"M3.5 7h17M9 7V4.5h6V7\" stroke=\"#c62828\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>", "undo": "<path d=\"M9 7L4.5 11.5 9 16\" fill=\"none\" stroke=\"#1F3B73\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M5 11.5h9a5.5 5.5 0 0 1 0 11h-2\" fill=\"none\" stroke=\"#2f9be6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "rowdel": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><rect x=\"3\" y=\"12\" width=\"12\" height=\"6\" rx=\"2\" fill=\"#cfdbea\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"4.5\" fill=\"#e53935\"/><path d=\"M16.2 17.5h4.6\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>"};for(const k in I){const b=document.getElementById(k);if(!b)continue;b.textContent=b.textContent.replace('📋','').trim();b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>')}})();</script><script>(function(){const bar=document.querySelector('main .bar'),top=document.querySelector('.mb-top'),home=bar&&bar.parentNode,next=bar&&bar.nextSibling;if(!bar||!top)return;
 for(const l of bar.querySelectorAll('label')){const t=l.firstChild;if(t&&t.nodeType===3&&t.textContent.trim()){const sp=document.createElement('span');sp.className='lt';sp.textContent=t.textContent;l.replaceChild(sp,t);l.title=sp.textContent}}
-const mq=matchMedia('(min-width:980px)'),put=()=>{if(mq.matches){top.classList.add('withbar');top.appendChild(bar)}else{top.classList.remove('withbar');home.insertBefore(bar,next)}};mq.addEventListener('change',put);put()})();</script><script>(function(){const sb=document.getElementById('send'),sv=document.getElementById('save');if(!sb)return;
+const mq=matchMedia('(min-width:1100px)'),put=()=>{if(mq.matches){top.classList.add('withbar');top.appendChild(bar)}else{top.classList.remove('withbar');home.insertBefore(bar,next)}};mq.addEventListener('change',put);put()})();</script><script>(function(){const sb=document.getElementById('send'),sv=document.getElementById('save');if(!sb)return;
 const sync=()=>{sb.disabled=sv.disabled};new MutationObserver(sync).observe(sv,{attributes:true,attributeFilter:['disabled']});sync();
 sb.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z" fill="#fff"/><path d="M21 3L10 13" stroke="#1f86cf" stroke-width="1.6"/></svg>');
 sb.onclick=async()=>{document.getElementById('sendbox')?.remove();sb.disabled=true;
-  try{const n=(document.getElementById('hint').value.trim()||__xl.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\s*\(\d+\)$/,'').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,' ');
+  try{const n=(__xl.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\s*\(\d+\)$/,'').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,' ');
     const f=new File([await __xl.workbook()],n+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     self.sendBox({file:f})}
   catch(e){console.error(e);alert('الملف ما اتجهزش. جرّب تاني.')}finally{sync()}}})();</script><script>(function(){const g=document.getElementById('grid');if(!g)return;let on=false;
@@ -958,11 +875,11 @@ const sync=()=>{pb.disabled=sv.disabled};new MutationObserver(sync).observe(sv,{
 pb.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="6" rx="1.5" fill="#cfdbea"/><rect x="2.5" y="8" width="19" height="9" rx="2.5" fill="#1F3B73"/><rect x="6" y="13" width="12" height="8" rx="1.5" fill="#fff" stroke="#1F3B73" stroke-width="1.5"/><path d="M8.5 16h7M8.5 18.5h5" stroke="#2f9be6" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="11" r="1" fill="#06B025"/></svg>');
 const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 pb.onclick=()=>{const X=self.__xl,list=X.pages.flatMap(p=>p.tables);if(!list.length)return;
-  const title=(document.getElementById('hint').value.trim()||X.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\.[^.]+$/,'');
+  const title=(X.pages.find(p=>p.tables.length)?.name||'جدول').replace(/\.[^.]+$/,'');
   const html=list.map(t=>{const w=X.width(t),hide=new Set,span={};for(const m of t.merges||[]){span[m[0]+','+m[1]]=m;for(let r=m[0];r<=m[2];r++)for(let c=m[1];c<=m[3];c++)if(r!==m[0]||c!==m[1])hide.add(r+','+c)}
     const tot=t.exact?t.pw.reduce((a,b)=>a+b,0):0,z=t.exact?Math.min(1.25,527/tot):1;return '<table dir="'+(t.rtl?'rtl':'ltr')+'"'+(t.exact?' class="paper" style="width:'+tot*z+'pt"':'')+'>'+(t.exact?'<colgroup>'+t.pw.map(x=>'<col style="width:'+x*z+'pt">').join('')+'</colgroup>':'')+t.rows.map((r,i)=>'<tr'+(t.exact&&r.h?' style="height:'+r.h*z+'pt"':'')+'>'+Array.from({length:w},(_,c)=>{if(hide.has(i+','+c))return'';const q=t.exact&&r.k?.[c];if(q){const m=span[i+','+c];return '<td'+(m?' rowspan="'+(m[2]-m[0]+1)+'" colspan="'+(m[3]-m[1]+1)+'"':'')+' class="'+(q.b?'b ':'')+(q.x?'x':'')+'" style="text-align:'+q.al+';font-size:'+q.sz*z+'pt">'+esc(X.cell(t,i,c))+'</td>'}const m=span[i+','+c],v=X.cell(t,i,c),num=/^-?[\d,.]+$/.test(v);
       return '<td'+(m?' rowspan="'+(m[2]-m[0]+1)+'" colspan="'+(m[3]-m[1]+1)+'" style="text-align:center"':'')+' class="'+(r.b?'b ':'')+(num?'n':'')+'"'+(r.fill?' bgcolor="'+esc(r.fill)+'"':'')+'>'+esc(v)+'</td>'}).join('')+'</tr>').join('')+'</table>'}).join('<div class="gap"></div>');
   const doc='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:16pt;margin:0 0 8mm;text-align:center}table{width:100%;border-collapse:collapse;font-size:11pt;page-break-inside:auto}tr{page-break-inside:avoid}td{border:1px solid #444;padding:4px 7px;vertical-align:middle}table.paper{table-layout:fixed;margin:0 auto;font-family:Arial,sans-serif}table.paper td{border:0;padding:0 3pt;line-height:1.1;white-space:pre-wrap}table.paper td.x{border:.6pt solid #666}td.b{font-weight:700}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.gap{height:10mm}</style></head><body>'+(list.every(t=>t.exact)?'':'<h1>'+esc(title)+'</h1>')+html+'</body></html>';
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
-  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script><script src="../send.js?v=1" defer></script><script src="../update.js?v=2" defer></script>
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=doc}})();</script><script src="../send.js?v=1" defer></script><script src="../update.js?v=3" defer></script>
 </body></html>

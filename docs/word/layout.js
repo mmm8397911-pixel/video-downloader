@@ -211,13 +211,23 @@ async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.len
     const g=new Map;runs.forEach((r,x)=>{const y=f(x);g.has(y)?g.get(y).push(r):g.set(y,[r])});
     return[...g.values()].map(R=>{let w=0,mi=0,mj=0;for(const r of R){const l=r.b-r.a;w+=l;mi+=r.i*l;mj+=(r.a+r.b)/2*l}mi/=w;mj/=w;let u=0,v=0;for(const r of R){const l=r.b-r.a,d=(r.a+r.b)/2-mj;u+=l*d*(r.i-mi);v+=l*d*d}
       const a=Math.min(...R.map(r=>r.a)),b=Math.max(...R.map(r=>r.b)),is=R.map(r=>r.i),m=v>b-a?u/v:0;return{a,b,i:mi,j:mj,m:Math.abs(m)<.06?m:0,th:Math.max(...is)-Math.min(...is)}}).filter(s=>s.th<Math.max(10,(s.b-s.a)*.05))};
-  const V0=strokes(W,H,(x,y)=>dk[y*W+x]|dk[y*W+x-1]|dk[y*W+x+1],hm*1.5),H0=strokes(H,W,(y,x)=>dk[y*W+x]|dk[(y-1)*W+x]|dk[(y+1)*W+x],hm*2.6);
+  // خط باهت جدًا: بيتجمّع السواد على 25 بكسل من طوله، والخط بيبقى أغمق من الناحيتين مع بعض. الحرف والضل لأ
+  const RV=new Uint8Array(W*H),RH=new Uint8Array(W*H);{const S=new Float32Array(W*H),R=12,T=3.2;
+    for(let x=0;x<W;x++){let s=0;for(let y=0;y<H;y++){s+=G[y*W+x];if(y>=2*R+1)s-=G[(y-2*R-1)*W+x];if(y>=2*R)S[(y-R)*W+x]=s/(2*R+1)}}
+    for(let y=R;y<H-R;y++)for(let x=7,o=y*W+7;x<W-7;x++,o++){const c=S[o];if(S[o-5]-c>T&&S[o+5]-c>T&&S[o-6]-c>T&&S[o+6]-c>T)RV[o]=1}
+    for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){s+=G[y*W+x];if(x>=2*R+1)s-=G[y*W+x-2*R-1];if(x>=2*R)S[y*W+x-R]=s/(2*R+1)}}
+    for(let y=7;y<H-7;y++)for(let x=R,o=y*W+R;x<W-R;x++,o++){const c=S[o];if(S[o-5*W]-c>T&&S[o+5*W]-c>T&&S[o-6*W]-c>T&&S[o+6*W]-c>T)RH[o]=1}
+    // أرقام تحت بعض (01، 01…) شكلها خط: اللي جوه الكلام مايتحسبش خط باهت
+    for(const l of L)for(const w of l.w||[]){const m=-2,x0=Math.max(0,Math.ceil(w.x0+m)),x1=Math.min(W,w.x1-m);for(let y=Math.max(0,Math.floor(l.b.y0-R));y<Math.min(H,l.b.y1+R);y++)for(let x=x0;x<x1;x++)RV[y*W+x]=0}}
+  const V0=strokes(W,H,(x,y)=>dk[y*W+x]|dk[y*W+x-1]|dk[y*W+x+1]|RV[y*W+x],hm*1.5),H0=strokes(H,W,(y,x)=>dk[y*W+x]|dk[(y-1)*W+x]|dk[(y+1)*W+x]|RH[y*W+x],hm*2.6);
   // مكان الخط وميله بالظبط من درجة السواد حواليه، والخط الحقيقي جنبيه فاضي (عكس حروف الكلام)
-  const tune=(S,g,d)=>S.filter(s=>{let n=0,sj=0,si=0,jj=0,ij=0,near=[0,0];const st=Math.max(1,(s.b-s.a)>>8);let N=0;for(let j=s.a;j<s.b;j+=st){const c=Math.round(s.i+s.m*(j-s.j));let w=0,m=0,lo=255,hi=0;for(let q=-3;q<=3;q++){const v=g(c+q,j);lo=Math.min(lo,v);hi=Math.max(hi,v)}for(let q=-3;q<=3;q++){const v=Math.max(0,(hi+lo)/2-g(c+q,j));w+=v;m+=v*(c+q)}
-      N++;for(const z of[0,1]){let on=0;for(let q=5;q<=8;q++)on|=d(c+(z?q:-q),j);near[z]+=on}if(w&&hi-lo>12){const i=m/w;n++;sj+=j;si+=i;jj+=j*j;ij+=i*j}}
+  const tune=(S,g,d)=>S.filter(s=>{let n=0,sj=0,si=0,jj=0,ij=0,near=[0,0];const st=Math.max(1,(s.b-s.a)>>8);let N=0;for(let j=s.a;j<s.b;j+=st){const c=Math.round(s.i+s.m*(j-s.j));let w=0,m=0,lo=255,hi=0;const P=[];for(let q=-3;q<=3;q++){let v=0;for(let z=-6;z<=6;z+=3)v+=g(c+q,Math.max(s.a,Math.min(s.b-1,j+z)));v/=5;P.push(v);lo=Math.min(lo,v);hi=Math.max(hi,v)}for(let q=-3;q<=3;q++){const v=Math.max(0,(hi+lo)/2-P[q+3]);w+=v;m+=v*(c+q)}
+      N++;for(const z of[0,1]){let on=0;for(let q=5;q<=8;q++)on|=d(c+(z?q:-q),j);near[z]+=on}if(w&&hi-lo>5){const i=m/w;n++;sj+=j;si+=i;jj+=j*j;ij+=i*j}}
     if(n<4)return false;const v=jj-sj*sj/n;s.m=v?(ij-si*sj/n)/v:0;s.i=si/n;s.j=sj/n;return Math.max(...near)<N*.42});
   const pix=(x,y)=>x<0||y<0||x>=W||y>=H?255:G[y*W+x],on=(x,y)=>x<0||y<0||x>=W||y>=H?0:dk[y*W+x];
   V0.splice(0,V0.length,...tune(V0,pix,on));H0.splice(0,H0.length,...tune(H0,(y,x)=>pix(x,y),(y,x)=>on(x,y)));
+  // الخطوط الباهتة اللي اتأكدت بتتحسب خطوط في باقي الشغل (دمج الخانات مثلًا)
+  for(const [S,M,v] of[[V0,RV,1],[H0,RH,0]])for(const s of S)for(let j=Math.max(0,s.a);j<s.b;j++){const c=Math.round(s.i+s.m*(j-s.j));for(let q=-2;q<=2;q++){const o=v?j*W+c+q:(c+q)*W+j;if(M[o])dk[o]=1}}
   const slope=(S,min)=>{const z=S.filter(s=>s.b-s.a>=min).sort((a,b)=>a.m-b.m),t=z.reduce((s,q)=>s+q.b-q.a,0);let a=0;for(const q of z)if((a+=q.b-q.a)>=t/2)return q.m;return 0};
   const sv=slope(V0,hm*4),sh=slope(H0,hm*8),FX=(x,y)=>x-sv*y,FY=(x,y)=>y-sh*x;
   // بعد عدل الميل: كل خط رأسي له X واحدة وكل خط أفقي له Y واحدة
@@ -237,6 +247,9 @@ async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.len
   const clean=s=>s.replace(/[\ue000\ue001\u2047]/g,'').replace(/\s+/g,' ').trim();let ord=0;
   const words=L.flatMap(l=>{const my=(l.b.y0+l.b.y1)/2,mx=(l.b.x0+l.b.x1)/2,y=FY(mx,my),h=l.b.y1-l.b.y0;const tex=/[$\\{}^]/.test((l.w||[]).map(w=>w.t).join(''));return(l.w||[]).filter(w=>(clean(w.t)||/\u2047/.test(w.t))&&!(tex&&/\ue000|[$\\{}^]/.test(w.t))).map(w=>({t:clean(w.t),bad:/\u2047/.test(w.t),un:/\ue000/.test(w.t),x0:FX(w.x0,my),x1:FX(w.x1,my),y,h,o:ord++,l}))});
   const md=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};
+  // برواز الجدول ساعات بيتقري «ـ.٠ـ ١»: علامات من غير كلام وواقعة على خط أفقي = خط مش كتابة
+  {const JK=/^[ـ._٠١|\\\-–—'"،,]+$/,ln=new Map;for(const w of words)ln.set(w.l,(ln.get(w.l)??true)&&JK.test(w.t));
+    for(let i=words.length-1;i>=0;i--){const w=words[i],near=ln.get(w.l)&&/[ـ_–—]/.test((w.l.w||[]).map(q=>q.t).join(''))?hm*.8:hm*.4;if(JK.test(w.t)&&HL.some(h=>Math.abs(h.p-w.y)<near&&h.a<w.x1&&h.b>w.x0))words.splice(i,1)}}
   // سطرين من المحرك فوق بعض على نفس الكلام: يفضل الأوثق
   for(let i=0;i<words.length;i++)for(let j=words.length-1;j>i;j--){const a=words[i],b=words[j];if(a.l===b.l||Math.abs(a.y-b.y)>Math.min(a.h,b.h)*.45)continue;const o=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);if(o<Math.min(a.x1-a.x0,b.x1-b.x0)*.6)continue;// كلمة لازق فيها كلمة تانية مقروءة لوحدها: يفضل الباقي منها بس
     const [L,S]=a.t.length>b.t.length?[a,b]:[b,a];if(S.t.length>3&&L.t.length>S.t.length&&(L.t.endsWith(S.t)||L.t.startsWith(S.t))&&L.x1-L.x0>(S.x1-S.x0)*1.25){L.t=L.t.endsWith(S.t)?L.t.slice(0,-S.t.length):L.t.slice(S.t.length);if((L.x0+L.x1)/2>(S.x0+S.x1)/2)L.x0=S.x1+1;else L.x1=S.x0-1;continue}
@@ -254,7 +267,10 @@ async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.len
   const ink=w=>{const y0=Math.max(1,w.l.b.y0|0),y1=Math.min(H-1,w.l.b.y1|0),x0=Math.max(1,(w.x0+sv*w.y)|0),x1=Math.min(W-1,(w.x1+sv*w.y)|0);let d=255;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(G[y*W+x]<d)d=G[y*W+x];const t=(d+245)/2;let a=0,e=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(G[y*W+x]<t){a++;if(G[y*W+x-1]>=t||G[y*W+x+1]>=t||G[(y-1)*W+x]>=t||G[(y+1)*W+x]>=t)e++}return e?a/e:1};
   for(const w of words)w.ink=ink(w)/Math.pow(Math.min(w.h,hm*1.6),.7);const cls=w=>/[\u0621-\u064a]/.test(w.t)?0:1,base=[0,1].map(c=>md(words.filter(w=>cls(w)===c&&w.t.length>1).map(w=>w.ink))||1);
   const bold=ws=>{const z=ws.filter(w=>w.t.length>1);return z.length>0&&z.reduce((s,w)=>s+w.ink/base[cls(w)]*(w.x1-w.x0),0)/z.reduce((s,w)=>s+w.x1-w.x0,0)>1.16};
-  const look=(ws,x0,x1,h)=>({b:bold(ws),sz:Math.max(6,Math.min(28,Math.round(h*k*1.1*2)/2)),f:'Arial',al:alignIn(Math.min(...ws.map(w=>w.x0)),Math.max(...ws.map(w=>w.x1)),x0,x1)});
+  // مقاس الخط زي الورقة: من ارتفاع الأرقام المطبوعة نفسها، مش من البرواز اللي المحرك بيرسمه حوالين السطر
+  let cal=1;{const z=[];for(const w of words){if(!/^[\d,.\/-]{4,}$/.test(w.t))continue;const x0=Math.round(w.x0),x1=Math.round(w.x1),r=[];let d=255;for(let Y=Math.round(w.y-w.h*.75);Y<=w.y+w.h*.75;Y++){const q=[];for(let X=x0;X<=x1;X++){const x=Math.round(X+sv*Y),v=pix(x,Math.round(Y+sh*x));q.push(v);d=Math.min(d,v)}r.push(q)}
+      if(d>150)continue;const n=r.map(q=>q.filter(v=>v<(d+245)/2).length),m=n.length>>1,top=Math.max(...n.slice(Math.floor(n.length*.25),Math.ceil(n.length*.75)))*.3;let a=m,b=m;while(a>0&&n[a-1]>=top)a--;while(b<n.length-1&&n[b+1]>=top)b++;if(a>0&&b<n.length-1&&b-a>5)z.push((b-a+1)*k/.716/(w.h*k*1.1))}if(z.length>=4)cal=Math.max(.65,Math.min(1.35,md(z)))}
+  const look=(ws,x0,x1,h)=>({b:bold(ws),sz:Math.max(6,Math.min(28,Math.round(h*k*1.1*cal*2)/2)),f:'Arial',al:alignIn(Math.min(...ws.map(w=>w.x0)),Math.max(...ws.map(w=>w.x1)),x0,x1)});
   // شرطة «-» لوحدها في نص الخانة: المحرك مابيقراهاش، فبتتعرف من الصورة
   const dash=(X0,Y0,X1,Y1)=>{let a=1e9,b=-1,c=1e9,d=-1,n=0;for(let Y=Math.ceil(Y0+hm*.3);Y<Y1-hm*.3;Y++)for(let X=Math.ceil(X0+hm*.4);X<X1-hm*.4;X++){const x=Math.round(X+sv*Y),y=Math.round(Y+sh*X);if(pix(x,y)<170){n++;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}}
     const w=b-a+1,h=d-c+1;return n>=5&&h<=hm*.25&&w>=h*1.4&&w>hm*.15&&w<hm*.9&&n>=w*h*.55&&Math.abs((a+b)/2-(X0+X1)/2)<(X1-X0)*.2};
@@ -269,12 +285,12 @@ async function scanSheet(o){const {L,WH:[W,H],img}=o,k=(o.pw||595.3)/W;if(!L.len
     const pk=[];for(const q of c){const l=pk.at(-1);if(l&&q.x-l.e<=4){l.e=q.x;l.z.push(q)}else pk.push({e:q.x,z:[q]})}
     g.fx=pk.map(q=>{const m=Math.max(...q.z.map(v=>v.s)),k=q.z.filter(v=>v.s>=m-.02);return k[k.length>>1].x}).filter(x=>!(near1(up,x)>.6||near1(dn,x)>.6)||g.v.some(v=>Math.abs(v.p-x)<t0*1.6));
     // مفيش خط عمود بيعدّي في وسط الكلام: حروف فوق بعض مش خط
-    const inn=words.filter(w=>w.y>g.a&&w.y<g.b),rows=linesOf(inn).length;g.fx=g.fx.filter(x=>linesOf(inn.filter(w=>w.x0<x-hm*.3&&w.x1>x+hm*.3)).length<=rows*.25).filter(x=>{const by=inn.filter(w=>x>w.x0-hm*.4&&x<w.x1+hm*.4);return!by.length||near1(f,x,Y=>!by.some(w=>Math.abs(Y-w.y)<w.h*.55+4))>=.55})}
+    const inn=words.filter(w=>w.y>g.a&&w.y<g.b),rows=linesOf(inn).length;g.fx=g.fx.filter(x=>linesOf(inn.filter(w=>w.x0<x-hm*.3&&w.x1>x+hm*.3)).length<=rows*.25);g.gap=x=>{const by=inn.filter(w=>x>w.x0-hm*.4&&x<w.x1+hm*.4);return by.length?near1(f,x,Y=>!by.some(w=>Math.abs(Y-w.y)<w.h*.55+4)):1};g.fx=g.fx.filter(x=>g.gap(x)>=.55)}
   for(const g of groups){// عمود خطه مش باين محتاج دليل: كلمة مقروءة بثقة، أو كلام في صفين على الأقل. الرموز المشوشة ماتعملش عمود
     const real=ws=>{const g=ws.filter(w=>/[\p{L}\p{N}]/u.test(w.t)&&!/[$\\{}^|_~]/.test(w.t));return g.some(w=>!w.un&&!w.bad&&w.t.length>1)||g.some(w=>g.some(v=>!(v.un&&w.un)&&Math.abs(v.y-w.y)>hm))};
     const soft=[],Hs=HL.filter(h=>h.p>g.a-hm*.7&&h.p<g.b+hm*.7);let xs=[];// خط متقطّع من السكانر: القطع اللي على نفس الامتداد بتتجمع وتتحسب خط واحد
     const vv=[];for(const v of g.v.sort((a,b)=>a.p-b.p)){const q=vv.at(-1),l=v.b-v.a;if(q&&v.p-q.p<t0*1.3){q.p=(q.p*q.l+v.p*l)/(q.l+l);q.l+=l}else vv.push({p:v.p,l})}
-    for(const v of vv)if(v.l>=(g.b-g.a)*.45&&near1(g.f,v.p)>=.35&&(!xs.length||v.p-xs.at(-1)>hm*.45))xs.push(v.p);
+    for(const v of vv)if(v.l>=(g.b-g.a)*.45&&near1(g.f,v.p)>=.35&&g.gap(v.p)>=.4&&(!xs.length||v.p-xs.at(-1)>hm*.45))xs.push(v.p);
     // خط برّه حدود الجدول (زي ضل السكانر) محتاج دليل: خطوط أفقية واصلة له، أو كلام في عموده هنا أو في جدول تاني
     const lo=xs[0],hi=xs.at(-1),body=(o,p,q)=>real(words.filter(w=>w.y>o.a&&w.y<o.b&&(w.x0+w.x1)/2>p&&(w.x0+w.x1)/2<q)),proof=x=>{const out=x<lo-hm*.45?-1:x>hi+hm*.45?1:0;if(!out||lo==null)return true;const p=out<0?x:hi,q=out<0?lo:x;return Hs.filter(h=>out<0?h.a<x+hm*.7:h.b>x-hm*.7).length>=2||body(g,p,q)||groups.some(o=>o!==g&&o.fx.some(z=>Math.abs(z-x)<hm*.6)&&body(o,p,q))};
     for(const x of g.fx)if(!xs.some(q=>Math.abs(q-x)<hm*.45)&&proof(x))xs.push(x);xs.sort((p,q)=>p-q);
@@ -352,7 +368,7 @@ const headWord=(s,row='')=>{let hit=false;const t=s.replace(/[\u0621-\u064a]{3,}
 // تنضيف الخانات من اللي حواليها: رقم لازق فيه كلام زيادة، صفر اتقرا «(» أو «٥»، وتاريخ ناقصه شرطة
 function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),un=(r,c)=>{if(!s.unsure.some(u=>u[0]===r&&u[1]===c))s.unsure.push([r,c])},money=/^-?\d{1,3}(,\d{3})*\.\d{2}$/,all=s.rows.flat().map(x=>String(x).trim()),ma=all.filter(x=>money.test(lat(x))),west=ma.length&&ma.filter(x=>money.test(x)).length>ma.length*.7;
   for(const t of s.tabs)for(let c=t.c0;c<=t.c1;c++){const n={};let z0=0,z=0;for(let r=t.r;r<t.r+t.n;r++){const x=lat(s.rows[r][c]).trim();if(/^\d{7,}$/.test(x)){n[x.length]=(n[x.length]||0)+1;z++;if(x[0]==='0')z0++}}const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0],len=top&&top[1]>=3?+top[0]:0;
-    const nv=[];for(let r=t.r+1;r<t.r+t.n;r++){const v=lat(s.rows[r][c]||'').trim();if(/^[\d.,]*\d[\d.,]*$/.test(v))nv.push(v)}const most=q=>nv.length>2&&nv.filter(v=>q.test(v)).length>nv.length*.6,isM=most(money),isS=most(/^\d{1,3}$/);
+    const nv=[];for(let r=t.r+1;r<t.r+t.n;r++){const v=lat(s.rows[r][c]||'').trim();if(/^[\d.,]*\d[\d.,]*$/.test(v))nv.push(v)}const most=q=>nv.length>2&&nv.filter(v=>q.test(v)).length>nv.length*.6,isM=most(money),isS=most(/^\d{1,3}$/),date=/^\d{1,2}\/\d{1,2}\/\d{4}$/,dc=[];for(let r=t.r+1;r<t.r+t.n;r++){const v=lat(s.rows[r][c]||'').trim();if(/\d{3}/.test(v))dc.push(date.test(v))}const isD=dc.length>2&&dc.filter(Boolean).length>dc.length*.6;
     for(let r=t.r;r<t.r+t.n;r++){let x=String(s.rows[r][c]||'').trim(),y=x;if(!x)continue;
       if(r===t.r){const[h,hit]=headWord(x,s.rows[r].filter((_,j)=>j!==c).map(v=>headWord(String(v||''))[0]).join(' '));if(hit){s.rows[r][c]=h;un(r,c)}continue}
       if(len&&/\d/.test(lat(x))&&!(/^\d+$/.test(lat(x))&&lat(x).length===len)){const tk=lat(x).split(/[\s\n]+/).filter(q=>/^\d+$/.test(q)&&q.length===len);if(tk.length===1)y=tk[0];else{const d=lat(x).replace(/\D/g,'');if(z0>z*.7&&lat(x).length-d.length<=2&&d.length===len-1&&d[0]!=='0'&&d.length<lat(x).length)y='0'+d;else if(d.length===len)y=d;un(r,c)}}
@@ -360,13 +376,19 @@ function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧�
       // مبلغ جواه مسافة، أو فاصلة مكان العلامة العشرية، أو حرف لازق فيه من الخط
       const m=lat(y).replace(/\s+/g,'').replace(/^[^\d-](?=\d)|(?<=\d)[^\d]$/g,'');if(!money.test(lat(y))&&/^-?[\d,،.]+$/.test(m)){const g=m.split(/[.,،]/),q=g.length>1&&/^-?\d{1,3}$/.test(g[0])&&/^\d{2}$/.test(g.at(-1))&&g.slice(1,-1).every(v=>/^\d{3}$/.test(v))?g.slice(0,-1).join(',')+'.'+g.at(-1):m;if(money.test(q))y=q}
       // عمود مبالغ: رقم شكله مش مبلغ بيتصلّح لو علامته العشرية واقعة، وفي كل الأحوال بيتعلّم. وعمود مسلسل: نقطة زيادة بتتشال
-      {const v=lat(y).replace(/\s+/g,'');if(isM&&/^[\d.,]*\d[\d.,]*$/.test(v)&&!money.test(v)){const q=v.replace(/^(\d{1,3}(?:,\d{3})*,\d{3})(\d{2})$/,'$1.$2');if(q!==v&&money.test(q))y=q;un(r,c)}else if(isS&&/^\d{1,3}[.,]$/.test(v))y=y.replace(/[.,]\s*$/,'')}
+      {const v=lat(y).replace(/\s+/g,'');if(isM&&/^[\d.,]*\d[\d.,]*$/.test(v)&&!money.test(v)){const q=v.replace(/^(\d{1,3}(?:,\d{3})*,\d{3})(\d{2})$/,'$1.$2');if(q!==v&&money.test(q))y=q;un(r,c)}else if(isM&&/\d/.test(v)&&!/\p{L}/u.test(v)&&!money.test(v))un(r,c);else if(isD&&/\d{3}/.test(v)&&!date.test(v)){const q=/^(\d{1,2})\/?(\d{2})\/?(20\d\d)$/.exec(v);if(q&&+q[1]<32&&+q[2]<13)y=q.slice(1).join('/');un(r,c)}else if(isS&&/^\d{1,3}[.,]$/.test(v))y=y.replace(/[.,]\s*$/,'')}
       if(y!==x){s.rows[r][c]=y;if(y!==x.replace(/\s+/g,''))un(r,c)}}}
   s.rows.forEach((l,r)=>l.forEach((x,c)=>{if(!x)return;const y=String(x).replace(/(^|[^\d٠-٩])((?:20|٢٠)[\d٠-٩]{2})([\d٠-٩]{2})\/([\d٠-٩]{1,2})(?![\d٠-٩\/])/g,'$1$2/$3/$4');if(y!==x){l[c]=y;un(r,c)}}));return s}
 // أرقام طويلة (تليفون، رقم قومي، حساب): اللي طوله غير باقي العمود، أو رقم قومي تاريخ ميلاده مستحيل، لازم يتراجع
 function oddNums(rows,tabs){const out=[],lat=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));for(const t of tabs)for(let c=t.c0;c<=t.c1;c++){const z=[];for(let r=t.r;r<t.r+t.n;r++){const x=lat(rows[r][c]??'').trim();if(/^\d{7,}$/.test(x))z.push([r,c,x])}
     if(z.length<3)continue;const n={};z.forEach(q=>n[q[2].length]=(n[q[2].length]||0)+1);const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(top[1]<z.length*.6)continue;
-    const nid=+top[0]===14&&z.filter(q=>/^[23]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2])).length>=z.length*.7;
-    for(const q of z)if(q[2].length!==+top[0]||nid&&!/^[23]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2]))out.push([q[0],q[1]])}return out}
-self.PdfLayout={oddNums,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
+    const nid=+top[0]===14&&z.filter(q=>/^(2[2-9]|3[0-4])\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2])).length>=z.length*.7;
+    for(const q of z)if(q[2].length!==+top[0]||nid&&!/^(2[2-9]|3[0-4])\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/.test(q[2]))out.push([q[0],q[1]])}return out}
+// مراجعة بالحساب: لو عمود × عمود = عمود في أغلب الصفوف، الصف اللي حسابه مش مظبوط فيه رقم اتقرا غلط. وكذلك الإجمالي ومجموع اللي فوقه
+function math(rows,tabs){const out=[],put=(r,c)=>{if(!out.some(q=>q[0]===r&&q[1]===c))out.push([r,c])},num=s=>{const x=String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s,]/g,'');return/^-?\d+(\.\d+)?$/.test(x)?+x:null};
+  for(const t of tabs){const R=[];for(let r=t.r+1;r<t.r+t.n;r++)R.push(r);const v=(r,c)=>num(rows[r][c]),tot=r=>rows[r].some(x=>/[اإأ]?لا?[اإأ]جمال|مجموع|total/i.test(String(x||'')));
+    for(let a=t.c0;a<=t.c1;a++)for(let b=a+1;b<=t.c1;b++)for(let c=t.c0;c<=t.c1;c++){if(c===a||c===b)continue;const z=R.filter(r=>!tot(r)&&v(r,a)&&v(r,b)&&v(r,c));if(z.length<4)continue;const bad=z.filter(r=>Math.abs(v(r,a)*v(r,b)-v(r,c))>Math.max(.06,v(r,c)*1e-5));if(bad.length&&bad.length<=z.length*.34)for(const r of bad)for(const q of[a,b,c])put(r,q)}
+    for(let c=t.c0;c<=t.c1;c++){let s=0,n=0;for(const r of R){const x=v(r,c);if(tot(r)){if(n>1&&x&&/\.\d\d$/.test(String(rows[r][c]))&&Math.abs(s-x)>.011)put(r,c);s=n=0}else if(x!=null){s+=x;n++}}}}
+  return out}
+self.PdfLayout={oddNums,math,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
 })();

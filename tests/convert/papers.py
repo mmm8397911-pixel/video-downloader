@@ -43,9 +43,14 @@ for k in range(4):
     S.append([['م', 'مصري', 'دولار', 'يورو', 'بيان', 'رقم الشيك']] + rows + [['', f'{sum(num(r[1]) for r in rows):,.2f}', '0.00', '0.00', 'الاجمالي', '']])
 D['stacked'] = (CSS % ('rtl', 'A4', 'Arial', '8pt', '.5pt solid #999') + '<style>table{table-layout:fixed}td:nth-child(1){width:5%%}td:nth-child(2){width:17%%}td:nth-child(3),td:nth-child(4){width:10%%}td:nth-child(6){width:14%%}</style>'.replace('%%', '%'), S, ['center', 'center', 'center', 'center', 'right', 'center'], '100%', None)
 
+# short statement: few tall rows, one word per header, notes in a few rows only, total row merged across two columns
+v = [random.randint(3000, 190000) + random.choice([0, .8, .5]) for _ in range(6)]
+R = [['م', 'جنية', 'بيان', 'ملاحظات']] + [[str(i + 1), f'{v[i]:,.2f}', x, 'شركة النور' if i in (2, 3) else ''] for i, x in enumerate(['مرتبات الموظفين لمكتب الادارة', 'أ/ سمير فؤاد', 'كسب عمل ومساهمة تكافلية شهر نوفمبر', 'التامينات الاجتماعية', 'رسوم تجديد الرخصة', 'التامينات الاجتماعية لمجلس الادارة'])] + [['', f'{sum(v):,.2f}', 'الاجمالي', None]]
+D['statement'] = (CSS % ('rtl', 'A4', 'Arial', '10pt', '.6pt solid #777') + '<style>td{padding:6pt 5pt!important;white-space:nowrap}</style><div style="display:flex;justify-content:space-between;margin:20pt 0 40pt"><span>شركة المثال</span><span>Sample Co</span></div><h3>بيان شيك</h3>', [R], ['center', 'center', 'right', 'right'], '72%', {(7, 2): 'colspan=2'})
+
 ans = {}
 for n, (h, ts, al, w, sp) in D.items():
-    open(n + '.html', 'w').write(h + '<br>'.join(table(t, al, w, sp, n in ('invoice', 'stacked')) for t in ts)); ans[n] = ts
+    open(n + '.html', 'w').write(h + '<br>'.join(table(t, al, w, sp, n in ('invoice', 'stacked', 'statement')) for t in ts)); ans[n] = ts
 json.dump(ans, open('answers.json', 'w'), ensure_ascii=False)
 subprocess.run(['node', '-e', "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();await Promise.all(%s.map(async n=>{const p=await b.newPage();await p.goto('file://'+process.cwd()+'/'+n+'.html');await p.pdf({path:n+'_digital.pdf',preferCSSPageSize:true})}));await b.close()})()" % json.dumps(list(D))], check=True)
 
@@ -80,3 +85,12 @@ for k, n in enumerate(D):
     im = tilt(Image.fromarray(o.astype('uint8')), .012).resize((int(w * .74), int(h * .74)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.4)).resize((w, h), Image.BICUBIC)
     a = np.minimum(254, 28 + np.array(im).astype(float) * .89) + np.random.normal(0, 1.6, (h, w)); a[:, :26] -= 12
     save(Image.fromarray(a.clip(0, 255).astype('uint8')), 'fade', 76)
+    # patchy: hair-thin grey ruling that the scanner caught well only here and there
+    a = np.array(src).astype(float); o = a.copy()
+    for m0, ax in ((V, 0), (H, 1)):
+        L = h if ax == 0 else w; g = np.interp(np.arange(L), np.arange(0, L + 60, 60), [random.choice([16, 20, 24, 30, 30, 110]) for _ in range(0, L + 60, 60)]); f = g[:, None].repeat(w, 1) if ax == 0 else g[None, :].repeat(h, 0)
+        o[m0] = np.maximum(a[m0], 255 - f[m0])
+    for m0, ax in ((V, 0), (H, 1)):  # and only one pixel thick
+        s = np.roll(m0, 1, 1 - ax if ax else 1) if ax == 0 else np.roll(m0, 1, 0); o[m0 & s] = 255
+    im = tilt(Image.fromarray(o.astype('uint8')), .010).filter(ImageFilter.GaussianBlur(.45)); a = 30 + np.array(im).astype(float) * .88 + np.random.normal(0, 1.2, (h, w)); a[:, :20] -= 8
+    save(Image.fromarray(a.clip(0, 255).astype('uint8')), 'patchy', 80)
