@@ -352,12 +352,16 @@ const headWord=(s,row='')=>{let hit=false;const t=s.replace(/[\u0621-\u064a]{3,}
 // تنضيف الخانات من اللي حواليها: رقم لازق فيه كلام زيادة، صفر اتقرا «(» أو «٥»، وتاريخ ناقصه شرطة
 function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),un=(r,c)=>{if(!s.unsure.some(u=>u[0]===r&&u[1]===c))s.unsure.push([r,c])},money=/^-?\d{1,3}(,\d{3})*\.\d{2}$/,all=s.rows.flat().map(x=>String(x).trim()),ma=all.filter(x=>money.test(lat(x))),west=ma.length&&ma.filter(x=>money.test(x)).length>ma.length*.7;
   for(const t of s.tabs)for(let c=t.c0;c<=t.c1;c++){const n={};let z0=0,z=0;for(let r=t.r;r<t.r+t.n;r++){const x=lat(s.rows[r][c]).trim();if(/^\d{7,}$/.test(x)){n[x.length]=(n[x.length]||0)+1;z++;if(x[0]==='0')z0++}}const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0],len=top&&top[1]>=3?+top[0]:0;
+    const nv=[];for(let r=t.r+1;r<t.r+t.n;r++){const v=lat(s.rows[r][c]||'').trim();if(/^[\d.,]*\d[\d.,]*$/.test(v))nv.push(v)}const most=q=>nv.length>2&&nv.filter(v=>q.test(v)).length>nv.length*.6,isM=most(money),isS=most(/^\d{1,3}$/);
     for(let r=t.r;r<t.r+t.n;r++){let x=String(s.rows[r][c]||'').trim(),y=x;if(!x)continue;
       if(r===t.r){const[h,hit]=headWord(x,s.rows[r].filter((_,j)=>j!==c).map(v=>headWord(String(v||''))[0]).join(' '));if(hit){s.rows[r][c]=h;un(r,c)}continue}
       if(len&&/\d/.test(lat(x))&&!(/^\d+$/.test(lat(x))&&lat(x).length===len)){const tk=lat(x).split(/[\s\n]+/).filter(q=>/^\d+$/.test(q)&&q.length===len);if(tk.length===1)y=tk[0];else{const d=lat(x).replace(/\D/g,'');if(z0>z*.7&&lat(x).length-d.length<=2&&d.length===len-1&&d[0]!=='0'&&d.length<lat(x).length)y='0'+d;else if(d.length===len)y=d;un(r,c)}}
       if(west&&/^[٥.,،]+$/.test(y)&&/[.،]/.test(y))y=y.replace(/٥/g,'0').replace('،','.');
-      const m=lat(y).replace(/\s+/g,'');if(/،/.test(m)&&/^[\d,،.]+$/.test(m)){const q=m.replace(/،(?=\d{2}$)/,'.').replace(/،/g,',');if(money.test(q))y=q}
-      if(y!==x){s.rows[r][c]=y;un(r,c)}}}
+      // مبلغ جواه مسافة، أو فاصلة مكان العلامة العشرية، أو حرف لازق فيه من الخط
+      const m=lat(y).replace(/\s+/g,'').replace(/^[^\d-](?=\d)|(?<=\d)[^\d]$/g,'');if(!money.test(lat(y))&&/^-?[\d,،.]+$/.test(m)){const q=m.replace(/[،,](?=\d{2}$)/,'.').replace(/،/g,',');if(money.test(q))y=q}
+      // عمود مبالغ: رقم شكله مش مبلغ بيتصلّح لو علامته العشرية واقعة، وفي كل الأحوال بيتعلّم. وعمود مسلسل: نقطة زيادة بتتشال
+      {const v=lat(y).replace(/\s+/g,'');if(isM&&/^[\d.,]*\d[\d.,]*$/.test(v)&&!money.test(v)){const q=v.replace(/^(\d{1,3}(?:,\d{3})*,\d{3})(\d{2})$/,'$1.$2');if(q!==v&&money.test(q))y=q;un(r,c)}else if(isS&&/^\d{1,3}[.,]$/.test(v))y=y.replace(/[.,]\s*$/,'')}
+      if(y!==x){s.rows[r][c]=y;if(y!==x.replace(/\s+/g,''))un(r,c)}}}
   s.rows.forEach((l,r)=>l.forEach((x,c)=>{if(!x)return;const y=String(x).replace(/(^|[^\d٠-٩])((?:20|٢٠)[\d٠-٩]{2})([\d٠-٩]{2})\/([\d٠-٩]{1,2})(?![\d٠-٩\/])/g,'$1$2/$3/$4');if(y!==x){l[c]=y;un(r,c)}}));return s}
 // أرقام طويلة (تليفون، رقم قومي، حساب): اللي طوله غير باقي العمود، أو رقم قومي تاريخ ميلاده مستحيل، لازم يتراجع
 function oddNums(rows,tabs){const out=[],lat=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));for(const t of tabs)for(let c=t.c0;c<=t.c1;c++){const z=[];for(let r=t.r;r<t.r+t.n;r++){const x=lat(rows[r][c]??'').trim();if(/^\d{7,}$/.test(x))z.push([r,c,x])}
