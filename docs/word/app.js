@@ -40,7 +40,9 @@ async function add(files){
         if(d.numPages>MAX)say(`الملف فيه ${d.numPages} صفحة، واتحمّل منه أول ${MAX}.`);
       }else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'')){
         const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=canvas(b.width*k,b.height*k);
-        x.drawImage(b,0,0,c.width,c.height);S.pages.push({id:Math.random().toString(36).slice(2),name:f.name||'صورة',img:c.toDataURL('image/jpeg',.92)});warm();
+        x.drawImage(b,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.92),again=S.pages.some(p=>p.img===img);
+        if(again){say('الصورة دي متضافة فعلًا. عشان تضيف صورة تانية، انسخها الأول وبعدين الصق.');continue}
+        S.pages.push({id:Math.random().toString(36).slice(2),name:/^(ملصوق|image)\.\w+$/.test(f.name||'image.png')?`صورة ${S.shot=(S.pages.length?S.shot||0:0)+1}`:f.name,img});warm();
       }else say(`"${f.name}" مش PDF ولا صورة.`,1);
     }catch(e){console.error(e);say(`تعذّر فتح "${f.name||'الملف'}". استخدم PDF من غير كلمة سر، أو صورة JPG أو PNG.`,1)}
   }
@@ -146,8 +148,8 @@ const ser=e=>{let s='';for(const n of e.childNodes)s+=n.nodeName==='MARK'?(n.tex
 function draw(){
   const has=S.pages.length>0;$('start').classList.toggle('mini',has);$('files').hidden=!has;$('acts').hidden=!has;
   const fl=$('flist');fl.textContent='';
-  const seen=new Map;for(const p of S.pages){const k=p.pdf?p.name:p.id;if(!seen.has(k))seen.set(k,{name:p.name,n:0,pdf:!!p.pdf});seen.get(k).n++}
-  for(const [k,f] of seen)fl.append(el('span',{className:'chip'},el('span',{className:'ms',textContent:f.pdf?'picture_as_pdf':'image'}),f.name+(f.n>1?` (${f.n} صفحة)`:''),el('button',{className:'x',type:'button',title:'شيل',textContent:'×',onclick(){if(S.busy)return;S.pages=S.pages.filter(p=>(p.pdf?p.name:p.id)!==k);S.doc=null;ready=null;draw()}})));
+  const seen=new Map;for(const p of S.pages){const k=p.pdf?p.name:p.id;if(!seen.has(k))seen.set(k,{name:p.name,n:0,pdf:!!p.pdf,img:p.img});seen.get(k).n++}
+  for(const [k,f] of seen)fl.append(el('span',{className:'chip'+(f.img?' pic':'')},f.img?el('img',{src:f.img,alt:''}):el('span',{className:'ms',textContent:'picture_as_pdf'}),f.name+(f.n>1?` (${f.n} صفحة)`:''),el('button',{className:'x',type:'button',title:'شيل',textContent:'×',onclick(){if(S.busy)return;S.pages=S.pages.filter(p=>(p.pdf?p.name:p.id)!==k);S.doc=null;ready=null;draw()}})));
   const d=$('doc');d.textContent='';d.hidden=!S.doc;$('bar').hidden=!S.doc;
   if(S.doc){const G=geo(),paper=()=>{const e=el('div',{className:'paper'+(G.x?' px':'')});if(G.x){e.style.padding=G.m/G.pw*100+'%';if(G.pw>G.ph)e.style.minHeight='0'};return e},cq=v=>`calc(${(v/G.iw*100).toFixed(3)}cqw)`;let pg=paper(),box=G.x?el('div',{className:'pin'}):pg;if(box!==pg)pg.append(box);d.append(pg);
     for(const b of S.doc){if(b.t==='br'){pg=paper();box=G.x?el('div',{className:'pin'}):pg;if(box!==pg)pg.append(box);d.append(pg);continue}
