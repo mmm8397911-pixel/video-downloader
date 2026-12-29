@@ -116,3 +116,5 @@
 :is(html,#_#_#_#_#_) body.ed .btn:disabled{opacity:1!important;background:#fff!important;color:#8491a8!important}
 :is(html,#_#_#_#_#_) body.ed .rules{margin-top:18px!important}
 :is(html,#_#_#_#_#_) body.ed .rules>div{height:38px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px}}
+/* شريط الحفظ والإرسال: بيظهر بعد فتح الملف بس */
+:is(html,#_#_#_#_#_) body.ed #bar[hidden]{display:none!important}
