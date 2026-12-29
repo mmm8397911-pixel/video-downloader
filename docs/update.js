@@ -13,22 +13,23 @@ function fresh(tell){var n=0,all=PAGES.length,seen={},get=function(u){return fet
   return Promise.race([Promise.all(PAGES.map(function(p){var base=p?root+p:new URL(page,location.href).href;return get(base).then(function(r){return r.text()}).then(function(h){
       var u=[];h.replace(/(?:src|href)="([^"#]+\.(?:js|css)(?:\?v=\d+)?)"/g,function(_,a){a=new URL(a,base).href;if(a.indexOf(root)===0&&!/\/lib\//.test(a)&&!seen[a]){seen[a]=1;u.push(a)}});all+=u.length;tick();
       return Promise.all(u.map(function(a){return get(a).then(function(r){return r.blob()}).catch(function(){}).then(tick)}))}).catch(tick)})),new Promise(function(r){setTimeout(r,15000)})])}
-function win(sp){if(!document.getElementById('mbUpCss')){var s=document.createElement('style');s.id='mbUpCss';s.textContent=CSS;document.head.append(s)}
+// الدايرة: أحمر لما يكون فيه تحديث، وأخضر الموبايل النشط لما يخلص
+function win(sp,col){if(!document.getElementById('mbUpCss')){var s=document.createElement('style');s.id='mbUpCss';s.textContent=CSS;document.head.append(s)}
   box=document.createElement('div');box.id='mbUp';box.setAttribute('role','status');
-  box.innerHTML='<div class="hd"><img alt=""><span>تحديث برامج مبروك</span><button type="button" class="x" aria-label="قفل">×</button></div><div class="bd"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#16A34A"/><g class="sp" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+sp+'"/></g></svg><div class="tx"><span class="tt"></span><small></small></div></div>';
+  box.innerHTML='<div class="hd"><img alt=""><span>تحديث برامج مبروك</span><button type="button" class="x" aria-label="قفل">×</button></div><div class="bd"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="'+col+'"/><g class="sp" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+sp+'"/></g></svg><div class="tx"><span class="tt"></span><small></small></div></div>';
   box.querySelector('img').src=icon;document.body.append(box);place();return function(c){return box&&box.querySelector(c)}}
 function shut(){if(box){box.remove();box=null}}
-function show(){var q=win('M15 24a11.5 11.5 0 0 1 20-6l3 3.4M38 14v7.6h-7.6M37 28a11.5 11.5 0 0 1-20 6l-3-3.4M14 38v-7.6h7.6'),d=new Date(srv),day=d.toDateString()===new Date().toDateString()?'النهارده':d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}),sm=q('small'),tt=q('.tt'),
+function show(){var q=win('M15 24a11.5 11.5 0 0 1 20-6l3 3.4M38 14v7.6h-7.6M37 28a11.5 11.5 0 0 1-20 6l-3-3.4M14 38v-7.6h7.6','#E53935'),d=new Date(srv),day=d.toDateString()===new Date().toDateString()?'النهارده':d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}),sm=q('small'),tt=q('.tt'),
     p=document.createElement('div'),w=document.createElement('div');p.className='pg';p.hidden=true;p.innerHTML='<i></i>';w.className='rw';w.innerHTML='<button type="button" class="go">حدّث دلوقتي</button><button type="button" class="no">بعدين</button>';box.append(p,w);
-  tt.textContent='فيه تحديث جديد';
+  tt.textContent='إصدار جديد وارد من محمد مبروك';
   sm.textContent='نزل '+day+' الساعة '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
   q('.go').onclick=function(){var top=0;box.classList.add('wt');w.hidden=true;q('.x').hidden=true;p.hidden=false;tt.textContent='بينزّل التحديث…';
-    fresh(function(n,all){var v=Math.max(top,Math.round(n/all*100));top=v;p.firstChild.style.width=v+'%';sm.textContent=v+'%'}).then(function(){tt.textContent='بيفتح النسخة الجديدة…';try{sessionStorage.setItem(KEY,srv)}catch(e){}
+    var cr=q('circle');fresh(function(n,all){var v=Math.max(top,Math.round(n/all*100));top=v;p.firstChild.style.width=v+'%';sm.textContent=v+'%'}).then(function(){tt.textContent='بيفتح النسخة الجديدة…';cr.setAttribute('fill','#34C759');try{sessionStorage.setItem(KEY,srv)}catch(e){}
       setTimeout(function(){location.reload()},350);setTimeout(function(){shut()},6000)})};
   q('.x').onclick=q('.no').onclick=function(){shut();later=Date.now()+36e5}}
 // بعد التحديث: تأكيد صغير، بس لو الصفحة المفتوحة بقت فعلًا النسخة الجديدة
 function done(){var t=0;try{t=+sessionStorage.getItem(KEY);sessionStorage.removeItem(KEY)}catch(e){}if(!t||mine<t-5000)return;
-  var q=win('M15 27l8 8 15-17');q('.tt').textContent='تم التحديث';q('small').textContent='إنت دلوقتي على آخر نسخة.';q('.x').onclick=shut;var me=box;setTimeout(function(){if(box===me)shut()},5000)}
+  var q=win('M15 27l8 8 15-17','#34C759');q('.tt').textContent='تم التحديث';q('small').textContent='إنت دلوقتي على آخر نسخة.';q('.x').onclick=shut;var me=box;setTimeout(function(){if(box===me)shut()},5000)}
 // فوق، تحت شريط الصفحات على طول عشان مايغطيش الأزرار
 function place(){if(!box)return;var h=document.querySelector('.mbar,.mb-top'),b=h?h.getBoundingClientRect().bottom:0;box.style.top=Math.max(0,Math.min(b,innerHeight-140))+10+'px'}
 addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
