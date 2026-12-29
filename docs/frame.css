@@ -87,3 +87,24 @@
 :is(html,#_#_#_#_#_) body.hm #wdGo{width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:0!important;border-width:3px!important}
 :is(html,#_#_#_#_#_) body.hm #wdGo svg{width:20px!important;height:20px!important}
 :is(html,#_#_#_#_#_) body.hm .upd .go{height:38px!important;box-sizing:border-box!important;padding-block:0!important;display:inline-flex!important;align-items:center!important}}
+/* صفحة PDF: نفس الارتفاع والإطار */
+@media(min-width:761px){
+:is(html,#_#_#_#_#_) body.pf :is(.btn,.share-app,.tile){height:38px!important;min-height:0!important;box-sizing:border-box!important;padding:0 16px!important;margin-block:0!important;border:2px solid #fff!important;outline:3px solid #fff!important;outline-offset:0!important;border-radius:10px!important;font-size:14px!important;line-height:1.2!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;box-shadow:0 3px 9px 3px rgba(31,59,115,.24)!important}
+:is(html,#_#_#_#_#_) body.pf :is(.btn,.share-app,.tile)[hidden]{display:none!important}
+:is(html,#_#_#_#_#_) body.pf :is(.share-app,.tile,#clearBtn){width:100%!important}
+:is(html,#_#_#_#_#_) body.pf :is(.btn,.share-app,.tile):focus-visible{outline-color:#2f7fc4!important}
+:is(html,#_#_#_#_#_) body.pf .btn .ms{font-size:20px!important;line-height:1!important}
+:is(html,#_#_#_#_#_) body.pf .btn.act span{display:inline-flex!important}
+:is(html,#_#_#_#_#_) body.pf .btn:disabled{opacity:1!important;background:#fff!important;color:#8491a8!important}
+:is(html,#_#_#_#_#_) body.pf .tile{background:#fff!important}
+:is(html,#_#_#_#_#_) body.pf .tile b{font-size:14px!important;line-height:1.2!important;margin:0!important}
+:is(html,#_#_#_#_#_) body.pf .tile small{display:none!important}
+:is(html,#_#_#_#_#_) body.pf .tile .ti{width:26px!important;height:26px!important;margin:0!important;border-radius:7px!important;font-size:18px!important;flex:none!important}
+:is(html,#_#_#_#_#_) body.pf .tile .ti .ms{font-size:18px!important}
+:is(html,#_#_#_#_#_) body.pf .share-app{margin-block:14px!important}
+:is(html,#_#_#_#_#_) body.pf .wa-tile{margin-block:14px!important}
+:is(html,#_#_#_#_#_) body.pf .seg button{height:38px!important;min-height:0!important;box-sizing:border-box!important;padding:0 6px!important;font-size:13.5px!important;line-height:1.1!important;white-space:nowrap}
+:is(html,#_#_#_#_#_) body.pf .seg[data-k=size] button{font-size:12.5px!important;padding:0 2px!important}
+:is(html,#_#_#_#_#_) body.pf .seg[data-k=size] button .ms{display:none!important}
+:is(html,#_#_#_#_#_) body.pf :is(.btn.act,#eAuto,#eRect,#eFull,#eRot,#eNext,#eDone){margin-inline:5px!important}
+:is(html,#_#_#_#_#_) body.pf a[href*="../edit"]:not(.tb){height:38px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;align-items:center!important}}
