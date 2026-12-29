@@ -63,22 +63,24 @@ async function second(s,tell){
   const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),money=/^-?\d{1,3}(,\d{3})*\.\d{2}$/,fx=s.flat.getContext('2d'),key=q=>q[0]+','+q[1],odd=new Set(s.unsure.map(key)),todo=[];
   const ink=b=>{const w=Math.floor(b[2]-b[0]),h=Math.floor(b[3]-b[1]);if(w<6||h<6)return false;const m=s.hm*.12,d=fx.getImageData(b[0]|0,b[1]|0,w,h).data;let n=0,y0=h,y1=0;for(let y=Math.ceil(m);y<h-m;y++)for(let x=Math.ceil(m);x<w-m;x++)if(d[(y*w+x)*4+1]<140){n++;y0=Math.min(y0,y);y1=Math.max(y1,y)}return n>=8&&y1-y0>s.hm*.3};
   for(const a in s.box){const[r,c]=a.split(',').map(Number),x=lat(s.rows[r][c]||'').trim();const hd=s.tabs.some(t=>t.r===r)&&/\p{L}{3}/u.test(x)&&!self.PdfLayout.known(x);if(hd){todo.push({r,c,x,b:s.box[a],hd});continue}if(!x?ink(s.box[a]):odd.has(a)&&/\d/.test(x)&&!/\p{L}{2}/u.test(x))todo.push({r,c,x,b:s.box[a],z:/^\d{9,}$/.test(x)?2.2:1.5})}
-  todo.sort((a,b)=>(a.z||1.5)-(b.z||1.5));// تليفون أو رقم قومي أو حساب بيتكبّر أكتر، عشان القراية التانية ماتكررش نفس الغلطة
+  // تليفون أو رقم قومي أو حساب: بيتقرا بشكلين (تكبير أكتر، وتنعيم)، والتعليم مابيتشالش غير لو كل القرايات متفقة
+  todo.sort((a,b)=>(a.z||1.5)-(b.z||1.5));for(const q of todo.filter(q=>q.z>2))todo.push(q.twin={r:q.r,c:q.c,b:q.b,z:1.5,soft:1});
   if(!todo.length){for(const q of self.PdfLayout.math(s.rows,s.tabs))s.unsure.push(q);return s}tell?.('بيتأكد من الأرقام…');const pad=26,N=26;
-  for(let i=0;i<todo.length&&i<N*5;i+=N){if(stopper?.signal.aborted)throw{code:'cancelled'};const part=todo.slice(i,i+N);let y=pad;for(const q of part){q.y=y;q.z||=1.5;q.h=(q.b[3]-q.b[1])*q.z;y+=q.h+pad}
-    const[c,x]=canvas(Math.max(700,...part.map(q=>(q.b[2]-q.b[0])*q.z+2*pad)),y);x.imageSmoothingQuality='high';for(const q of part)x.drawImage(s.flat,q.b[0],q.b[1],q.b[2]-q.b[0],q.b[3]-q.b[1],pad,q.y,(q.b[2]-q.b[0])*q.z,q.h);
+  for(let i=0;i<todo.length&&i<N*7;i+=N){if(stopper?.signal.aborted)throw{code:'cancelled'};const part=todo.slice(i,i+N);let y=pad;for(const q of part){q.y=y;q.z||=1.5;q.h=(q.b[3]-q.b[1])*q.z;y+=q.h+pad}
+    const[c,x]=canvas(Math.max(700,...part.map(q=>(q.b[2]-q.b[0])*q.z+2*pad)),y);x.imageSmoothingQuality='high';for(const q of part){x.filter=q.soft?'blur(1.2px)':'none';x.drawImage(s.flat,q.b[0],q.b[1],q.b[2]-q.b[0],q.b[3]-q.b[1],pad,q.y,(q.b[2]-q.b[0])*q.z,q.h)}
     self.__ocrL=null;await localOCR.read(c.toDataURL('image/png'),()=>{},stopper?.signal);const[,h2]=self.__ocrWH||[c.width,c.height],k=c.height/h2;
     for(const l of self.__ocrL||[]){const m=(l.b.y0+l.b.y1)/2*k,q=part.find(q=>m>q.y-pad/2&&m<q.y+q.h+pad/2);if(q)(q.l||=[]).push(l)}}
   const col=(q,f)=>{const t=s.tabs.find(t=>q.r>=t.r&&q.r<t.r+t.n);if(!t)return[];const o=[];for(let r=t.r+1;r<t.r+t.n;r++)if(r!==q.r){const v=f(lat(s.rows[r][q.c]||'').trim());if(v!=null)o.push(v)}return o},drop=q=>{s.unsure=s.unsure.filter(u=>u[0]!==q.r||u[1]!==q.c)},mark=q=>{drop(q);s.unsure.push([q.r,q.c])};
   // في ورقة أرقامها إنجليزي، «٥.٥٥» هي صفر شكله خمسة عربي
   const ns=s.rows.flat().map(x=>String(x||'')).filter(x=>money.test(lat(x).trim())),west=ns.filter(x=>/\d/.test(x)).length>ns.length*.7,zero=t=>west&&/^[٥0\s.,،]+$/.test(t)&&/[.,،]/.test(t)?'0.00':t;
-  for(const q of todo){const raw=zero((q.l||[]).flatMap(l=>l.w).map(w=>w.t).join(' ')),sure=!/[\u2047\ue000]/.test(raw),t=lat(raw.replace(/[\u2047\ue000\ue001]/g,'')).trim(),B=t.replace(/\s/g,'');
+  const digits=q=>lat((q.l||[]).flatMap(l=>l.w).map(w=>w.t).join('')).replace(/[\s\u2047\ue000\ue001]/g,'');
+  for(const q of todo){if(q.soft)continue;const raw=zero((q.l||[]).flatMap(l=>l.w).map(w=>w.t).join(' ')),sure=!/[\u2047\ue000]/.test(raw),t=lat(raw.replace(/[\u2047\ue000\ue001]/g,'')).trim(),B=t.replace(/\s/g,'');
     // راس عمود: القراية التانية بتتقبل لو كلها كلمات معروفة
     if(q.hd){const h=raw.replace(/[\u2047\ue000\ue001]/g,'').trim();if(h&&self.PdfLayout.known(h)){s.rows[q.r][q.c]=h;drop(q)}continue}
     if(!q.x){if(!B)continue;const nums=col(q,v=>v?/^[\d.,]+$/.test(v):null),num=nums.length>1&&nums.filter(Boolean).length>=nums.length*.8;if(num?!/^\d[\d.,]*$/.test(B):!sure||B.length<2)continue;s.rows[q.r][q.c]=num?B:t;s.look[q.r][q.c]||={...(s.look[q.r].find(k=>k)||{sz:9,b:false}),al:num?'center':'right'};
       const p=+lat(s.rows[q.r-1]?.[q.c]||''),n=+lat(s.rows[q.r+1]?.[q.c]||'');if(num&&/^\d{1,3}$/.test(B)&&(p&&+B===p+1||n&&+B===n-1))drop(q);else mark(q);continue}
     if(!/^[\d.,]+$/.test(B))continue;const A=q.x.replace(/\s/g,''),len=col(q,v=>/^\d{7,}$/.test(v)?v.length:null),top=len.sort((a,b)=>len.filter(v=>v===b).length-len.filter(v=>v===a).length)[0];
-    if(A===B)drop(q);else if(/^\d+$/.test(B)&&top?B.length===top&&(A.length!==top||q.z>2):money.test(B)&&!money.test(A)){s.rows[q.r][q.c]=B;mark(q)}else mark(q)}
+    if(q.twin&&digits(q.twin)!==B){mark(q);continue}if(A===B)drop(q);else if(/^\d+$/.test(B)&&top?B.length===top&&(A.length!==top||q.z>2):money.test(B)&&!money.test(A)){s.rows[q.r][q.c]=B;mark(q)}else mark(q)}
   // المسلسل: خانات فيها حبر وماتقرتش، وعددها بالظبط بيكمّل بين رقمين معروفين
   for(const t of s.tabs)for(const c of[t.c0,t.c1]){const v=[];for(let r=t.r+1;r<t.r+t.n;r++){const x=lat(s.rows[r][c]||'').trim();v.push({r,n:/^\d{1,3}$/.test(x)?+x:null,x,ink:!!x||todo.some(q=>q.r===r&&q.c===c)})}const z=v.filter(q=>q.ink),kn=z.filter(q=>q.n!=null);if(kn.length<2||kn.some((q,i)=>i&&q.n<=kn[i-1].n))continue;
     const west=/\d/.test(s.rows[kn[0].r][c]),fill=(a,n)=>a.forEach((q,i)=>{if(q.n!=null)return;const k=s.look[kn[0].r][c];s.rows[q.r][c]=west?String(n+i):String(n+i).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);s.look[q.r][c]=k;drop({r:q.r,c})});

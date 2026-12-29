@@ -26,3 +26,15 @@
 :is(html,#_#_#_#_#_) body.xl .upl .rw,:is(html,#_#_#_#_#_) body.wd :is(.pickrow,.bar,.acts,.files){gap:16px!important}
 @media(max-width:699px){:is(html,#_#_#_#_#_) body.xl .head button{white-space:nowrap!important;gap:4px!important;font-size:14px!important}:is(html,#_#_#_#_#_) body.xl #src:has(.upl){height:auto!important;max-height:none!important;overflow:visible!important}:is(html,#_#_#_#_#_) body.xl .upl{min-height:0!important;margin:12px auto!important}}
 :is(html,#_#_#_#_#_) body .tbar .tb:focus-visible{outline-color:#2f7fc4!important}
+/* حجم زراير البرامج: مدمج زي شريط أدوات برنامج */
+@media(min-width:761px){
+:is(html,#_#_#_#_#_) body .tbar{gap:16px!important;grid-template-columns:repeat(4,150px)!important;justify-content:start!important;width:auto!important}
+:is(html,#_#_#_#_#_) body .tbar .tb{width:150px!important;min-width:0!important;height:38px!important;min-height:0!important;box-sizing:border-box!important;padding:0 4px!important;gap:6px!important;font-size:13.5px!important;border-width:2px!important;border-radius:10px!important;box-shadow:0 0 0 3px #fff,0 3px 9px 3px rgba(31,59,115,.24)!important}
+:is(html,#_#_#_#_#_) body .tbar .tb :is(b,span:not(.tb-i)){font-size:13.5px!important;line-height:1.2!important}
+:is(html,#_#_#_#_#_) body .tbar .tb .tb-i{width:28px!important;height:28px!important;border-width:1px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb .tb-i svg{width:22px!important;height:22px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i{width:32px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{width:28px!important;height:22px!important}}
+@media(max-width:760px){
+:is(html,#_#_#_#_#_) body .tbar .tb{min-height:0!important;height:56px!important;border-width:2px!important;box-shadow:0 0 0 3px #fff,0 3px 8px 2px rgba(31,59,115,.22)!important}
+:is(html,#_#_#_#_#_) body .tbar .tb .tb-i{width:26px!important;height:26px!important}:is(html,#_#_#_#_#_) body .tbar .tb .tb-i svg{width:20px!important;height:20px!important}:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i{width:34px!important}:is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{width:28px!important;height:20px!important}}
