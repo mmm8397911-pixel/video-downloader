@@ -108,3 +108,11 @@
 :is(html,#_#_#_#_#_) body.pf .seg[data-k=size] button .ms{display:none!important}
 :is(html,#_#_#_#_#_) body.pf :is(.btn.act,#eAuto,#eRect,#eFull,#eRot,#eNext,#eDone){margin-inline:5px!important}
 :is(html,#_#_#_#_#_) body.pf a[href*="../edit"]:not(.tb){height:38px!important;line-height:34px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;align-items:center!important}}
+/* صفحة تعديل PDF: نفس الارتفاع والإطار */
+@media(min-width:761px){
+:is(html,#_#_#_#_#_) body.ed .btn{height:38px!important;min-height:0!important;box-sizing:border-box!important;padding:0 16px!important;margin:0 5px!important;border:2px solid #fff!important;outline:3px solid #fff!important;outline-offset:0!important;border-radius:10px!important;font-size:14px!important;line-height:1.2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;box-shadow:0 3px 9px 3px rgba(31,59,115,.24)!important}
+:is(html,#_#_#_#_#_) body.ed .btn:focus-visible{outline-color:#2f7fc4!important}
+:is(html,#_#_#_#_#_) body.ed .btn .ms{font-size:20px!important;line-height:1!important}
+:is(html,#_#_#_#_#_) body.ed .btn:disabled{opacity:1!important;background:#fff!important;color:#8491a8!important}
+:is(html,#_#_#_#_#_) body.ed .rules{margin-top:18px!important}
+:is(html,#_#_#_#_#_) body.ed .rules>div{height:38px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px}}
