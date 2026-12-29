@@ -962,6 +962,6 @@ addEventListener("resize",place);addEventListener("load",place);if(document.font
 </script>
 <script>(function(){if(!matchMedia('(min-width:900px)').matches)return;const t=document.querySelector('.topband .wrap');if(!t)return;
 function fit(){t.style.zoom='';if(innerWidth<900)return;const over=document.documentElement.scrollHeight-innerHeight;if(over>0){const h=t.offsetHeight,k=Math.max(.72,(h-over-2)/h);t.style.zoom=String(k)}document.documentElement.style.overflowY=document.documentElement.scrollHeight<=innerHeight+1?'hidden':''}
-addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1500);new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.body,{childList:true});})();</script><script src="update.js?v=4" defer></script>
+addEventListener('load',fit);addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1500);new MutationObserver(()=>requestAnimationFrame(fit)).observe(document.body,{childList:true});})();</script><script src="update.js?v=5" defer></script>
 </body>
 </html>
