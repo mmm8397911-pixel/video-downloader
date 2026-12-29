@@ -86,9 +86,15 @@ async function second(s,tell){
     const west=/\d/.test(s.rows[kn[0].r][c]),fill=(a,n)=>a.forEach((q,i)=>{if(q.n!=null)return;const k=s.look[kn[0].r][c];s.rows[q.r][c]=west?String(n+i):String(n+i).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);s.look[q.r][c]=k;drop({r:q.r,c})});
     const f=z.indexOf(kn[0]);if(f>0&&kn[0].n===f+1)fill(z.slice(0,f),1);for(let i=1;i<kn.length;i++){const a=z.indexOf(kn[i-1]),b=z.indexOf(kn[i]);if(b-a>1&&kn[i].n-kn[i-1].n===b-a)fill(z.slice(a+1,b),kn[i-1].n+1)}}
   for(const q of self.PdfLayout.oddNums(s.rows,s.tabs))mark({r:q[0],c:q[1]});for(const q of self.PdfLayout.math(s.rows,s.tabs))mark({r:q[0],c:q[1]});return s}
+// كل مبلغ ورقم طويل، حتى اللي المحرك واثق منه، بيتراجع على شكل كل رقم فيه. مختلف = القراية من الشكل، ومتعلّم أصفر
+async function eye(s){await self.DigitEye.load();const g=s.flat.getContext('2d'),lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  for(const a in s.box){const[r,c]=a.split(',').map(Number),x=String(s.rows[r][c]||'').trim(),v=lat(x);if(!/^-?\d{1,3}(,\d{3})*\.\d{2}$|^\d{7,}$/.test(v))continue;
+    const e=self.DigitEye.read(g,s.box[a],s.hm,/\d/.test(x)),z=v.replace(/\D/g,'');if(!e||e.s.length!==z.length||e.s===z||e.c<.9)continue;
+    let i=0;s.rows[r][c]=x.replace(/[\d٠-٩]/g,d=>/\d/.test(d)?e.s[i++]:'٠١٢٣٤٥٦٧٨٩'[e.s[i++]]);if(!s.unsure.some(u=>u[0]===r&&u[1]===c))s.unsure.push([r,c])}}
 async function asPaper(L,W,H,img,rest,tell){
   const s=await self.PdfLayout.scanSheet({L,WH:[W,H],img,pw:W>H*1.1?PH:PT});if(!s||!s.tabs.length)return null;
   await second(s,tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e)});
+  await eye(s).catch(e=>console.warn(e));
   // كلام أعرض من خانته: خطه بيصغر سنة بدل ما ينزل سطر تاني
   {const g=canvas(4,4)[1];s.rows.forEach((l,r)=>l.forEach((t,c)=>{const k=s.look[r][c];if(!t||!k||/\n/.test(t))return;const m=s.merges.find(m=>m[0]===r&&m[1]===c),w=sum(s.widths.slice(c,(m?m[3]:c)+1))-5;g.font=`${k.b?700:400} ${k.sz}px Arial`;const n=g.measureText(t).width*1.04;if(n>w&&n<w*1.35)s.look[r][c]={...k,sz:Math.floor(k.sz*w/n*2)/2}}))}
   const un=new Set(s.unsure.map(q=>q.join())),cell=(r,c)=>{const t=s.rows[r][c]||'';return t&&un.has(r+','+c)?'\ue000'+t+'\ue001':t},out=[];let gap=0;
