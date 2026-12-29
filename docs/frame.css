@@ -1,6 +1,6 @@
 /* الإطار الأبيض الموحّد: زراير البرامج الأربعة في كل الصفحات، وزراير وبراويز صفحتين التحويل.
    :is(html,#_…) بس عشان القاعدة دي تكسب أي شكل قديم في الصفحة */
-:is(html,#_#_#_#_#_) body .tbar .tb{box-shadow:0 0 0 5px #fff,0 5px 14px 4px rgba(31,59,115,.3)!important;padding:0 6px!important}
+:is(html,#_#_#_#_#_) body .tbar .tb{border-color:#fff!important;outline-color:#fff!important;box-shadow:0 0 0 5px #fff,0 5px 14px 4px rgba(31,59,115,.3)!important;padding:0 6px!important}
 :is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i{width:46px!important}
 :is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{width:38px!important;height:38px!important}
 @media(max-width:760px){:is(html,#_#_#_#_#_) body .tbar{gap:10px!important;column-gap:10px!important;padding:0 4px!important}:is(html,#_#_#_#_#_) body .tbar .tb{box-shadow:0 0 0 4px #fff,0 4px 10px 3px rgba(31,59,115,.26)!important;padding:4px 1px!important}}
@@ -25,3 +25,4 @@
 :is(html,#_#_#_#_#_) body .tbar .tb[href*="tool"] .tb-i svg{height:30px!important;margin:0!important}
 :is(html,#_#_#_#_#_) body.xl .upl .rw,:is(html,#_#_#_#_#_) body.wd :is(.pickrow,.bar,.acts,.files){gap:16px!important}
 @media(max-width:699px){:is(html,#_#_#_#_#_) body.xl .head button{white-space:nowrap!important;gap:4px!important;font-size:14px!important}:is(html,#_#_#_#_#_) body.xl #src:has(.upl){height:auto!important;max-height:none!important;overflow:visible!important}:is(html,#_#_#_#_#_) body.xl .upl{min-height:0!important;margin:12px auto!important}}
+:is(html,#_#_#_#_#_) body .tbar .tb:focus-visible{outline-color:#2f7fc4!important}
