@@ -107,4 +107,4 @@
 :is(html,#_#_#_#_#_) body.pf .seg[data-k=size] button{font-size:12.5px!important;padding:0 2px!important}
 :is(html,#_#_#_#_#_) body.pf .seg[data-k=size] button .ms{display:none!important}
 :is(html,#_#_#_#_#_) body.pf :is(.btn.act,#eAuto,#eRect,#eFull,#eRot,#eNext,#eDone){margin-inline:5px!important}
-:is(html,#_#_#_#_#_) body.pf a[href*="../edit"]:not(.tb){height:38px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;align-items:center!important}}
+:is(html,#_#_#_#_#_) body.pf a[href*="../edit"]:not(.tb){height:38px!important;line-height:34px!important;min-height:0!important;box-sizing:border-box!important;padding-block:0!important;align-items:center!important}}
