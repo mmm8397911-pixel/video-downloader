@@ -384,6 +384,9 @@ function tidy(s){const lat=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧�
       if(len&&/\d/.test(lat(x))&&!(/^\d+$/.test(lat(x))&&lat(x).length===len)){const tk=lat(x).split(/[\s\n]+/).filter(q=>/^\d+$/.test(q)&&q.length===len);if(tk.length===1)y=tk[0];else{const d=lat(x).replace(/\D/g,'');if(z0>z*.7&&lat(x).length-d.length<=2&&d.length===len-1&&d[0]!=='0'&&d.length<lat(x).length)y='0'+d;else if(d.length===len)y=d;un(r,c)}}
       // المسلسل: علامة مش رقم بعد رقمين ورا بعض (زي «و» مكان 9) = الرقم اللي عليه الدور، ومتعلّم أصفر
       if(isS&&r>t.r+2&&/^[^\d٠-٩-]{1,2}$/.test(x)&&s.rows[r].some((v,j)=>j!==c&&String(v||'').trim())){const g=i=>{const v=lat(s.rows[i]?.[c]||'').trim();return i>t.r&&i<t.r+t.n&&/^\d{1,3}$/.test(v)?+v:null},a=g(r-1),b=g(r-2),e=g(r+1);if(a!=null&&b===a-1&&(e==null||e===a+2)){y=String(a+1);if(!/\d/.test(s.rows[r-1][c]))y=y.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);un(r,c)}}
+      // جدول قصير: العمود اللي راسه «م»، أو كل أرقامه ماشية 1، 2، 3 مع ترتيب الصفوف: العلامة بتاخد رقم صفها
+      else if(/^[^\d٠-٩-]{1,2}$/.test(x)&&s.rows[r].some((v,j)=>j!==c&&/\d/.test(lat(v||'')))){let ok=0,no=0,ar=0;for(let i=t.r+1;i<t.r+t.n;i++){const v=lat(s.rows[i][c]||'').trim();if(/^\d{1,3}$/.test(v)){+v===i-t.r?ok++:no++;if(!/\d/.test(s.rows[i][c]))ar++}}
+        if(!no&&ok>=(/^(م|#|مسلسل)$/.test(String(s.rows[t.r][c]||'').trim())?1:2)){y=String(r-t.r);if(ar)y=y.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);un(r,c)}}
       if(west&&/^[٥0\s.,،]+$/.test(y)&&/[.,،]/.test(y)&&/[٥0]{2}/.test(y))y='0.00';
       // مبلغ جواه مسافة، أو فاصلة مكان العلامة العشرية، أو حرف لازق فيه من الخط
       const m=lat(y).replace(/\s+/g,'').replace(/^[^\d-](?=\d)|(?<=\d)[^\d]$/g,'');if(!money.test(lat(y))&&/^-?[\d,،.]+$/.test(m)){const g=m.split(/[.,،]/),q=g.length>1&&/^-?\d{1,3}$/.test(g[0])&&/^\d{2}$/.test(g.at(-1))&&g.slice(1,-1).every(v=>/^\d{3}$/.test(v))?g.slice(0,-1).join(',')+'.'+g.at(-1):m;if(money.test(q))y=q}
