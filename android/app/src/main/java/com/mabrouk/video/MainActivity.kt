@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import kotlin.coroutines.resume
 
@@ -63,6 +64,8 @@ class MainActivity : AppCompatActivity() {
     private var engineUpdating = false
     private var lastUri: Uri? = null
     private var lastMime = "video/mp4"
+    private var engineJob: kotlinx.coroutines.Job? = null
+    private var stopped = false
     private val processId = "mabrouk-dl"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,11 +93,12 @@ class MainActivity : AppCompatActivity() {
             }
             quality.addView(c)
         }
-        if (quality.checkedChipId == View.NO_ID) (quality.getChildAt(0) as Chip).isChecked = true
+        if (quality.checkedChipId == View.NO_ID) quality.findViewWithTag<Chip>(defaultQuality).isChecked = true
 
         findViewById<MaterialButton>(R.id.paste).setOnClickListener { pasteLink() }
         download.setOnClickListener { startDownload() }
         cancel.setOnClickListener {
+            stopped = true
             YoutubeDL.getInstance().destroyProcessById(processId)
             setStatus("اتوقّف التنزيل.")
         }
@@ -154,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         updateEngine.isEnabled = !b && !engineUpdating
         cancel.visibility = if (b) View.VISIBLE else View.GONE
         progress.visibility = if (b) View.VISIBLE else View.GONE
+        DownloadService.set(this, b)
         if (b) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
@@ -182,17 +187,25 @@ class MainActivity : AppCompatActivity() {
         val (fmt, audio) = qualities.getValue(qName)
 
         actions.visibility = View.GONE
+        stopped = false
         setBusy(true)
         progress.isIndeterminate = true
         setStatus("⏳ بيجهّز… (أول مرة بتاخد ثواني)")
 
         lifecycleScope.launch {
-            val tmp = File(cacheDir, "dl").apply { deleteRecursively(); mkdirs() }
+            val tmp = File(cacheDir, "dl")
+            // نفس الفيديو ونفس الجودة واتقطع قبل كده: بيكمّل من مكانه بدل ما يبدأ من الأول
+            val key = "$qName|$link"
+            withContext(Dispatchers.IO) { if (prefs.getString("partial", null) != key) tmp.deleteRecursively(); tmp.mkdirs() }
+            prefs.edit().putString("partial", key).apply()
+            var keep = false
             try {
                 withContext(Dispatchers.IO) { App.ready.await() }
+                // مانبدأش والمحرك بيتحدّث في نفس اللحظة
+                withTimeoutOrNull(60_000) { engineJob?.join() }
                 // نتأكد من الفيديو قبل التنزيل (حدود الأمان)
                 setStatus("🔍 بيتأكد من الفيديو…")
-                val info = withContext(Dispatchers.IO) {
+                val info = withRetry {
                     val r = YoutubeDLRequest(link).apply {
                         addOption("--dump-json"); addOption("--skip-download"); addOption("--no-playlist"); addOption("--no-warnings")
                     }
@@ -215,7 +228,7 @@ class MainActivity : AppCompatActivity() {
                         addOption("-x"); addOption("--audio-format", "mp3"); addOption("--audio-quality", "192K")
                     } else addOption("--merge-output-format", "mp4")
                 }
-                withContext(Dispatchers.IO) {
+                withRetry {
                     YoutubeDL.getInstance().execute(req, processId) { p, eta, _ ->
                         runOnUiThread {
                             if (p > 0) {
@@ -227,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
-                val file = tmp.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }?.maxByOrNull { it.length() }
+                val file = tmp.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }?.maxByOrNull { it.length() }
                     ?: throw IllegalStateException("no file")
                 progress.isIndeterminate = true
                 setStatus("💾 بيحفظ في الموبايل…")
@@ -241,12 +254,29 @@ class MainActivity : AppCompatActivity() {
             } catch (e: YoutubeDL.CanceledException) {
                 setStatus("اتوقّف التنزيل.")
             } catch (e: Exception) {
+                keep = "no space" !in e.message.orEmpty().lowercase()
                 setStatus(explain(e.message.orEmpty()), error = true)
             } finally {
-                tmp.deleteRecursively()
+                if (!keep) { tmp.deleteRecursively(); prefs.edit().remove("partial").apply() }
                 setBusy(false)
             }
         }
+    }
+
+    // لو التنزيل وقف: بنحدّث المحرك ونجرّب مرة تانية لوحدنا قبل ما نقول إنه فشل
+    private suspend fun <T> withRetry(block: () -> T): T {
+        try { return withContext(Dispatchers.IO) { block() } }
+        catch (e: YoutubeDL.CanceledException) { throw e }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) {
+            val s = e.message.orEmpty().lowercase()
+            if ("not a bot" !in s && listOf("private", "sign in", "login", "cookies", "unsupported url", "no space", "age").any { Regex("\\b$it\\b").containsMatchIn(s) }) throw e
+        }
+        progress.isIndeterminate = true
+        setStatus("🔄 وقف في النص. بيحدّث المحرك وبيكمّل لوحده…")
+        withTimeoutOrNull(90_000) { withContext(Dispatchers.IO) { runCatching { YoutubeDL.getInstance().updateYoutubeDL(this@MainActivity, YoutubeDL.UpdateChannel.STABLE) } } }
+        if (stopped) throw YoutubeDL.CanceledException()
+        return withContext(Dispatchers.IO) { block() }
     }
 
     // نترجم رسايل الغلط لكلام مفهوم
@@ -254,6 +284,7 @@ class MainActivity : AppCompatActivity() {
         val s = m.lowercase()
         return when {
             "unsupported url" in s -> "اللينك ده مش مدعوم. اتأكد إنه لينك فيديو."
+            "not a bot" in s -> "الموقع مش راضي يدّينا الفيديو دلوقتي. استنى شوية وجرّب تاني."
             "private" in s || "login" in s || "sign in" in s || "cookies" in s ->
                 "الفيديو ده خاص أو محتاج تسجيل دخول، فمش هينفع ينزل."
             "unable to download" in s && ("network" in s || "timed out" in s || "resolve" in s) || "connection" in s ->
@@ -312,11 +343,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateEngineNow(manual: Boolean) {
-        if (engineUpdating) return
+        if (engineUpdating || busy) return
         engineUpdating = true
         updateEngine.isEnabled = false
         if (manual) setStatus("🔄 بيحدّث محرك التنزيل…")
-        lifecycleScope.launch {
+        engineJob = lifecycleScope.launch {
             try {
                 val st = withContext(Dispatchers.IO) {
                     App.ready.await()
@@ -555,9 +586,9 @@ class MainActivity : AppCompatActivity() {
         if (!isKid()) return
         val dp = resources.displayMetrics.density
         status.textSize = 19f
-        // الشاشة بسيطة: مربع اللينك (والصق جوّاه) وزرار التنزيل بس — والجودة أفضل جودة لوحدها
+        // الشاشة بسيطة: مربع اللينك (والصق جوّاه) وزرار التنزيل بس — والجودة 720p لوحدها (أفضل جودة كانت تقيلة ومابتكملش)
         for (v in listOf(R.id.step1, R.id.step2, R.id.quality, R.id.paste)) findViewById<View>(v).visibility = View.GONE
-        (quality.getChildAt(0) as? Chip)?.isChecked = true
+        quality.findViewWithTag<Chip>(defaultQuality)?.isChecked = true
         findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.urlBox).apply {
             endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_CUSTOM
             endIconDrawable = ContextCompat.getDrawable(context, R.drawable.ic_paste)
