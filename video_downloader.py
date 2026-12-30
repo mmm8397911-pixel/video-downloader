@@ -120,12 +120,14 @@ def run_installer(path, relaunch):
 # خيارات الجودة: الاسم المعروض -> (صيغة yt-dlp، صوت فقط؟)
 QUALITIES = {
     "أفضل جودة": ("bv*+ba/b", False),
-    "1080p": ("bv*[height<=1080]+ba/b[height<=1080]", False),
-    "720p": ("bv*[height<=720]+ba/b[height<=720]", False),
-    "480p": ("bv*[height<=480]+ba/b[height<=480]", False),
-    "360p": ("bv*[height<=360]+ba/b[height<=360]", False),
+    "1080p": ("bv*+ba/b", False),
+    "720p": ("bv*+ba/b", False),
+    "480p": ("bv*+ba/b", False),
+    "360p": ("bv*+ba/b", False),
     "صوت MP3": ("ba/b", True),
 }
+DEFAULT_QUALITY = "720p"                          # اللي البرنامج بيبدأ عليه
+QUALITY_NOTES = {"أفضل جودة": "تقيل في التنزيل"}  # كلام جنب الاختيار على الشاشة
 
 
 def app_dir():
@@ -280,6 +282,9 @@ def build_options(out_dir, quality, playlist=True, subtitles=False,
         "match_filter": content_filter,  # فلتر المحتوى غير اللائق
         "noprogress": True,
     }
+    if quality[:-1].isdigit():
+        # المقاس بيتحسب على الضلع الصغير (عشان فيديوهات الطول)، وH.264 لأن كل الأجهزة بتشغّله بسهولة
+        opts["format_sort"] = [f"res:{quality[:-1]}", "vcodec:h264", "acodec:m4a"]
     if ffmpeg:
         opts["ffmpeg_location"] = ffmpeg
         if not audio_only:
@@ -891,7 +896,7 @@ def run_gui():
     chips = tk.Frame(opts, bg=C["card"])
     chips.pack(fill="x", pady=(0, 8))
     tk.Label(chips, text="الجودة:", bg=C["card"], fg=C["muted"], font=F(10)).pack(side="right", padx=(0, 10))
-    quality = tk.StringVar(value="أفضل جودة")
+    quality = tk.StringVar(value=DEFAULT_QUALITY)
     chip_widgets = {}
 
     def paint_chips():
@@ -907,7 +912,8 @@ def run_gui():
         def pick(n=name):
             quality.set(n)
             paint_chips()
-        w = flat_btn(chips, ("🎵 " if QUALITIES[name][1] else "") + name, pick, padx=12, pady=5)
+        note = f" ({QUALITY_NOTES[name]})" if name in QUALITY_NOTES else ""
+        w = flat_btn(chips, ("🎵 " if QUALITIES[name][1] else "") + name + note, pick, padx=9, pady=5)
         w.pack(side="right", padx=(0, 6))
         chip_widgets[name] = w
     paint_chips()
@@ -1556,7 +1562,7 @@ def run_gui():
     h = min(max(req), root.winfo_screenheight() - 80)
     W0 = min(1180, root.winfo_screenwidth() - 60)
     root.geometry(f"{W0}x{h}")
-    root.minsize(780, min(h, 600))
+    root.minsize(880, min(h, 600))
 
     def center_content(e=None):
         if e is not None and e.widget is not root:
