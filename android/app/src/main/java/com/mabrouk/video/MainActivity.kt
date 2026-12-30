@@ -37,12 +37,16 @@ class MainActivity : AppCompatActivity() {
     // نفس اختيارات برنامج الكمبيوتر: الاسم -> (صيغة yt-dlp، صوت بس؟)
     private val qualities = linkedMapOf(
         "أفضل جودة" to ("bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b" to false),
-        "1080p" to ("bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b" to false),
-        "720p" to ("bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]/b" to false),
-        "480p" to ("bv*[height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480]/b" to false),
-        "360p" to ("bv*[height<=360][ext=mp4]+ba[ext=m4a]/bv*[height<=360]+ba/b[height<=360]/b" to false),
+        "1080p" to ("bv*+ba/b" to false),
+        "720p" to ("bv*+ba/b" to false),
+        "480p" to ("bv*+ba/b" to false),
+        "360p" to ("bv*+ba/b" to false),
         "🎵 صوت MP3" to ("ba/b" to true),
     )
+
+    private val defaultQuality = "720p"
+    // كلام جنب الاختيار على الشاشة (الاسم المحفوظ مابيتغيرش)
+    private val notes = mapOf("أفضل جودة" to "تقيل في التنزيل")
 
     private lateinit var url: TextInputEditText
     private lateinit var quality: ChipGroup
@@ -75,10 +79,10 @@ class MainActivity : AppCompatActivity() {
         version = findViewById(R.id.version)
         updateEngine = findViewById(R.id.updateEngine)
 
-        val saved = prefs.getString("quality", "أفضل جودة")
+        val saved = prefs.getString("quality2", defaultQuality) // quality القديم كان بيتحفظ لوحده على «أفضل جودة»
         for (name in qualities.keys) {
             val c = Chip(this).apply {
-                text = name
+                text = notes[name]?.let { "$name ($it)" } ?: name
                 isCheckable = true
                 isChecked = name == saved
                 id = View.generateViewId()
@@ -173,8 +177,8 @@ class MainActivity : AppCompatActivity() {
         val pre = Safety.checkLink(link)
         if (pre is Safety.Verdict.Blocked) { setStatus(pre.reason, error = true); return }
         val chip = findViewById<Chip>(quality.checkedChipId)
-        val qName = chip?.tag as? String ?: "أفضل جودة"
-        prefs.edit().putString("quality", qName).apply()
+        val qName = chip?.tag as? String ?: defaultQuality
+        prefs.edit().putString("quality2", qName).apply()
         val (fmt, audio) = qualities.getValue(qName)
 
         actions.visibility = View.GONE
@@ -202,6 +206,8 @@ class MainActivity : AppCompatActivity() {
                 val req = YoutubeDLRequest(link).apply {
                     addOption("--age-limit", "17")
                     addOption("-f", fmt)
+                    // المقاس بيتحسب على الضلع الصغير (عشان فيديوهات الطول)، وH.264 لأن كل الموبايلات بتشغّله بسهولة
+                    qName.removeSuffix("p").toIntOrNull()?.let { addOption("-S", "res:$it,vcodec:h264,acodec:m4a") }
                     addOption("--no-playlist")
                     addOption("--no-mtime")
                     addOption("-o", File(tmp, "%(title).80B.%(ext)s").absolutePath)
