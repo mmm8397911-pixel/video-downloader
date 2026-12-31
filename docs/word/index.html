@@ -234,7 +234,7 @@ html body :is(#btn,#save,#share,#reset,#other){border:4px solid #fff!important;o
 html body .paper.px{color:#111;content-visibility:auto;contain-intrinsic-size:auto 1100px}html body #doc img.shot{display:block;width:100%;height:auto;margin:0 auto 18px;background:#fff;box-shadow:0 6px 24px -8px rgba(31,59,115,.35)}html body .paper.px .pin{container-type:inline-size;position:relative;isolation:isolate}html body .paper.px .pin img.bk{position:absolute;z-index:-1;max-width:none;margin:0;pointer-events:none}
 html body .paper.px table.x{border-collapse:collapse;table-layout:fixed;min-width:0;background:none;display:table}
 html body .paper.px table.x td{border:1px solid #444!important;padding:0 .2em!important;min-width:0!important;line-height:1.3;font-family:Arial,"Noto Naskh Arabic",sans-serif;vertical-align:middle;background:none;color:#111;overflow-wrap:break-word;white-space:pre-wrap}
-html body .paper.px table.x.nb td{border:0!important}
+html body .paper.px table.x.nb{display:block}html body .paper.px table.x.nb colgroup{display:none}html body .paper.px table.x.nb tr{display:flex}html body .paper.px table.x.nb td{display:block;box-sizing:border-box;flex:none;border:0!important;line-height:1.15}
 html body .paper.px p.x{line-height:1.4;font-family:Arial,"Noto Naskh Arabic",sans-serif;color:#111;padding:0}</style><style>/* 4 كروت فوق: PDF إلى Word */
 html body .tbar .tb[href*="word"]{--c:#1E6FFF;--cl:#eaf1ff}
 html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
@@ -280,8 +280,8 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
   <button class="btn ghost" id="print" type="button"><span class="ms" aria-hidden="true">print</span> طباعة</button>
   <button class="btn ghost" id="again" type="button"><span class="ms" aria-hidden="true">restart_alt</span> ملف تاني</button>
 </div>
-<script src="layout.js?v=21"></script><script src="digits.js?v=1"></script>
-<script src="app.js?v=18"></script>
+<script src="layout.js?v=22"></script><script src="digits.js?v=1"></script>
+<script src="app.js?v=19"></script>
 <script>
 /* الزرارين يبدأوا من عند نهاية «برامج مبروك»، و«مجاني» تتزحزح شمال بس لو جت فوقهم */
 (function(){function place(){var t=document.querySelector(".tbar"),b=document.querySelector(".fstrip .top-brand"),f=document.querySelector(".fstrip .free");if(!t||!b||!f||!b.offsetParent)return;t.style.transform="";f.style.transform="";if(innerWidth<761)return;
@@ -290,6 +290,6 @@ var R=Math.max.apply(0,c.map(function(r){return r.right})),L=Math.min.apply(0,c.
 t.style.transform="translateX("+dx+"px)";var cl=L+dx,fr=f.getBoundingClientRect();if(fr.right>cl-16)f.style.transform="translateX("+Math.round(cl-16-fr.right)+"px)"}
 addEventListener("resize",place);addEventListener("load",place);if(document.fonts)document.fonts.ready.then(place);place()})();
 </script>
-<script src="../send.js?v=1" defer></script><script src="../dash.js?v=4"></script><script src="../paste.js?v=2"></script>
+<script src="../send.js?v=2" defer></script><script src="../dash.js?v=4"></script><script src="../paste.js?v=2"></script>
 </body>
 </html>

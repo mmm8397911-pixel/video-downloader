@@ -14,7 +14,10 @@ return({file:f,pdf})=>{document.getElementById('sendbox')?.remove();if(!document
   let saved=false;const keep=()=>{if(!saved){down(f);saved=true}},share=g=>async()=>{try{await navigator.share({files:[g],title:g.name})}catch(e){if(e?.name!=='AbortError'){console.warn(e);keep();tip.textContent='الجهاز رفض المشاركة، فالملف اتحفظ في «التنزيلات». افتح واتساب أو الإيميل وارفقه.'}}};
   const after=w=>tip.textContent=`«${f.name}» اتحفظ في «التنزيلات». في ${w} دوس 📎 واختاره.`;
   if(can(f))B('مشاركة على طول','#1F3B73',share(f));
-  B('واتساب','#128C4A',()=>{keep();after('واتساب');if(mob)location.href='whatsapp://send?text=';else window.open('https://web.whatsapp.com/','_blank','noopener')});
+  // على ويندوز بيتفتح برنامج واتساب نفسه: لو واتساب ويب مفتوح في تاب، التاب التاني بيرفض يشتغل
+  const win=/Windows/i.test(navigator.userAgent),web=()=>window.open('https://web.whatsapp.com/','_blank','noopener');let wb=false;
+  B('واتساب','#128C4A',()=>{keep();after('واتساب');if(mob||win)location.href='whatsapp://send?text=';else web();
+    if(win){tip.textContent=`«${f.name}» اتحفظ في «التنزيلات». لو المتصفح سألك دوس «فتح»، وبعدها اختار الشخص ودوس 📎. لو واتساب مفتوح في تاب، ارجعله.`;if(!wb){wb=true;B('واتساب ويب','#128C4A',()=>{web();after('واتساب')})}}});
   B(mob?'الإيميل':'Gmail','#C62828',()=>{keep();after('الإيميل');const s=encodeURIComponent(f.name.replace(/\.\w+$/,''));if(mob)location.href='mailto:?subject='+s;else window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+s,'_blank','noopener')});
   if(pdf&&can(pdf))B('ابعته PDF على طول','#1F3B73',share(pdf));
   tip.textContent=can(f)?'اختار هتبعته إزاي.':'هيتحفظ في «التنزيلات» ويفتحلك البرنامج، وانت ترفقه من 📎.';
