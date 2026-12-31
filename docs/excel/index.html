@@ -417,7 +417,8 @@ function fit(src,w,h,max=3000){const k=Math.min(1,max/Math.max(w,h)),c=canvas(w*
 const addPage=o=>{pages.push({id:nextId++,tables:[],state:'new',...o})};
 // التقدّم بيظهر داش بورد في مكان الجدول وهو فاضي
 const step=(s,k,n,name)=>{say(name?`${name}: ${s}`:s);self.dash.show(null,{text:s,page:k,pages:n,name,stop:ctl?()=>ctl?.abort():null});const g=$('grid'),b=g.querySelector('.dash');if(!b)g.replaceChildren(self.dash.show(null,{text:s,page:k,pages:n,name,stop:ctl?()=>ctl?.abort():null}))};
-async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
+// بعد التحويل، الملف الجديد بياخد مكان القديم (و«تراجع» بيرجّعه). قبل التحويل بيتضاف عليه
+async function load(files){const old=pages.some(p=>p.state!=='new')?[...pages]:[];loading++;setTimeout(()=>engine().catch(()=>{}),900);
   try{for(const f of files){step(`بفتح ${f.name}…`,0,1,f.name);const n=f.name.toLowerCase();
     try{
       if(f.type==='application/pdf'||n.endsWith('.pdf')){
@@ -443,7 +444,7 @@ async function load(files){loading++;setTimeout(()=>engine().catch(()=>{}),900);
         addPage({name:f.name,canvas:fit(b,b.width,b.height)});b.close();warm()}
       cur=pages.length-1;tab=0;{const k=pages.filter(p=>p.state==='new').length;say(k>1?`${k} صفحة جاهزة. اضغط "حوّل".`:'')}
     }catch(e){say(`${f.name}: ${e?.name==='PasswordException'?'الملف عليه كلمة سر. شيلها الأول.':/[\u0600-\u06ff]/.test(e?.message)?e.message:'الملف ما اتفتحش، ممكن يكون تالف.'}`,1);draw();return}}
-  }finally{loading--;if(!loading&&!ctl)self.dash.hide();draw()}}
+  }finally{loading--;if(old.length&&pages.some(p=>!old.includes(p))){pages=pages.filter(p=>!old.includes(p));cur=pages.length-1;tab=0;sel=null;undo.length=0;undo.push({back:old});if($('status').className!=='bad')say('اتشال القديم وبقى الجديد مكانه. لو عايز القديم يرجع دوس «تراجع».')}if(!loading&&!ctl)self.dash.hide();draw()}}
 /* ---------- local reading engine: find the ruled grid, then read each cell on this computer ---------- */
 const BIN={},bin=n=>BIN[n]||=fetch('m/'+n+'.gz').then(r=>{if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(b=>new Uint8Array(b)).catch(e=>{delete BIN[n];throw e});
 addEventListener('load',()=>setTimeout(()=>{bin('wasm').catch(()=>{});bin('rec').catch(()=>{})},600));
@@ -838,7 +839,7 @@ function delRow(){const t=T();if(!t)return;const k=sel?unref(sel)[0]:t.rows.leng
   t.rows.splice(k,1);
   if(!t.rows.length)pages[cur].tables.splice(tab,1);sel=null;draw()}
 $('rowdel').onclick=delRow;
-$('undo').onclick=()=>{const s=undo.pop();if(s)for(const[i,t]of JSON.parse(s)){const p=pages.find(p=>p.id===i);if(p)p.tables=t}draw()};
+$('undo').onclick=()=>{const s=undo.pop();if(s?.back){pages=s.back;cur=tab=0;sel=null;say('القديم رجع.')}else if(s)for(const[i,t]of JSON.parse(s)){const p=pages.find(p=>p.id===i);if(p)p.tables=t}draw()};
 $('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';await load(f)};
 $('go').onclick=()=>{say('بجهز محرك القراءة…');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)))};$('save').onclick=save;
 $('zoom').onclick=()=>{$('zoom').lastChild.textContent=$('src').classList.toggle('zoom')?'تصغير':'تكبير'};
