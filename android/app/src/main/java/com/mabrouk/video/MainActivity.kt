@@ -49,6 +49,9 @@ class MainActivity : AppCompatActivity() {
     // كلام جنب الاختيار على الشاشة (الاسم المحفوظ مابيتغيرش)
     private val notes = mapOf("أفضل جودة" to "تقيل في التنزيل")
 
+    // أسماء الحفظ القديمة كان بيتكتب فيها «أفضل جودة» لوحدها من غير ما حد يختارها، فمابنقراهاش
+    private fun qualityKey() = if (isKid()) "qualityKid" else "quality2"
+
     private lateinit var url: TextInputEditText
     private lateinit var quality: ChipGroup
     private lateinit var download: MaterialButton
@@ -82,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         version = findViewById(R.id.version)
         updateEngine = findViewById(R.id.updateEngine)
 
-        val saved = prefs.getString("quality2", defaultQuality) // quality القديم كان بيتحفظ لوحده على «أفضل جودة»
+        val saved = prefs.getString(qualityKey(), defaultQuality)
         for (name in qualities.keys) {
             val c = Chip(this).apply {
                 text = notes[name]?.let { "$name ($it)" } ?: name
@@ -90,6 +93,8 @@ class MainActivity : AppCompatActivity() {
                 isChecked = name == saved
                 id = View.generateViewId()
                 tag = name
+                // بيتحفظ أول ما تختاره، من غير ما تستنى التنزيل
+                setOnClickListener { prefs.edit().putString(qualityKey(), name).apply() }
             }
             quality.addView(c)
         }
@@ -183,7 +188,7 @@ class MainActivity : AppCompatActivity() {
         if (pre is Safety.Verdict.Blocked) { setStatus(pre.reason, error = true); return }
         val chip = findViewById<Chip>(quality.checkedChipId)
         val qName = chip?.tag as? String ?: defaultQuality
-        prefs.edit().putString("quality2", qName).apply()
+        prefs.edit().putString(qualityKey(), qName).apply()
         val (fmt, audio) = qualities.getValue(qName)
 
         actions.visibility = View.GONE
@@ -586,9 +591,9 @@ class MainActivity : AppCompatActivity() {
         if (!isKid()) return
         val dp = resources.displayMetrics.density
         status.textSize = 19f
-        // الشاشة بسيطة: مربع اللينك (والصق جوّاه) وزرار التنزيل بس — والجودة 720p لوحدها (أفضل جودة كانت تقيلة ومابتكملش)
-        for (v in listOf(R.id.step1, R.id.step2, R.id.quality, R.id.paste)) findViewById<View>(v).visibility = View.GONE
-        quality.findViewWithTag<Chip>(defaultQuality)?.isChecked = true
+        // الشاشة بسيطة: مربع اللينك (والصق جوّاه) والجودة بخط كبير وزرار التنزيل
+        for (v in listOf(R.id.step1, R.id.step2, R.id.paste)) findViewById<View>(v).visibility = View.GONE
+        for (i in 0 until quality.childCount) (quality.getChildAt(i) as Chip).apply { textSize = 19f; chipMinHeight = 48 * dp }
         findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.urlBox).apply {
             endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_CUSTOM
             endIconDrawable = ContextCompat.getDrawable(context, R.drawable.ic_paste)
