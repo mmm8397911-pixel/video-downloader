@@ -161,10 +161,10 @@ async function convert(){
 
 // ---- العرض والتعديل ----
 // الأصفر في المعاينة بس: كلمة المحرك مش متأكد منها. بيختفي لما تعدّلها، ومابيطلعش في الملف
-const HL=s=>{const f=document.createDocumentFragment();for(const q of String(s).split(/(\u2047|\ue000[^\ue001]*\ue001)/)){if(!q)continue;if(q==='\u2047')f.append(el('mark',{textContent:'؟',title:'كلمة مش واضحة، اكتبها بنفسك'}));else if(q[0]==='\ue000')f.append(el('mark',{textContent:q.slice(1,-1),title:'راجع الكلمة دي'}));else f.append(q)}return f};
+const HL=s=>{const F=document.createDocumentFragment();let f=F;for(const q of String(s).split(/(\u2047|\ue000[^\ue001]*\ue001|[\ue002\ue003])/)){if(!q)continue;if(q==='\ue002'){F.append(f=el('b'));continue}if(q==='\ue003'){f=F;continue}if(q==='\u2047')f.append(el('mark',{textContent:'؟',title:'كلمة مش واضحة، اكتبها بنفسك'}));else if(q[0]==='\ue000')f.append(el('mark',{textContent:q.slice(1,-1),title:'راجع الكلمة دي'}));else f.append(q)}return F};
 function editable(tag,get,set,rtl,cls){const e=el(tag,{className:cls||''});e.dir=rtl?'rtl':'ltr';e.append(HL(get()));e.contentEditable='true';e.spellcheck=false;
   e.oninput=()=>{const s=getSelection(),m=s.anchorNode?.parentElement?.closest('mark');if(m&&e.contains(m)){const r=document.createRange(),off=s.anchorOffset,tx=document.createTextNode(m.textContent==='؟'?'':m.textContent);m.replaceWith(tx);r.setStart(tx,Math.min(off,tx.length));r.collapse(true);s.removeAllRanges();s.addRange(r)}set(ser(e));ready=null};return e}
-const ser=e=>{let s='';for(const n of e.childNodes)s+=n.nodeName==='MARK'?(n.textContent==='؟'?'\u2047':'\ue000'+n.textContent+'\ue001'):n.nodeName==='BR'?'\n':n.textContent;return s.replace(/\n+$/,'')};
+const ser=e=>{let s='';for(const n of e.childNodes)s+=n.nodeName==='MARK'?(n.textContent==='؟'?'\u2047':'\ue000'+n.textContent+'\ue001'):n.nodeName==='BR'?'\n':n.nodeType===1?/^(B|STRONG)$/.test(n.nodeName)&&n.textContent.trim()?'\ue002'+ser(n)+'\ue003':ser(n):n.textContent;return s.replace(/\n+$/,'')};
 // خط ولون الكلام وخلفية الخانة زي الأصل
 const css=k=>(k.f?`;font-family:"${k.f}","Noto Naskh Arabic",Arial,sans-serif`:'')+(k.fg?`;color:#${k.fg}`:'')+(k.bg?`;background:#${k.bg}`:'');
 function draw(){
@@ -211,12 +211,16 @@ function geo(){if(S.geo&&S.doc){const g=S.geo,iw=g.w-2*g.m,w=Math.max(iw,...S.do
   const [pw,ph]=w>620?[PH,PT]:[PT,PH],m=Math.max(28,Math.min(56.7,(pw-w)/2)),iw=pw-2*m;return{x:true,m,iw,pw,ph,f:Math.min(1,iw/w)}}
 // الخانات المدموجة: null = متغطية، وإلا [صفوف، أعمدة]
 const spans=b=>(r,c)=>{const m=b.m.find(m=>r>=m[0]&&r<=m[2]&&c>=m[1]&&c<=m[3]);return!m?[1,1]:m[0]===r&&m[1]===c?[m[2]-m[0]+1,m[3]-m[1]+1]:null};
-const plain=s=>String(s||'').replace(/[\u2047\ue000\ue001]/g,'').replace(/[ \t]+/g,' ').trim();
+const rich=s=>String(s||'').replace(/[\u2047\ue000\ue001]/g,'').replace(/[ \t]+/g,' ').trim(),plain=s=>rich(s).replace(/[\ue002\ue003]/g,'').trim();
+// كلام فيه جزء تقيل: [الجزء، تقيل؟]
+const bits=(s,b)=>{const o=[];let on=!!b;for(const q of String(s).split(/([\ue002\ue003])/)){if(q==='\ue002')on=true;else if(q==='\ue003')on=!!b;else if(q)o.push([q,on])}return o};
 const SIZE={h1:20,h2:16,h3:14,p:14,li:14,cell:12};
-function runs(text,o,rtl){const D=docx;return split(text,rtl).map(([t,dir])=>new D.TextRun({text:t,rightToLeft:dir,bold:!!o.bold,boldComplexScript:!!o.bold,size:o.size*2,sizeComplexScript:o.size*2,color:o.color||INK,font:o.font||FONT,language:LANG}))}
+function runs(text,o,rtl){const D=docx,B=bits(text,o.bold),raw=B.map(q=>q[0]).join(''),fl=B.flatMap(([q,b])=>Array(q.length).fill(b));let S=split(raw,rtl).map(q=>[...q,!!o.bold]);
+  if(fl.some(b=>b!==fl[0])&&S.map(q=>q[0]).join('').replace(/\u200e/g,'')===raw.replace(/\u200e/g,'')){let k=0;S=S.flatMap(([t,d])=>{const r=[];for(const ch of t.split('')){while(ch!=='\u200e'&&raw[k]==='\u200e')k++;const b=ch==='\u200e'?r.at(-1)?.[2]??!!fl[k]:fl[k++];if(r.length&&r.at(-1)[2]===b)r.at(-1)[0]+=ch;else r.push([ch,d,b])}return r})}
+  return S.map(([t,dir,b])=>new D.TextRun({text:t,rightToLeft:dir,bold:b,boldComplexScript:b,size:o.size*2,sizeComplexScript:o.size*2,color:o.color||INK,font:o.font||FONT,language:LANG}))}
 const fnt=f=>f?{ascii:f,hAnsi:f,cs:f,eastAsia:f}:XFONT;
 function para(b,o={}){const D=docx,A=D.AlignmentType,rtl=b.rtl,t=b.t,h=/^h/.test(t),size=o.size||b.sz||SIZE[t]||14,bold=h||!!b.bold||!!o.bold;
-  let text=plain(o.text??b.text);const li=t==='li',m=li&&/^([•●▪◦·○■□►✓✔\-–*])\s*/.exec(text);if(m)text=text.slice(m[0].length);
+  const li=t==='li';let text=(li?plain:rich)(o.text??b.text);const m=li&&/^([•●▪◦·○■□►✓✔\-–*])\s*/.exec(text);if(m)text=text.slice(m[0].length);
   const al=o.align||b.align,alignment=al==='center'?A.CENTER:al==='justify'?A.BOTH:(al==='left')===rtl?A.END:A.START;
   return new D.Paragraph({children:runs(text,{bold,size,color:o.fg||b.fg||(h&&t!=='h3'?NAVY:INK),font:o.x!=null?fnt(o.f||b.f):0},rtl),bidirectional:rtl,alignment,heading:h?D.HeadingLevel['HEADING_'+t[1]]:undefined,
     numbering:m?{reference:'dots',level:0}:undefined,keepNext:h,keepLines:h,widowControl:true,pageBreakBefore:!!o.brk,
@@ -229,9 +233,9 @@ function paperTable(b,G,brk){const D=docx,M=spans(b),tw=v=>Math.round(v*20),w=b.
     // جدول أضيق من اللي حواليه: خانة فاضية من غير خطوط بتحطه في مكانه
     side=v=>v?[new D.TableCell({width:{size:v,type:D.WidthType.DXA},borders:{top:none,bottom:none,left:none,right:none},children:[new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[]})]})]:[];
   return new D.Table({visuallyRightToLeft:b.rtl,layout:D.TableLayoutType.FIXED,width:{size:p0+sum(w)+p1,type:D.WidthType.DXA},columnWidths:[...(p0?[p0]:[]),...w,...(p1?[p1]:[])],alignment:D.AlignmentType.CENTER,borders:{top:e,bottom:e,left:e,right:e,insideHorizontal:e,insideVertical:e},
-    rows:b.rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:!i&&b.rows.length>8,height:{value:tw(b.h[i]*G.f*(G.g?.998:.985)),rule:D.HeightRule.ATLEAST},children:[...side(p0),...w.map((_,j)=>{const m=M(i,j);if(!m)return null;const k=b.k[i][j]||{},c=plain(r[j]);
+    rows:b.rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:!i&&b.rows.length>8,height:{value:tw(b.h[i]*G.f*(G.g?.998:.985)),rule:D.HeightRule.ATLEAST},children:[...side(p0),...w.map((_,j)=>{const m=M(i,j);if(!m)return null;const k=b.k[i][j]||{},c=rich(r[j]);
       return new D.TableCell({width:{size:sum(w.slice(j,j+m[1])),type:D.WidthType.DXA},rowSpan:m[0],columnSpan:m[1],borders:{top:e,bottom:e,left:e,right:e},...(k.bg&&{shading:{type:D.ShadingType.CLEAR,fill:k.bg,color:'auto'}}),verticalAlign:D.VerticalAlign.CENTER,margins:{top:0,bottom:0,left:50,right:50},
-        children:c.split('\n').map((c,q)=>para({t:'p',rtl:rtlOf(c)||b.rtl&&!/[A-Za-z]/.test(c)&&!NUM.test(c),text:c},{size:Math.round((k.sz||9)*G.f*2)/2,bold:k.b,x:0,f:k.f,fg:k.fg,align:k.al||'center',brk:brk&&!i&&!j&&!q}))})}).filter(Boolean),...side(p1)]}))})}
+        children:c.split('\n').map((c,q)=>para({t:'p',rtl:rtlOf(c)||b.rtl&&!/[A-Za-z]/.test(c)&&!NUM.test(plain(c)),text:c},{size:Math.round((k.sz||9)*G.f*2)/2,bold:k.b,x:0,f:k.f,fg:k.fg,align:k.al||'center',brk:brk&&!i&&!j&&!q}))})}).filter(Boolean),...side(p1)]}))})}
 function table(b,W,brk){const D=docx,n=Math.max(...b.rows.map(r=>r.length)),w=colW(b.rows,W).map(Math.floor),e={style:D.BorderStyle.SINGLE,size:6,color:'8C9AB8'};w[0]+=W-w.reduce((a,c)=>a+c,0);
   return new D.Table({visuallyRightToLeft:b.rtl,layout:D.TableLayoutType.FIXED,width:{size:W,type:D.WidthType.DXA},columnWidths:w,borders:{top:e,bottom:e,left:e,right:e,insideHorizontal:e,insideVertical:e},
     rows:b.rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:b.head&&!i&&b.rows.length>1,children:w.map((cw,j)=>{const c=plain(r[j]),top=b.head&&!i,rt=rtlOf(c)||(b.rtl&&!/[A-Za-z]/.test(c));
@@ -264,12 +268,21 @@ const fam='"Naskh","Noto Naskh Arabic","Times New Roman",serif';
 async function pages(){await fonts();const G=geo(),PT=G.pw,PH=G.ph,MG=G.m,TOP=G.mt??MG,END=G.g?PH-4:PH-MG,out=[],CW=PT-2*MG;let c,g,y;
   const page=()=>{[c,g]=canvas(PT*K,PH*K);g.scale(K,K);g.textBaseline='alphabetic';out.push(c);y=TOP};
   let ff=fam;const font=(sz,b)=>{g.font=`${b?700:400} ${sz}px ${ff}`};
-  const wrap=(t,sz,b,w,rtl)=>{font(sz,b);g.direction=rtl?'rtl':'ltr';const ws=t.split(/\s+/).filter(Boolean),L=[];let cur='';
-    for(const wd of ws){const n=cur?cur+' '+wd:wd;if(cur&&g.measureText(n).width>w){L.push(cur);cur=wd}else cur=n;
-      while(g.measureText(cur).width>w&&cur.length>1){let k=cur.length-1;while(k>1&&g.measureText(cur.slice(0,k)).width>w)k--;L.push(cur.slice(0,k));cur=cur.slice(k)}}
+  const HV=/[\ue002\ue003]/,wide=(s,sz,b)=>HV.test(s)?bits(s,b).reduce((a,[q,on])=>{font(sz,on);return a+g.measureText(q).width},0):(font(sz,b),g.measureText(s).width);
+  const wrap=(t,sz,b,w,rtl)=>{g.direction=rtl?'rtl':'ltr';const ws=t.split(/\s+/).filter(Boolean),L=[];let cur='',on='';
+    // علامة التقيل بتكمّل مع أول كلمة في السطر الجديد
+    const state=s=>{for(const c of s)if(c==='\ue002')on=c;else if(c==='\ue003')on=''},put=s=>{state(s);L.push(s)};
+    for(const wd of ws){const n=cur?cur+' '+wd:wd;if(cur&&wide(n,sz,b)>w){put(cur);cur=on+wd}else cur=n;
+      while(wide(cur,sz,b)>w&&cur.length>1){let k=cur.length-1;while(k>1&&wide(cur.slice(0,k),sz,b)>w)k--;put(cur.slice(0,k));cur=on+cur.slice(k);if(k<2)break}}
     if(cur)L.push(cur);return L};
+  // سطر فيه تقيل وعادي: كل حتة بتترسم في مكانها، والكلام اللي عكس اتجاه السطر بيفضل بترتيبه
+  const mixed=(s,x0,w,yb,al,rtl,last,sz,b)=>{const T=bits(s,b).flatMap(([q,on])=>q.split(/(\s+)/).filter(Boolean).map(t=>({t,on,sp:!t.trim(),d:/[\u0600-\u06ff]/.test(t.replace(/[\u0660-\u0669\u06f0-\u06f9،؛؟]/g,''))?'R':/[A-Za-z]/.test(t)?'L':/\d|[\u0660-\u0669]/.test(t)?'N':''}))),me=rtl?'R':'L',G2=[];
+    for(let i=0;i<T.length;){if(!T[i].d||T[i].d===me||T[i].d==='N'){G2.push([T[i++]]);continue}let e=i;for(let k=i+1;k<T.length&&T[k].d!==me;k++)if(T[k].d)e=k;G2.push(T.slice(i,e+1));i=e+1}
+    for(const q of T){font(sz,q.on);q.w=g.measureText(q.t).width}const tw=T.reduce((a,q)=>a+q.w,0),ns=T.filter(q=>q.sp).length,add=al==='justify'&&!last&&tw<w&&tw>w*.7&&ns?(w-tw)/ns:0,W=tw+add*ns,a=al==='justify'?rtl?'right':'left':al;
+    let x=a==='center'?x0+(w-W)/2:a==='right'?x0+w-W:x0;const seq=rtl?[...G2].reverse():G2;g.textAlign='left';
+    for(const q of seq)for(const c of !rtl&&q.length>1?[...q].reverse():q){font(sz,c.on);g.direction=c.d==='R'||!c.d&&rtl?'rtl':'ltr';if(!c.sp)g.fillText(c.t,x,yb);x+=c.w+(c.sp?add:0)}};
   const mono=s=>{const a=/[\u0600-\u06ff]/.test(s),l=/[A-Za-z0-9]/.test(s);return !(a&&l)};
-  const line=(s,x0,w,yb,al,rtl,last,sz,b,col)=>{font(sz,b);g.fillStyle=col;g.direction=rtl?'rtl':'ltr';const tw=g.measureText(s).width;
+  const line=(s,x0,w,yb,al,rtl,last,sz,b,col)=>{g.fillStyle=col;if(HV.test(s))return mixed(s,x0,w,yb,al,rtl,last,sz,b);font(sz,b);g.direction=rtl?'rtl':'ltr';const tw=g.measureText(s).width;
     if(al==='justify'&&!last&&tw<w&&tw>w*.7&&mono(s)&&/\s/.test(s)){const ws=s.split(' '),sp=(w-ws.reduce((a,q)=>a+g.measureText(q).width,0))/(ws.length-1);let x=rtl?x0+w:x0;g.textAlign=rtl?'right':'left';for(const q of ws){g.fillText(q,x,yb);x+=(rtl?-1:1)*(g.measureText(q).width+sp)}return}
     const a=al==='justify'?rtl?'right':'left':al;g.textAlign=a==='center'?'center':a==='right'?'right':'left';
     // في وضع rtl نقطة البداية هي اليمين
@@ -278,11 +291,11 @@ async function pages(){await fonts();const G=geo(),PT=G.pw,PH=G.ph,MG=G.m,TOP=G.
   page();let brk=false;const pic=src=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   for(const b of S.doc){if(b.t==='br'){brk=true;continue}if(brk&&(y>TOP+1||G.g))page();brk=false;const face=f=>ff=b.x?`${f?`"${f}",`:''}Arial,"Naskh","Noto Naskh Arabic",sans-serif`:fam;face(b.f);for(const m of b.im||[]){const i=await pic(m.src);if(i)g.drawImage(i,m.x,m.y,m.w,m.h)}
     if(b.x&&b.t==='table'){const M=spans(b),w=b.w.map(v=>v*G.f),x0=MG+(G.iw-b.full*G.f)/2+b.off*G.f,X=[0];w.forEach(v=>X.push(X.at(-1)+v));const T=X.at(-1);if(y>TOP+1||G.g)y+=b.gap*G.f;
-      const cs=b.rows.map((r,i)=>r.map((c,j)=>{const m=M(i,j);if(!m)return null;const k=b.k[i][j]||{},sz=(k.sz||9)*G.f,t=plain(c),rt=rtlOf(t)||b.rtl&&!/[A-Za-z]/.test(t)&&!NUM.test(t),cw=X[j+m[1]]-X[j];face(k.f);return{m,k,sz,rt,cw,at:b.rtl?PT-x0-X[j]-cw:x0+X[j],L:t.split('\n').flatMap(q=>wrap(q,sz,k.b,cw-5,rt))}}));
+      const cs=b.rows.map((r,i)=>r.map((c,j)=>{const m=M(i,j);if(!m)return null;const k=b.k[i][j]||{},sz=(k.sz||9)*G.f,t=plain(c),rt=rtlOf(t)||b.rtl&&!/[A-Za-z]/.test(t)&&!NUM.test(t),cw=X[j+m[1]]-X[j];face(k.f);return{m,k,sz,rt,cw,at:b.rtl?PT-x0-X[j]-cw:x0+X[j],L:rich(c).split('\n').flatMap(q=>wrap(q,sz,k.b,cw-5,rt))}}));
       const hs=b.h.map((h,i)=>Math.max(h*G.f,...cs[i].map(q=>q&&q.m[0]===1?q.L.length*q.sz*1.4+2:0)));
       cs.forEach((r,i)=>{if(y+hs[i]>END+(G.g?0:20)&&y>TOP+1)page();r.forEach(q=>{if(!q)return;const h=sum(hs.slice(i,i+q.m[0]));if(q.k.bg){g.fillStyle='#'+q.k.bg;g.fillRect(q.at,y,q.cw,h)}face(q.k.f);if(!b.nb){g.strokeStyle='#333';g.lineWidth=.6;g.strokeRect(q.at,y,q.cw,h)}const lh=q.sz*1.4;q.L.forEach((s,n)=>line(s,q.at+2.5,q.cw-5,y+(h-q.L.length*lh)/2+(n+1)*lh-lh*.32,q.k.al||'center',q.rt,true,q.sz,q.k.b,q.k.fg?'#'+q.k.fg:'#111'))});y+=hs[i]});if(S.doc[S.doc.indexOf(b)+1]&&!S.doc[S.doc.indexOf(b)+1].x)y+=8;continue}
-    if(b.lh){const col=b.fg?'#'+b.fg:'#111',il=b.il||0,ir=b.ir||0,x0=MG+il,w=CW-il-ir,L=wrap(plain(b.text),b.sz,b.bold,w+1.5,b.rtl);y+=b.gap;L.forEach((s,n)=>{ensure(b.lh);line(s,x0,w,y+b.lh*.8,b.align,b.rtl,n===L.length-1,b.sz,b.bold,col);y+=b.lh});continue}
-    if(b.x){const sz=b.sz*G.f,L=wrap(plain(b.text),sz,b.bold,CW,b.rtl);if(y>MG+1)y+=b.gap*G.f;L.forEach(s=>{ensure(sz*1.4);line(s,MG,CW,y+sz,b.align,b.rtl,true,sz,b.bold,'#111');y+=sz*1.4});continue}
+    if(b.lh){const col=b.fg?'#'+b.fg:'#111',il=b.il||0,ir=b.ir||0,x0=MG+il,w=CW-il-ir,L=wrap(rich(b.text),b.sz,b.bold,w+1.5,b.rtl);y+=b.gap;L.forEach((s,n)=>{ensure(b.lh);line(s,x0,w,y+b.lh*.8,b.align,b.rtl,n===L.length-1,b.sz,b.bold,col);y+=b.lh});continue}
+    if(b.x){const sz=b.sz*G.f,L=wrap(rich(b.text),sz,b.bold,CW,b.rtl);if(y>MG+1)y+=b.gap*G.f;L.forEach(s=>{ensure(sz*1.4);line(s,MG,CW,y+sz,b.align,b.rtl,true,sz,b.bold,'#111');y+=sz*1.4});continue}
     if(b.t==='table'){const n=Math.max(...b.rows.map(r=>r.length)),w=colW(b.rows,CW),pad=5,sz=SIZE.cell,lh=sz*1.55;
       const cells=b.rows.map((r,i)=>w.map((cw,j)=>{const t=plain(r[j]),rt=rtlOf(t)||(b.rtl&&!/[A-Za-z]/.test(t)),hd=b.head&&!i;return{t,rt,hd,L:wrap(t,sz,hd,cw-2*pad,rt)}}));
       const rowH=r=>Math.max(1,...r.map(q=>q.L.length))*lh+2*pad;

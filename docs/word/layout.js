@@ -5,16 +5,17 @@ const AR=/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/,A
 const kind=s=>/[A-Za-z0-9\u00c0-\u024f\u0660-\u0669\u06f0-\u06f9]/.test(s)?'L':AR.test(s)?'R':'N';
 const rtlOf=s=>{const a=(s.match(ARg)||[]).length,l=(s.match(LAT)||[]).length;return a>0&&a>=l*.3};
 // السطر في ملف PDF متخزن بالترتيب اللي بيتشاف بيه، فبنرجّعه لترتيب القراية
-function logical(parts,rtl){
+const untag=s=>s.replace(/[\ue002\ue003]/g,'');
+function logical(parts,rtl,tagged){
   // الكلام جاي بترتيب ظهوره على الصفحة (من الشمال لليمين)، حرف حرف
-  const vis=parts.flatMap(s=>s.length>1?[...s]:[s]),out=rtl?vis.reverse():vis;
+  const vis=tagged?[...parts]:parts.flatMap(s=>s.length>1?[...s]:[s]),out=rtl?vis.reverse():vis;
   // نوع كل حرف: L إنجليزي، E رقم، R عربي، C فاصل بين الأرقام، N مسافة أو علامة
-  const ty=out.map(s=>/[A-Za-z\u00c0-\u024f]/.test(s)?'L':/[0-9\u0660-\u0669\u06f0-\u06f9]/.test(s)?'E':AR.test(s)?'R':/^[.,٫٬/:]$/.test(s)?'C':'N');
+  const ty=out.map(untag).map(s=>/[A-Za-z\u00c0-\u024f]/.test(s)?'L':/[0-9\u0660-\u0669\u06f0-\u06f9]/.test(s)?'E':AR.test(s)?'R':/^[.,٫٬/:]$/.test(s)?'C':'N');
   const n=out.length;
   if(rtl){let last='R';for(let i=0;i<n;i++){if(ty[i]==='E'&&last==='L')ty[i]='L';if(ty[i]==='L'||ty[i]==='R')last=ty[i]}
     const runs=[];for(let i=0;i<n;){const t0=ty[i];if(t0!=='L'&&t0!=='E'){i++;continue}let k=i;
       if(t0==='L'){let j=i;while(j+1<n&&ty[j+1]!=='R'&&ty[j+1]!=='E'){j++;if(ty[j]==='L')k=j}}
-      else for(;;){if(k+1<n&&ty[k+1]==='E')k++;else if(k+2<n&&(ty[k+1]==='C'||out[k+1]==='-')&&ty[k+2]==='E')k+=2;else break}
+      else for(;;){if(k+1<n&&ty[k+1]==='E')k++;else if(k+2<n&&(ty[k+1]==='C'||untag(out[k+1])==='-')&&ty[k+2]==='E')k+=2;else break}
       runs.push([i,k]);i=k+1}
     for(const [i,k] of runs)out.splice(i,k-i+1,...out.slice(i,k+1).reverse())}
   else for(let i=0;i<n;){if(ty[i]!=='R'){i++;continue}let j=i,k=i;while(j+1<n&&ty[j+1]!=='L'){j++;if(ty[j]==='R')k=j}out.splice(i,k-i+1,...out.slice(i,k+1).reverse());i=k+1}
@@ -130,10 +131,23 @@ async function paperOf(pg,W,H,{z,all},lines){
   const tone=(x0,y0,x1,y1)=>{x0=Math.max(0,Math.round(x0*K));x1=Math.min(CW,Math.round(x1*K));y0=Math.max(0,Math.round(y0*K));y1=Math.min(CH,Math.round(y1*K));const n={},st=Math.max(1,Math.floor(Math.sqrt((x1-x0)*(y1-y0)/6000)));let top=0,bg=[255,255,255];
     for(let y=y0;y<y1;y+=st)for(let x=x0;x<x1;x+=st){const o=(y*CW+x)*4,k=(D[o]>>3)*1024+(D[o+1]>>3)*32+(D[o+2]>>3),v=n[k]=(n[k]||0)+1;if(v>top){top=v;bg=[D[o],D[o+1],D[o+2]]}}return bg};
   const inkOf=(q,bg)=>{let f=bg,m=0;for(const i of q.slice(0,4)){const x1=Math.min(CW,(i.x+i.w)*K|0),y1=Math.min(CH,i.y*K|0);for(let y=Math.max(0,(i.y-i.h*.7)*K|0);y<y1;y++)for(let x=Math.max(0,i.x*K|0);x<x1;x++){const o=(y*CW+x)*4,c=[D[o],D[o+1],D[o+2]],d=far(c,bg);if(d>m){m=d;f=c}}}return m<60||Math.max(...f)<70?null:hex(f)};
+  // الكلام التقيل: من اسم الخط، ولو الملف راسم الحروف بنفسه يبقى من تخانة الحبر مقارنة بباقي الصفحة
+  {const thick=(w,h)=>{const x0=Math.max(1,(w[0].x-1)*K|0),x1=Math.min(CW-1,Math.ceil(Math.max(...w.map(i=>i.x+i.w))*K+2)),y0=Math.max(1,(w[0].y-h*1.1)*K|0),y1=Math.min(CH-1,Math.ceil((w[0].y+h*.35)*K)),bg=tone(x0/K,y0/K,x1/K,y1/K);let m=0,A=0,P=0;const v=(x,y)=>{const o=(y*CW+x)*4;return Math.abs(D[o]-bg[0])+Math.abs(D[o+1]-bg[1])+Math.abs(D[o+2]-bg[2])};
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)m=Math.max(m,v(x,y));if(m<90)return 0;const bar=[];for(let y=y0;y<=y1;y++){let n=0;for(let x=x0;x<x1;x++)if(v(x,y)>m*.2)n++;bar[y]=n>=(x1-x0)*.95}// خطوط الجدول مش من الكلام
+      for(let y=y0;y<y1;y++)if(!bar[y]&&!bar[y+1])for(let x=x0;x<x1;x++){const c=v(x,y);A+=c;P+=Math.hypot(c-v(x+1,y),c-v(x,y+1))}return P?2*A/P/K/h:0};
+    if(all.some(i=>i.t3&&i.s.trim())){const ws=[];for(const l of lineGroups(all))for(const i of l.it.filter(i=>i.s.trim()).sort((p,q)=>p.x-q.x)){const w=ws.at(-1),p=w?.at(-1);if(p&&w.l===l&&i.x-(p.x+p.w)<i.h*.18)w.push(i);else{ws.push([i]);ws.at(-1).l=l}}
+      const M=ws.map(w=>{const t0=thick(w,w[0].h);return{w,t0,t:t0,k:w.filter(i=>i.t3).length/w.length,ar:w.some(i=>AR.test(i.s))}}),ref=M.filter(q=>q.k<.2&&q.ar&&q.t&&!q.w[0].b).map(q=>q.t).sort((a,b)=>a-b),low=M.filter(q=>q.ar&&q.t).map(q=>q.t).sort((a,b)=>a-b),R=ref.length>2?ref[ref.length>>1]*1.15:Math.max(.1,(low[low.length>>2]||0)*1.15);
+      // الكلام المتجاور بنفس طريقة الرسم بيتقاس مع بعضه: كلمة رفيعة زي «في» لوحدها بتخدع
+      if(ref.length>2)for(let i=0;i<M.length;){let j=i+1;const on=q=>q.k>=.2;while(j<M.length&&on(M[j])===on(M[i])&&M[j].w.l===M[i].w.l&&Math.abs(M[j].w[0].h-M[i].w[0].h)<.5)j++;const g=M.slice(i,j).filter(q=>q.t),W=q=>q.w.reduce((s,i)=>s+i.w,0),s=g.reduce((a,q)=>a+W(q),0);if(s)for(const q of M.slice(i,j))q.t=g.reduce((a,q)=>a+q.t0*W(q),0)/s;i=j}
+      for(const q of M)if(q.k>=.2&&q.ar){const h=q.w[0].h,s=M.filter(o=>o.k<.2&&o.ar&&o.t0&&!o.w[0].b&&Math.abs(o.w[0].h-h)<1).map(o=>o.t0).sort((a,b)=>a-b),r=s.length>1&&ref.length>2?s[s.length>>1]*1.12:R;q.w.forEach(i=>i.b=q.t>r)}}
+    for(const l of lines)for(const c of l.cells)if(c.q?.length)c.b=c.q.every(i=>i.b)}
+  // تقيل في نص الكلام: علامة قبله وبعده. الحروف والأرقام بنفس ترتيبها في النص، فبتتعد معاها
+  const TR=/^[.:!?؟…%]*/,LN=/[\p{L}\p{N}]/u,flags=(q,rtl)=>{const a=[...q].sort((p,r)=>p.x-r.x).flatMap(i=>[...i.s].map(ch=>ch+(i.b?'\ue002':'\ue003'))),o=[];let w=[];for(const ch of logical(a,rtl,1)){if(ch==='\ue002'||ch==='\ue003'){w.forEach(()=>o.push(ch==='\ue002'));w=[]}else if(LN.test(ch))w.push(ch)}return o};
+  const heavy=(t,f)=>{if(!f.some(Boolean)||f.every(Boolean))return t;const ch=[...t];if(ch.filter(c=>LN.test(c)).length!==f.length)return t;let k=0,o='',on=false,sp='';for(const c of ch){if(!LN.test(c)){sp+=c;continue}const b=f[k++];if(b!==on){if(on){const m=TR.exec(sp)[0];o+=m+'\ue003'+sp.slice(m.length)}else o+=sp+'\ue002';sp='';on=b}o+=sp+c;sp=''}return o+(on?TR.exec(sp)[0]+'\ue003'+sp.replace(TR,''):sp)};
   const white=c=>Math.min(...c)>247,out=[];
   // الجداول المرسومة بخطوط
   for(const b of z?.bands||[]){for(const c of b.cells){const x0=b.xs[c.c0],x1=b.xs[c.c1+1],y0=b.y0+b.hs.slice(0,c.r).reduce((p,q)=>p+q,0),y1=y0+b.hs.slice(c.r,c.r2+1).reduce((p,q)=>p+q,0),bg=tone(x0+1,y0+1,x1-1,y1-1),q=all.filter(i=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return i.s.trim()&&x>x0&&x<x1&&y>y0&&y<y1});
-      c.k=c.k||{sz:9,al:'center',b:false,f:'Arial'};if(!white(bg))c.k.bg=hex(bg);const f=q.length&&inkOf(q,bg);if(f)c.k.fg=f}
+      c.k=c.k||{sz:9,al:'center',b:false,f:'Arial'};if(!white(bg))c.k.bg=hex(bg);const f=q.length&&inkOf(q,bg);if(f)c.k.fg=f;if(q.length){c.k.b=q.every(i=>i.b);if(!c.k.b)c.t=heavy(c.t,lineGroups(q).flatMap(l=>flags(l.it,rtlOf(l.it.map(i=>i.s).join('').normalize('NFKC')))))}}
     const s=compose([b],[],8);out.push({t:'table',x:1,rtl:s.rtl,rows:s.rows,k:s.look,w:s.widths,h:s.heights,m:s.merges,top:b.y0,bot:b.y1,X0:b.xs[0],X1:b.xs.at(-1)})}
   // الكلام: سطر السطر متحسوب من خط الكتابة، فبيقف في نفس ارتفاعه
   const lk=(c,h)=>{const q=c.q||[],bg=q.length?tone(q[0].x-1,q[0].y-h,q[0].x+q[0].w+1,q[0].y+h*.2):[255,255,255],hs=q.map(i=>i.h).sort((a,b)=>a-b);return{sz:Math.max(5,Math.round((hs[hs.length>>1]||h)*2)/2),b:c.b,f:c.f||'Arial',fg:inkOf(q,bg)||undefined}};
@@ -150,7 +164,7 @@ async function paperOf(pg,W,H,{z,all},lines){
     if(b.t==='table'||L[0].cells.length>1){
       // أعمدة من غير خطوط: كل عمود بمحاذاته، والمسافات بينهم أعمدة فاضية
       const iv=(b.iv||L[0].cells.map(c=>[c.x0,c.x1])).map(v=>[...v]).sort((p,q)=>p[0]-q[0]),C=iv.length,cs=iv.map(()=>[]),R0=[];
-      for(const l of L){const r=Array(C).fill(''),q=Array(C).fill(null);for(const c of l.cells){const j=Math.max(0,iv.findIndex(v=>c.x0<v[1]-.5&&c.x1>v[0]+.5));r[j]=r[j]?c.rtl?c.t+' '+r[j]:r[j]+' '+c.t:c.t;q[j]||=fit(lk(c,l.h),[c]);cs[j].push(c)}R0.push([r,q])}
+      for(const l of L){const r=Array(C).fill(''),q=Array(C).fill(null);for(const c of l.cells){const j=Math.max(0,iv.findIndex(v=>c.x0<v[1]-.5&&c.x1>v[0]+.5)),x=heavy(c.t,flags(c.q,c.rtl));r[j]=r[j]?c.rtl?x+' '+r[j]:r[j]+' '+x:x;q[j]||=fit(lk(c,l.h),[c]);cs[j].push(c)}R0.push([r,q])}
       const sp=a=>Math.max(...a)-Math.min(...a),al=cs.map(a=>{if(a.length<2)return'center';const l=sp(a.map(c=>c.x0)),r=sp(a.map(c=>c.x1)),m=sp(a.map(c=>(c.x0+c.x1)/2));return Math.min(l,r)>=.7&&m<=Math.min(l,r)+.3?'center':r<l-.5||r<=l+.5&&a.filter(c=>c.rtl).length*2>a.length?'right':'left'}),
         mid=[Math.max(4,iv[0][0]-20),...iv.slice(1).map((v,j)=>(v[0]+iv[j][1])/2),Math.min(W-4,iv[C-1][1]+20)],E=[],at=[];
       iv.forEach(([a,z],j)=>{const e=Math.max(0,Math.min(a-mid[j],mid[j+1]-z)),lo=al[j]==='left'?Math.max(mid[j],a-3):al[j]==='center'?a-e:j?mid[j]:a-3,hi=al[j]==='right'?Math.min(mid[j+1],z+3):al[j]==='center'?z+e:j<C-1?mid[j+1]:z+3;if(!E.length)E.push(lo);else if(lo-E.at(-1)>1)E.push(lo);at.push(E.length-1);E.push(hi)});
@@ -161,7 +175,7 @@ async function paperOf(pg,W,H,{z,all},lines){
     const c=L[0].cells[0],K1=fit(lk(c,L[0].h),n>1&&L.length>2?L.slice(0,-1).flatMap(l=>l.cells):L.flatMap(l=>l.cells)),lh=n>1?(L[n-1].y-L[0].y)/(n-1):Math.max(K1.sz*1.3,h0*1.2),x0=Math.min(...L.map(l=>l.cells[0].x0)),x1=Math.max(...L.map(l=>l.cells.at(-1).x1));
     // محاذاة الفقرة من أطراف سطورها نفسها
     const sd=f=>{const a=L.map(f);return Math.max(...a)-Math.min(...a)},a0=sd(l=>l.cells[0].x0),a1=sd(l=>l.cells.at(-1).x1),am=sd(l=>(l.cells[0].x0+l.cells.at(-1).x1)/2),al=n>1?am<Math.min(a0,a1)-1?'center':b.align==='center'?b.rtl?'right':'left':b.align:Math.abs((x0+x1)/2-W/2)<4&&x1-x0<W*.8?'center':b.rtl?'right':'left';
-    out.push({t:'p',x:1,text:b.text,rtl:b.rtl,align:al,bold:L.every(l=>l.cells.every(c=>c.b)),sz:K1.sz,f:K1.f,fg:K1.fg,lh,n,top:L[0].y-lh*.8,bot:L[n-1].y+lh*.2,X0:x0,X1:x1,q:L.flatMap(l=>l.cells.flatMap(c=>c.q||[]))})}
+    out.push({t:'p',x:1,text:heavy(b.text,L.flatMap(l=>l.cells.flatMap(c=>flags(c.q,c.rtl)))),rtl:b.rtl,align:al,bold:L.every(l=>l.cells.every(c=>c.b)),sz:K1.sz,f:K1.f,fg:K1.fg,lh,n,top:L[0].y-lh*.8,bot:L[n-1].y+lh*.2,X0:x0,X1:x1,q:L.flatMap(l=>l.cells.flatMap(c=>c.q||[]))})}
   if(!out.length)return null;out.sort((a,b)=>a.top-b.top);
   // كلمة صغيرة جنب كلام تاني على نفس الارتفاع (رقم جوه دايرة مثلًا): بتفضل في صورتها مكانها، بدل ما تزق اللي تحتها
   const stay=new Set;let cur=-1e9,pv=null;for(let i=0;i<out.length;i++){const b=out[i];if(b.t==='p'&&pv&&b.top<cur-3&&b.text.length<=12&&(b.X0>=pv.X1||b.X1<=pv.X0)){b.q.forEach(q=>stay.add(q));out.splice(i--,1);continue}
@@ -189,11 +203,13 @@ async function fromText(pg,mode){
   const vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const tc=await pg.getTextContent({disableNormalization:true});await pg.getOperatorList().catch(()=>{});
   const boldOf=n=>{try{const f=pg.commonObjs.get(n);return /bold|black|heavy|semibold|demi/i.test((f?.name||'')+(f?.fallbackName||''))||(f?.bold)}catch{return false}};
-  const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');return mode==='page'&&/times|serif|georgia|garamond|cambria|naskh|amiri|scheherazade/i.test(s)&&!/sans/i.test(s)||/times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
+  const t3=n=>{try{return!!pg.commonObjs.get(n)?.isType3Font}catch{return false}};const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');return mode==='page'&&/times|serif|georgia|garamond|cambria|naskh|amiri|scheherazade/i.test(s)&&!/sans/i.test(s)||/times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
   // كل جزء: مكانه على الصفحة (بنقلب المحور الرأسي عشان فوق = صفر)
   let its=[];for(const i of tc.items){if(!('str' in i)||!i.str)continue;const [a,b,c,d,e,f]=pdfjsLib.Util.transform(vp.transform,i.transform);
     if(Math.abs(b)>Math.abs(a)*.2&&Math.abs(a)>0)continue;// كلام مايل أو بالطول
-    const h=Math.hypot(c,d)||i.height||0;its.push({s:i.str,x:e,y:f,w:i.width,h,b:bc[i.fontName]??=boldOf(i.fontName),fn:fn[i.fontName]??=nameOf(i.fontName)})}
+    const h=Math.hypot(c,d)||i.height||0;its.push({s:i.str,x:e,y:f,w:i.width,h,t3:mode==='page'&&t3(i.fontName),fk:i.fontName,b:bc[i.fontName]??=boldOf(i.fontName),fn:fn[i.fontName]??=nameOf(i.fontName)})}
+  // مسافة مالهاش عرض بين حرفين لازقين (لام ألف في بعض الخطوط) مش مسافة: كانت بتقسم «كلام» نصين
+  its=its.filter(i=>i.s.trim()||i.w>i.h*.02||!(its.some(q=>q!==i&&q.s.trim()&&Math.abs(q.y-i.y)<1&&Math.abs(q.x+q.w-i.x)<q.h*.03)&&its.some(q=>q!==i&&q.s.trim()&&q.w>0&&Math.abs(q.y-i.y)<1&&Math.abs(q.x-i.x)<q.h*.03)));
   const chars=its.map(i=>i.s).join(''),bad=(chars.match(/[\ufffd\ue000-\uf8ff\u0000-\u0008]/g)||[]).length,letters=(chars.match(/[\p{L}\p{N}]/gu)||[]).length;
   if(letters<12||bad>chars.length*.03)return null;
   // التشكيل بيتلزق في حرفه
