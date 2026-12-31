@@ -507,6 +507,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
 
   <div class="card">
     <h2><span class="ms" aria-hidden="true">description</span> الصفحات <span id="count" style="color:var(--muted);font-weight:400"></span></h2>
+    <div id="oldBox" role="status" hidden style="margin:0 0 12px;font-weight:700">الملف اللي فات خلص، فالصور القديمة اتشالت. <button class="btn" id="oldBtn" type="button">رجّع القديم مع الجديد</button></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty">لسه مافيش صور. اختار صور من فوق.</div>
   </div>
@@ -544,6 +545,8 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
   var nextId = 1;
   var opts = { crop: "auto", size: "a4", orient: "auto", margin: "20", enhance: "doc", quality: "max" };
   var lastPdf = null;
+  var used = false, old = null; // used: الملف اتحفظ أو اتبعت أو اتطبع، فالصور الجديدة تبقى ملف جديد
+  function dropOld() { old = null; $("oldBox").hidden = true; }
 
   // ---------- الإعدادات ----------
   document.querySelectorAll(".seg").forEach(function (seg) {
@@ -565,8 +568,10 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
   $("cam").addEventListener("change", function (e) { addFiles(e.target.files, true); e.target.value = ""; });
   $("camBtn").addEventListener("click", function () { $("cam").click(); });
   $("clearBtn").addEventListener("click", function () {
-    if (confirm("تمسح كل الصور؟")) { pages = []; render(); }
+    if (confirm("تمسح كل الصور؟")) { pages = []; used = false; dropOld(); render(); }
   });
+  // الصور القديمة بترجع قبل الجديدة: ينفع لو كنت ناسي ورقة وعايز تزوّدها
+  $("oldBtn").addEventListener("click", function () { if (old) pages = old.concat(pages); used = false; dropOld(); render(); });
   var drop = $("drop");
   ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { if (isFileDrag(e)) { e.preventDefault(); drop.classList.add("over"); } }); });
   ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove("over"); }); });
@@ -587,9 +592,11 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
                  quad: q ? q.map(function (pt) { return [pt[0] * k, pt[1] * k]; }) : null, manual: false };
       }).catch(function () { bad++; return null; });
     })).then(function (items) {
-      items.forEach(function (it) { if (it) pages.push(it); });
-      busy(false); render();
       var added = items.filter(Boolean);
+      if (added.length && used && pages.length) { old = pages; pages = []; $("oldBox").hidden = false; }
+      if (added.length) used = false;
+      added.forEach(function (it) { pages.push(it); });
+      busy(false); render();
       if (edit && added.length) openEditor(added[added.length - 1], true);
       if (bad) alert(bad + " صورة ماتفتحتش. لو صور آيفون (HEIC)، غيّر إعداد الكاميرا لـ «الأكثر توافقًا» أو ابعتها لنفسك على واتساب وحمّلها تاني.");
     });
@@ -1005,7 +1012,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
       var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-      toast("✔ اتحفظ: " + file.name + " (" + (file.size / 1048576).toFixed(1) + " MB)");
+      toast("✔ اتحفظ: " + file.name + " (" + (file.size / 1048576).toFixed(1) + " MB)"); used = true; dropOld();
     });
   });
 
@@ -1014,7 +1021,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
     makePdf().then(function (file) {
       if (!file) return;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: file.name }).catch(function () {});
+        navigator.share({ files: [file], title: file.name }).then(function () { used = true; dropOld(); }).catch(function () {});
       } else {
         $("makeBtn").click();
         alert("الجهاز ده مش بيدعم الإرسال المباشر من المتصفح. الملف اتحفظ، وتقدر تبعته من الملفات أو واتساب.");
@@ -1036,7 +1043,7 @@ html body .tbar .tb .tb-i svg.wp{width:100%;height:100%;display:block}
     (function next() {
       if (i >= (card ? groups.length : pages.length)) {
         busy(false);
-        setTimeout(function () { window.print(); }, 300);
+        setTimeout(function () { window.print(); used = true; dropOld(); }, 300);
         return;
       }
       var c = card ? cardSheet(groups[i].map(function (p) { return drawProcessed(p, 2000); }))

@@ -13,7 +13,7 @@ const PART_B={identity:'الهوية البصرية',pattern:'النمط الت�
 const store=(mode,fn)=>new Promise(r=>{try{const q=indexedDB.open('adaat-taadeel',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>r();q.onsuccess=()=>{const t=q.result.transaction('s',mode),x=fn(t.objectStore('s'));t.oncomplete=()=>r(x.result);t.onerror=()=>r()}}catch{r()}});
 let tm,ready=null;const keep=()=>{ready=null;clearTimeout(tm);tm=setTimeout(()=>store('readwrite',s=>s.put(S,'job')),250)};
 
-const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const say=(t,info)=>{$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').classList.toggle('err',!info)};
 const ERR={not_granted:'لازم تسمح للصفحة تستخدم Claude عشان تقرا الصورة. حدّث الصفحة وجرّب تاني.',sampling_disabled:'استخدام Claude غير متاح في الحساب ده.',images_unavailable:'إرسال الصور إلى Claude غير متاح هنا.',rate_limited:'وصلت لحد الاستخدام حاليًا. استنى شوية وكمّل.',session_expired:'سجّل دخولك في Claude من جديد وكمّل.',image_rejected:'الصورة مرفوضة. جرّب JPG أو PNG.',refused:'Claude اعتذر عن قراءة الصورة دي.',invalid_json:'الرد وصل ناقص. اضغط كمّل لإعادة المحاولة.',cancelled:'اتوقف.'};
 const why=e=>ERR[e?.code]||'حصل خطأ في الاتصال. اضغط كمّل لإعادة المحاولة.';
 
@@ -22,8 +22,11 @@ const script=u=>new Promise((r,j)=>document.head.append(el('script',{src:u,onloa
 async function pdf(){if(!window.pdfjsLib){await script(PDF+'pdf.min.js');await script(PDF+'pdf.worker.min.js')}return pdfjsLib}
 const canvas=(w,h)=>{const c=el('canvas',{width:Math.round(w),height:Math.round(h)}),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return [c,x]};
 function addPage(c,f,meta,mm){S.pages.push({id:'p'+Date.now().toString(36)+S.pages.length,src:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height,mm,on:S.pages.filter(p=>p.on).length<5,pal:palette(c),file:{name:f.name||'صورة ملصقة',type:f.type,kb:Math.round(f.size/1024),...meta}})}
+// بعد التحويل (أو لو الموجود من زيارة قديمة) الملف الجديد بياخد مكان القديم، وزرار بيرجّعه. قبل التحويل بيتضاف عليه
+let stale=false;
 async function add(files){
-  if(ctl)return;say('');warm();
+  if(ctl||!files.length)return;say('');warm();
+  const old=S.pages.length&&(stale||S.a||Object.keys(S.ext).length)?S:null,was=stale;stale=false;if(old){S={pages:[],ext:{},a:null,b:null,mode:S.mode,fmt:S.fmt,lay:S.lay,mark:S.mark};for(const k in stat)delete stat[k];$('saved').textContent=''}
   for(const f of files){
     if(S.pages.length>=MAX){say(`الحد الأقصى ${MAX} صفحة في المرة.`);break}
     try{
@@ -40,7 +43,9 @@ async function add(files){
         addPage(c,f,{size:`${b.width}×${b.height} بكسل`},d&&![72,96].includes(Math.round(d))&&Math.min(...mm)>=30?mm:null)}
     }catch(e){console.error(e);say(`تعذّر فتح "${f.name}". استخدم JPG أو PNG أو PDF بدون كلمة سر.`)}
   }
-  S.a=S.b=null;keep();draw()}
+  if(old&&!S.pages.length){S=old;stale=was;keep();draw();exactRead();return}
+  S.a=S.b=null;keep();draw();
+  if(old&&$('msg').hidden){say('اتشال القديم وبقى الجديد مكانه. ',true);$('msg').append(el('button',{type:'button',textContent:'رجّع القديم',onclick(){if(ctl)return;S=old;stale=was;say('');$('saved').textContent='';keep();draw();exactRead()}}))}}
 
 // ---- مقاس الطباعة: من دقة الصورة المسجلة جوه الملف (PNG أو JPEG) ----
 async function dpiOf(f){try{const v=new DataView(await f.slice(0,262144).arrayBuffer()),tag=(o)=>String.fromCharCode(...[0,1,2,3].map(i=>v.getUint8(o+i)));
@@ -436,5 +441,5 @@ async function desktop(){const d=await window.claude?.use('desktop').catch(()=>n
   show(await d.install?.state().catch(()=>'unavailable')||'unavailable');
   b.onclick=()=>d.install[b.dataset.t==='installed'?'open':'request']().then(t=>{if(t!=='opened'&&t!=='cancelled')show(t)},()=>show('failed'))}
 desktop();
-store('readonly',s=>s.get('job')).then(j=>{if(j?.pages?.length&&!S.pages.length){S=j;for(const k in S.ext)if(S.ext[k].local&&!S.ext[k].base){delete S.ext[k];S.a=S.b=null}draw();exactRead()}});
+store('readonly',s=>s.get('job')).then(j=>{if(j?.pages?.length&&!S.pages.length){S=j;stale=true;for(const k in S.ext)if(S.ext[k].local&&!S.ext[k].base){delete S.ext[k];S.a=S.b=null}draw();exactRead()}});
 }

@@ -8,7 +8,7 @@ let P=null;const ocr=()=>P||=(async()=>{
   const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1,gz=typeof DecompressionStream=='function';
   const wasm=gz?get(MT?'wasmmt.gz':'wasm1.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip')))).then(buf):(MT?fetch(T+'lib/ort-wasm-simd-threaded.wasm').then(buf):get('wasm.bin').then(buf));
   const [w,d,a,e]=await Promise.all([wasm,...['det','ar','en'].map(n=>get(n+'.bin').then(buf)),script(T+'lib/ort.wasm.min.js')]);
-  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js?v=2')})().catch(e=>{P=null;throw e});
+  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js?v=3')})().catch(e=>{P=null;throw e});
 self.readScan=async(src,tell,stop)=>{await ocr();self.__ocrL=null;const r=await localOCR.read(src,n=>tell&&tell(n),stop);return{L:self.__ocrL||[],WH:self.__ocrWH,img:r.src||src}};
 self.warm=()=>ocr().then(()=>localOCR.warm());
 self.addModel=async(k,b)=>{await ocr();return localOCR.model(k,b)};

@@ -23,7 +23,7 @@ const ocr=once(async()=>{
   const MT=self.crossOriginIsolated&&(navigator.hardwareConcurrency||1)>1,gz=typeof DecompressionStream=='function';
   const wasm=gz?get(MT?'wasmmt.gz':'wasm1.gz').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip')))).then(buf):(MT?fetch(T+'lib/ort-wasm-simd-threaded.wasm').then(buf):get('wasm.bin').then(buf));
   const [w,d,a,e]=await Promise.all([wasm,...['det','ar','en'].map(n=>get(n+'.bin').then(buf)),window.ort?0:script(T+'lib/ort.wasm.min.js')]);
-  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js?v=2')});
+  await script(T+'ocr-chars.js');self.OCRDATA={wasm:w,det:d,ar:a,en:e,...self.OCRCHARS};await script('ocr.js?v=3')});
 
 // ---- إضافة الملفات ----
 const canvas=(w,h)=>{const c=el('canvas',{width:Math.round(w),height:Math.round(h)}),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]};
@@ -122,8 +122,11 @@ async function asPaper(L,W,H,img,rest,tell){
       if(cs.length===1){const k=s.look[r][cs[0]]||{sz:11,al:'center'},t=cell(r,cs[0]);out.push({t:'p',x:1,text:t,rtl:rtlOf(t),align:k.al,bold:k.b,sz:k.sz,gap})}else out.push(grid(r,r+1,0,s.widths.length-1,1));gap=0}};
   let at=0;for(const t of s.tabs){text(at,t.r);out.push(grid(t.r,t.r+t.n,t.c0,t.c1));gap=0;at=t.r+t.n}text(at,s.rows.length);return out}
 async function fromImage(page,tell){
-  await ocr();self.__ocrL=null;const src=await render(page),r=await localOCR.read(src,n=>tell(`بيقرا الورقة… ${n}%`),stopper?.signal),L0=self.__ocrL||[],[W,H]=self.__ocrWH||[1000,1400];tell('بيرتب الجدول…');
+  await ocr();self.__ocrL=null;const src=await render(page),D=await self.PdfLayout.design(src).catch(e=>{console.warn(e);return null}),r=await localOCR.read(D?.img||src,n=>tell(`بيقرا الورقة… ${n}%`),stopper?.signal),L0=self.__ocrL||[],[W,H]=self.__ocrWH||[1000,1400];tell('بيرتب الجدول…');
   const im=await new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src=r.src||src});// src فاضي = الورقة كانت معدولة من الأول
+  // تصميم ملوّن: بيحتفظ بشكله زي ملف الـPDF. الجدول الحقيقي المليان بيفضل جدول
+  if(im&&D&&!r.src){const s=await self.PdfLayout.scanSheet({L:L0,WH:[W,H],img:im.src,pw:PT}).catch(()=>null),real=s?.tabs.some(t=>{const C=t.c1-t.c0+1;if(C<3||t.n<3)return false;let n=0;for(let r=t.r;r<t.r+t.n;r++)for(let c=t.c0;c<=t.c1;c++)if(s.rows[r][c])n++;return n>C*t.n*.7});
+    if(!real){await pdfjs();const g=await self.PdfLayout.picture({L:L0,WH:[W,H],img:src,clean:D.img,boxes:D.boxes,base:r.base,eye:self.DigitEye&&await self.DigitEye.load().then(()=>self.DigitEye.read,()=>null)}).catch(e=>{console.warn(e);return null});if(g){page.geo=g;return g.blocks}}}
   const x=im&&await asPaper(L0,W,H,im.src,l=>loose(l,W,H,im),tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e);return null});return x||loose(L0,W,H,im)}
 function loose(L,W,H,im){
   // كل قطعة كلام بمكانها → سطور → عناوين وفقرات وجداول (نفس طريقة ملفات PDF)
