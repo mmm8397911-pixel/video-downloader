@@ -171,6 +171,30 @@ def _device_id():
     return v
 
 
+def _quality_file():
+    base = os.environ.get("APPDATA") or os.path.expanduser("~")
+    return os.path.join(base, "Mabrouk", "quality.txt")
+
+
+def load_quality():
+    """آخر جودة اختارها المستخدم؛ لو مفيش أو الملف بايظ بيبدأ على الافتراضي."""
+    try:
+        with open(_quality_file(), encoding="utf-8") as f:
+            v = f.read().strip()
+    except (OSError, ValueError):
+        return DEFAULT_QUALITY
+    return v if v in QUALITIES else DEFAULT_QUALITY
+
+
+def save_quality(name):
+    try:
+        os.makedirs(os.path.dirname(_quality_file()), exist_ok=True)
+        with open(_quality_file(), "w", encoding="utf-8") as f:
+            f.write(name)
+    except OSError:
+        pass                      # مش مهم: الاختيار شغال للمرة دي
+
+
 def report_usage(kind):
     """يبعت إشارة الاستخدام في الخلفية؛ لو النت مش شغال بيتجاهلها."""
     if not USAGE_URL:
@@ -896,7 +920,7 @@ def run_gui():
     chips = tk.Frame(opts, bg=C["card"])
     chips.pack(fill="x", pady=(0, 8))
     tk.Label(chips, text="الجودة:", bg=C["card"], fg=C["muted"], font=F(10)).pack(side="right", padx=(0, 10))
-    quality = tk.StringVar(value=DEFAULT_QUALITY)
+    quality = tk.StringVar(value=load_quality())
     chip_widgets = {}
 
     def paint_chips():
@@ -912,6 +936,7 @@ def run_gui():
         def pick(n=name):
             quality.set(n)
             paint_chips()
+            save_quality(n)
         note = f" ({QUALITY_NOTES[name]})" if name in QUALITY_NOTES else ""
         w = flat_btn(chips, ("🎵 " if QUALITIES[name][1] else "") + name + note, pick, padx=9, pady=5)
         w.pack(side="right", padx=(0, 6))
