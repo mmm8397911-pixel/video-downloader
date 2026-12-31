@@ -22,7 +22,8 @@ function logical(parts,rtl){
 // علامة الترقيم اللي في آخر الجملة بتظهر في أول السطر لما اتجاه الصفحة عكس اتجاه الجملة
 const punct=s=>{const m=/^(\ue000?)([.،,:;؛!?؟]+)\s*(\S.*)$/s.exec(s);return m&&!/^[.]{2,}/.test(m[2])?m[1]+m[3]+m[2]:s};
 const MIRROR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<','«':'»','»':'«'};
-const fixText=s=>s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ([،.,:؛!?؟)\]»])/g,'$1').replace(/([(\[«]) /g,'$1').trim();
+// المسافة جنب القوس بتتشال لو القوسين موجودين. «أ) كلام» قوس واحد، ومسافته بتفضل
+const fixText=s=>(s=>/[(\[«]/.test(s)&&/[)\]»]/.test(s)?s.replace(/ ([)\]»])/g,'$1').replace(/([(\[«]) /g,'$1'):s)(s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ([،.,:؛!?؟])/g,'$1')).trim();
 
 
 // ---- خطوط الجداول المرسومة جوه ملف PDF: بتدّي الخانات بالظبط ----
@@ -106,7 +107,7 @@ function compose(bands,lines,tol){
     bx={};for(const s in box){const [r,c]=s.split(',').map(Number);let n=C-1-c;const m=merges.find(m=>m[0]===r&&m[3]===n);if(m)n=m[1];bx[r+','+n]=box[s]}}
   return{rtl,rows,look,heights,widths,merges,border,unsure,tabs,box:bx}}
 const alignIn=(l,r,x0,x1)=>{const w=x1-x0,a=l-x0,b=x1-r;const n=Math.min(a,b),m=Math.max(a,b);return n<w*.04+3&&m>Math.max(n,2)*2.5||m-n>=Math.max(w*.14,3)?a>b?'right':'left':'center'};
-function sheetOf(its,grids){
+function bandsOf(its,grids){
   const gs=[];for(const g of [...grids].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)))if(g.xs.length>=3&&!gs.some(o=>g.y0<o.y1-1&&g.y1>o.y0+1))gs.push(g);if(!gs.length)return null;
   const at=(i,g)=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return x>g.x0&&x<g.x1&&y>g.y0&&y<g.y1},outside=its.filter(i=>!gs.some(g=>at(i,g)));
   const bands=gs.map(g=>{const xs=g.xs,ys=g.ys,C=xs.length-1,R=ys.length-1,cells=[],own=Array.from({length:R},()=>[]),bx=Array.from({length:R},()=>Array.from({length:C},()=>[]));
@@ -115,14 +116,80 @@ function sheetOf(its,grids){
     for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(own[r][c])continue;let c1=c,r2=r;while(c1+1<C&&!own[r][c1+1]&&!hasV(xs[c1+1],ys[r],ys[r+1]))c1++;while(r2+1<R&&!hasH(ys[r2+1],xs[c],xs[c1+1]))r2++;
       const it=[];for(let a=r;a<=r2;a++)for(let b=c;b<=c1;b++){own[a][b]=1;it.push(...bx[a][b])}cells.push({r,c0:c,r2,c1,t:it.some(i=>i.s.trim())?lineGroups(it).map(l=>lineText(l.it)).join('\n').trim():'',k:lookOf(it,xs[c],xs[c1+1])})}
     return{xs,y0:g.y0,y1:g.y1,hs:ys.slice(1).map((y,i)=>y-ys[i]),cells}});
+  return{gs,bands,outside}}
+function sheetOf(its,grids){const z=bandsOf(its,grids);if(!z)return null;const{bands,outside}=z;
   const lines=lineGroups(outside).map(l=>{const segs=[];let cur=[];for(const i of [...l.it].sort((p,q)=>p.x-q.x)){const p=cur.filter(q=>q.s.trim()).at(-1);if(p&&i.s.trim()&&i.x-(p.x+p.w)>l.h*1.6){segs.push(cur);cur=[]}cur.push(i)}segs.push(cur);
     return{y:l.y-l.h*.35,h:l.h,segs:segs.map(q=>q.filter(i=>i.s.trim()).length?{t:lineText(q),x0:Math.min(...q.filter(i=>i.s.trim()).map(i=>i.x)),x1:Math.max(...q.filter(i=>i.s.trim()).map(i=>i.x+i.w)),k:lookOf(q,0,1)}:null).filter(Boolean)}}).filter(l=>l.segs.length);
   return compose(bands,lines,8)}
+// ---- ملف PDF عادي → نفس الصفحة: المقاس والهوامش والخط والألوان والجداول والصور في مكانها. القياسات بالنقطة ----
+async function paperOf(pg,W,H,{z,all},lines){
+  const K=2,cv=document.createElement('canvas');cv.width=Math.ceil(W*K);cv.height=Math.ceil(H*K);const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  await pg.render({canvasContext:g,viewport:pg.getViewport({scale:K})}).promise;const px=g.getImageData(0,0,cv.width,cv.height),D=px.data,CW=cv.width,CH=cv.height;
+  const hex=c=>c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),far=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+  // لون الخلفية = أكتر لون متكرر، ولون الكلام = أبعد لون عنها
+  const tone=(x0,y0,x1,y1)=>{x0=Math.max(0,Math.round(x0*K));x1=Math.min(CW,Math.round(x1*K));y0=Math.max(0,Math.round(y0*K));y1=Math.min(CH,Math.round(y1*K));const n={},st=Math.max(1,Math.floor(Math.sqrt((x1-x0)*(y1-y0)/6000)));let top=0,bg=[255,255,255];
+    for(let y=y0;y<y1;y+=st)for(let x=x0;x<x1;x+=st){const o=(y*CW+x)*4,k=(D[o]>>3)*1024+(D[o+1]>>3)*32+(D[o+2]>>3),v=n[k]=(n[k]||0)+1;if(v>top){top=v;bg=[D[o],D[o+1],D[o+2]]}}return bg};
+  const inkOf=(q,bg)=>{let f=bg,m=0;for(const i of q.slice(0,4)){const x1=Math.min(CW,(i.x+i.w)*K|0),y1=Math.min(CH,i.y*K|0);for(let y=Math.max(0,(i.y-i.h*.7)*K|0);y<y1;y++)for(let x=Math.max(0,i.x*K|0);x<x1;x++){const o=(y*CW+x)*4,c=[D[o],D[o+1],D[o+2]],d=far(c,bg);if(d>m){m=d;f=c}}}return m<60||Math.max(...f)<70?null:hex(f)};
+  const white=c=>Math.min(...c)>247,out=[];
+  // الجداول المرسومة بخطوط
+  for(const b of z?.bands||[]){for(const c of b.cells){const x0=b.xs[c.c0],x1=b.xs[c.c1+1],y0=b.y0+b.hs.slice(0,c.r).reduce((p,q)=>p+q,0),y1=y0+b.hs.slice(c.r,c.r2+1).reduce((p,q)=>p+q,0),bg=tone(x0+1,y0+1,x1-1,y1-1),q=all.filter(i=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return i.s.trim()&&x>x0&&x<x1&&y>y0&&y<y1});
+      c.k=c.k||{sz:9,al:'center',b:false,f:'Arial'};if(!white(bg))c.k.bg=hex(bg);const f=q.length&&inkOf(q,bg);if(f)c.k.fg=f}
+    const s=compose([b],[],8);out.push({t:'table',x:1,rtl:s.rtl,rows:s.rows,k:s.look,w:s.widths,h:s.heights,m:s.merges,top:b.y0,bot:b.y1,X0:b.xs[0],X1:b.xs.at(-1)})}
+  // الكلام: سطر السطر متحسوب من خط الكتابة، فبيقف في نفس ارتفاعه
+  const lk=(c,h)=>{const q=c.q||[],bg=q.length?tone(q[0].x-1,q[0].y-h,q[0].x+q[0].w+1,q[0].y+h*.2):[255,255,255],hs=q.map(i=>i.h).sort((a,b)=>a-b);return{sz:Math.max(5,Math.round((hs[hs.length>>1]||h)*2)/2),b:c.b,f:c.f||'Arial',fg:inkOf(q,bg)||undefined}};
+  // سطور ورا بعض فيها كذا جزء بتبقى جدول واحد بس لو أعمدتها واقفة تحت بعض فعلًا، وإلا كل سطر لوحده بمكانه
+  const parts=[];for(const b of group(lines,W,{src:1})){if(b.t!=='table'){parts.push(b);continue}
+    let cols=null,seg=null;for(const l of b.L){if(l.cells.length<2){parts.push({...b,t:'p',text:l.cells[0].t,rtl:l.cells[0].rtl,align:l.cells[0].rtl?'right':'left',L:[l]});seg=null;continue}
+      const p=seg?.L.at(-1),at=seg&&l.y-p.y<Math.max(l.h,p.h)*4?l.cells.map(c=>{const h=cols.map((v,k)=>c.x0<v.x1-1&&c.x1>v.x0+1?k:-1).filter(k=>k>=0);if(h.length!==1)return-1;const v=cols[h[0]];return Math.min(Math.abs(c.x0-v.l),Math.abs(c.x1-v.r),Math.abs((c.x0+c.x1)/2-v.m))<3?h[0]:-1}):[-1];
+      if(at.includes(-1)||new Set(at).size<at.length){cols=l.cells.map(c=>({x0:c.x0,x1:c.x1,l:c.x0,r:c.x1,m:(c.x0+c.x1)/2}));parts.push(seg={t:'table',L:[l]})}
+      else{seg.L.push(l);l.cells.forEach((c,k)=>{const v=cols[at[k]];v.x0=Math.min(v.x0,c.x0);v.x1=Math.max(v.x1,c.x1)})}
+      seg.iv=cols.map(v=>[v.x0,v.x1])}}
+  // الخط البديل لو أعرض من خط الملف: المقاس بيصغر سنة عشان الكلام مايكسرش على سطر زيادة
+  mc||=document.createElement('canvas').getContext('2d');const fit=(k,cs)=>{mc.font=`${k.b?700:400} 100px "${k.f}",Arial`;const have=cs.reduce((s,c)=>s+c.x1-c.x0,0),need=cs.reduce((s,c)=>s+mc.measureText(c.t).width,0)*k.sz/100,r=have/need;if(r<.985)k.sz=Math.max(5,Math.floor(k.sz*Math.max(.8,r)*2)/2);return k};
+  for(const b of parts){const L=b.L,h0=Math.max(...L.map(l=>l.h)),n=L.length;
+    if(b.t==='table'||L[0].cells.length>1){
+      // أعمدة من غير خطوط: كل عمود بمحاذاته، والمسافات بينهم أعمدة فاضية
+      const iv=(b.iv||L[0].cells.map(c=>[c.x0,c.x1])).map(v=>[...v]).sort((p,q)=>p[0]-q[0]),C=iv.length,cs=iv.map(()=>[]),R0=[];
+      for(const l of L){const r=Array(C).fill(''),q=Array(C).fill(null);for(const c of l.cells){const j=Math.max(0,iv.findIndex(v=>c.x0<v[1]-.5&&c.x1>v[0]+.5));r[j]=r[j]?c.rtl?c.t+' '+r[j]:r[j]+' '+c.t:c.t;q[j]||=fit(lk(c,l.h),[c]);cs[j].push(c)}R0.push([r,q])}
+      const sp=a=>Math.max(...a)-Math.min(...a),al=cs.map(a=>{if(a.length<2)return'center';const l=sp(a.map(c=>c.x0)),r=sp(a.map(c=>c.x1)),m=sp(a.map(c=>(c.x0+c.x1)/2));return Math.min(l,r)>=.7&&m<=Math.min(l,r)+.3?'center':r<l-.5||r<=l+.5&&a.filter(c=>c.rtl).length*2>a.length?'right':'left'}),
+        mid=[Math.max(4,iv[0][0]-20),...iv.slice(1).map((v,j)=>(v[0]+iv[j][1])/2),Math.min(W-4,iv[C-1][1]+20)],E=[],at=[];
+      iv.forEach(([a,z],j)=>{const e=Math.max(0,Math.min(a-mid[j],mid[j+1]-z)),lo=al[j]==='left'?Math.max(mid[j],a-3):al[j]==='center'?a-e:j?mid[j]:a-3,hi=al[j]==='right'?Math.min(mid[j+1],z+3):al[j]==='center'?z+e:j<C-1?mid[j+1]:z+3;if(!E.length)E.push(lo);else if(lo-E.at(-1)>1)E.push(lo);at.push(E.length-1);E.push(hi)});
+      const rows=[],k=[],N=E.length-1;for(const[r,q]of R0){const a=Array(N).fill(''),o=Array(N).fill(null);r.forEach((x,j)=>{a[at[j]]=x;if(q[j])o[at[j]]={...q[j],al:al[j]}});rows.push(a);k.push(o)}
+      const w=E.slice(1).map((x,j)=>x-E[j]),cy=L.map(l=>l.y-l.h*.35),ed=n>1?[cy[0]-Math.min((cy[1]-cy[0])/2,L[0].h*1.2),...cy.slice(1).map((v,i)=>(v+cy[i])/2),cy[n-1]+Math.min((cy[n-1]-cy[n-2])/2,L[n-1].h*1.2)]:[cy[0]-L[0].h*.68,cy[0]+L[0].h*.68],hs=ed.slice(1).map((v,i)=>v-ed[i]),rtl=L.flatMap(l=>l.cells).filter(c=>c.rtl).length*2>=L.flatMap(l=>l.cells).length,top=ed[0];
+      if(rtl){rows.forEach(r=>r.reverse());k.forEach(r=>r.reverse());w.reverse()}
+      out.push({t:'table',x:1,nb:1,rtl,rows,k,w,h:hs,m:[],top,bot:ed[n],X0:E[0],X1:E[N]});continue}
+    const c=L[0].cells[0],K1=fit(lk(c,L[0].h),n>1&&L.length>2?L.slice(0,-1).flatMap(l=>l.cells):L.flatMap(l=>l.cells)),lh=n>1?(L[n-1].y-L[0].y)/(n-1):Math.max(K1.sz*1.3,h0*1.2),x0=Math.min(...L.map(l=>l.cells[0].x0)),x1=Math.max(...L.map(l=>l.cells.at(-1).x1));
+    // محاذاة الفقرة من أطراف سطورها نفسها
+    const sd=f=>{const a=L.map(f);return Math.max(...a)-Math.min(...a)},a0=sd(l=>l.cells[0].x0),a1=sd(l=>l.cells.at(-1).x1),am=sd(l=>(l.cells[0].x0+l.cells.at(-1).x1)/2),al=n>1?am<Math.min(a0,a1)-1?'center':b.align==='center'?b.rtl?'right':'left':b.align:Math.abs((x0+x1)/2-W/2)<4&&x1-x0<W*.8?'center':b.rtl?'right':'left';
+    out.push({t:'p',x:1,text:b.text,rtl:b.rtl,align:al,bold:L.every(l=>l.cells.every(c=>c.b)),sz:K1.sz,f:K1.f,fg:K1.fg,lh,n,top:L[0].y-lh*.8,bot:L[n-1].y+lh*.2,X0:x0,X1:x1,q:L.flatMap(l=>l.cells.flatMap(c=>c.q||[]))})}
+  if(!out.length)return null;out.sort((a,b)=>a.top-b.top);
+  // كلمة صغيرة جنب كلام تاني على نفس الارتفاع (رقم جوه دايرة مثلًا): بتفضل في صورتها مكانها، بدل ما تزق اللي تحتها
+  const stay=new Set;let cur=-1e9,pv=null;for(let i=0;i<out.length;i++){const b=out[i];if(b.t==='p'&&pv&&b.top<cur-3&&b.text.length<=12&&(b.X0>=pv.X1||b.X1<=pv.X0)){b.q.forEach(q=>stay.add(q));out.splice(i--,1);continue}
+    // نفس الكلام لو الصغيرة جت الأول (نقطة القايمة)
+    if(pv?.t==='p'&&b.top<cur-3&&pv.text.length<=3&&(b.X0>=pv.X1||b.X1<=pv.X0)){pv.q.forEach(q=>stay.add(q));out.splice(--i,1);cur=pv.c0;pv=null}
+    // سطرين متقاربين: سطر الكلام بيصغر على قد المسافة الحقيقية
+    if(pv?.t==='p'&&pv.n===1&&b.top<pv.bot&&b.top-pv.top>pv.sz*.85){cur-=pv.bot-b.top;pv.bot=b.top;pv.lh=pv.bot-pv.top}b.c0=cur;cur=Math.max(cur,b.top)+b.bot-b.top;pv=b}out.forEach(b=>{delete b.q;delete b.c0});
+  // الباقي من الصفحة (لوجو، ختم، خط فاصل، شريط ملوّن): بيتاخد صورة وبيتحط في نفس مكانه ورا الكلام
+  // صف البكسل بيتمسح بس لو خلفية الكلام واصلة جنبه، عشان المسح مايطلعش برّه شريط ملوّن
+  const rule=(x0,x1,y,c)=>{if(x1-x0<24)return false;let n=0;for(let o=(y*CW+x0)*4,e=(y*CW+x1)*4;o<e;o+=4)if(Math.abs(D[o]-c[0])+Math.abs(D[o+1]-c[1])+Math.abs(D[o+2]-c[2])>30)n++;return n>(x1-x0)*.93};// خط بعرض الكلام كله
+  const side=(x0,x1,y,c)=>!rule(x0,x1,y,c)&&[x0-1,x1].some(x=>{if(x<0||x>=CW)return false;const o=(y*CW+x)*4;return Math.abs(D[o]-c[0])+Math.abs(D[o+1]-c[1])+Math.abs(D[o+2]-c[2])<40});
+  const wipe=(x0,y0,x1,y1,c)=>{x0=Math.max(0,x0*K|0);x1=Math.min(CW,Math.ceil(x1*K));y0=Math.max(0,y0*K|0);y1=Math.min(CH,Math.ceil(y1*K));for(let y=y0;y<y1;y++)if(side(x0,x1,y,c))for(let o=(y*CW+x0)*4,e=(y*CW+x1)*4;o<e;o+=4){D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2]}};
+  const near=(i,bg)=>{// نقط وديول الحروف اللي نازلة عن السطر: بلون الكلام بس، عشان خط قريب مايتمسحش
+    const f=inkOf([i],bg),fg=f?[0,2,4].map(k=>parseInt(f.slice(k,k+2),16)):[17,17,17],x0=Math.max(0,(i.x-2)*K|0),y0=Math.max(0,(i.y-i.h*1.35)*K|0),w=Math.min(CW,Math.ceil((i.x+i.w+2)*K))-x0,h=Math.min(CH,Math.ceil((i.y+i.h*.75)*K))-y0;if(w<1||h<1)return;const d=D,u=[bg[0]-fg[0],bg[1]-fg[1],bg[2]-fg[2]],n=u[0]**2+u[1]**2+u[2]**2||1;
+    for(let y=y0;y<y0+h;y++)if(side(x0,x0+w,y,bg))for(let o=(y*CW+x0)*4,e=o+w*4;o<e;o+=4){if(d[o]===bg[0]&&d[o+1]===bg[1]&&d[o+2]===bg[2])continue;const c=[d[o],d[o+1],d[o+2]],k=((bg[0]-c[0])*u[0]+(bg[1]-c[1])*u[1]+(bg[2]-c[2])*u[2])/n;if(k>.08&&far(c,bg.map((v,j)=>v-k*u[j]))<24){d[o]=bg[0];d[o+1]=bg[1];d[o+2]=bg[2]}}};
+  // الحروف اللي ورا بعض بتتمسح مرة واحدة
+  const rn=[];for(const i of all.filter(i=>i.s.trim()&&!stay.has(i)).sort((p,q)=>p.y-q.y||p.x-q.x)){const p=rn.at(-1);if(p&&Math.abs(p.y-i.y)<.3&&Math.abs(p.h-i.h)<.3&&p.b===i.b&&i.x-(p.x+p.w)<i.h*.5&&i.x>=p.x)p.w=Math.max(p.w,i.x+i.w-p.x);else rn.push({...i})}
+  for(const i of rn){const bg=tone(i.x-2,i.y-i.h,i.x+i.w+2,i.y+i.h*.35);near(i,bg);wipe(i.x-1,i.y-i.h*.98,i.x+i.w+1,i.y+i.h*.32,bg)}for(const b of z?.bands||[]){const x0=Math.max(0,(b.xs[0]-2)*K|0),x1=Math.min(CW,Math.ceil((b.xs.at(-1)+2)*K));for(let y=Math.max(0,(b.y0-2)*K|0);y<Math.min(CH,(b.y1+2)*K);y++)D.fill(255,(y*CW+x0)*4,(y*CW+x1)*4)}
+  g.putImageData(px,0,0);const R=D,Q=8,gw=Math.ceil(CW/Q),gh=Math.ceil(CH/Q),ink=new Uint16Array(gw*gh),im=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const o=(y*CW+x)*4;if(Math.min(R[o],R[o+1],R[o+2])<240)ink[(y/Q|0)*gw+(x/Q|0)]++}
+  const seen=new Uint8Array(gw*gh);for(let s=0;s<ink.length;s++){if(!ink[s]||seen[s])continue;const st=[s];seen[s]=1;let a=gw,b=gh,c=0,d=0,sum=0;while(st.length){const v=st.pop(),x=v%gw,y=v/gw|0;sum+=ink[v];a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);d=Math.max(d,y);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j,u=Y*gw+X;if(X>=0&&Y>=0&&X<gw&&Y<gh&&ink[u]&&!seen[u]){seen[u]=1;st.push(u)}}}
+    const w=(c-a+1)*Q,h=(d-b+1)*Q;if(sum<30||w*h>CW*CH*.5&&sum>w*h*.12)continue;// ضل سكانر أو خلفية الصفحة كلها
+    const o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.drawImage(cv,a*Q,b*Q,w,h,0,0,w,h);const I=q.getImageData(0,0,w,h);for(let n=0;n<I.data.length;n+=4){const v=I.data,m=Math.min(v[n],v[n+1],v[n+2]),a=(255-m)/255;if(m>250)v[n+3]=0;else{for(let j=0;j<3;j++)v[n+j]=Math.round((v[n+j]-255*(1-a))/a);v[n+3]=Math.round(a*255)}}q.putImageData(I,0,0);im.push({src:o.toDataURL('image/png'),x:a*Q/K,y:b*Q/K,w:w/K,h:h/K})}
+  return{W,H,m:Math.max(10,Math.min(...out.map(b=>Math.min(b.X0,W-b.X1)))),t:Math.max(8,Math.min(...out.map(b=>b.top))),b:Math.max(...out.map(b=>b.bot)),im:im.slice(0,40),blocks:out}}
 async function fromText(pg,mode){
   const vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const tc=await pg.getTextContent({disableNormalization:true});await pg.getOperatorList().catch(()=>{});
   const boldOf=n=>{try{const f=pg.commonObjs.get(n);return /bold|black|heavy|semibold|demi/i.test((f?.name||'')+(f?.fallbackName||''))||(f?.bold)}catch{return false}};
-  const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');return /times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
+  const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');return mode==='page'&&/times|serif|georgia|garamond|cambria|naskh|amiri|scheherazade/i.test(s)&&!/sans/i.test(s)||/times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
   // كل جزء: مكانه على الصفحة (بنقلب المحور الرأسي عشان فوق = صفر)
   let its=[];for(const i of tc.items){if(!('str' in i)||!i.str)continue;const [a,b,c,d,e,f]=pdfjsLib.Util.transform(vp.transform,i.transform);
     if(Math.abs(b)>Math.abs(a)*.2&&Math.abs(a)>0)continue;// كلام مايل أو بالطول
@@ -137,17 +204,20 @@ async function fromText(pg,mode){
     const f=(m.x+m.w/2-c.x)/c.w,at=spot(c.s,f),sp=[...c.s.matchAll(/ /g)].map(q=>q.index).filter(q=>Math.abs(q-at)<=1).sort((p,q)=>Math.abs(p-at)-Math.abs(q-at)),k=sp.length?sp[0]+(at>sp[0]?1:0):at;if(k<=0||k>=c.s.length)continue;
     c.s=c.s.slice(0,k)+m.s.trim()+c.s.slice(k);its.splice(its.indexOf(m),1)}
   if(mode==='sheet')return sheetOf(its,await rulings(pg,vp).catch(()=>[]),W,H);
+  // نفس شكل الورقة: كل جدول بمقاساته لوحده، والكلام اللي برّاه بمكانه وخطه
+  let exact=null;if(mode==='page'){const gr=await rulings(pg,vp).catch(()=>[]),z=bandsOf(its,gr),all=its;exact={z,all};if(z)its=z.outside}
   // الجداول المرسومة بخطوط: كل كلمة في خانتها
-  const tabs=[];try{for(const g of await rulings(pg,vp)){const inside=its.filter(i=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return x>g.x0&&x<g.x1&&y>g.y0&&y<g.y1});if(!inside.length)continue;const t=gridTable(g,inside,true);if(t.rows.length&&t.rows[0].length>=2){tabs.push(t);its=its.filter(i=>!inside.includes(i))}}}catch(e){console.warn(e)}
+  const tabs=[];if(!exact)try{for(const g of await rulings(pg,vp)){const inside=its.filter(i=>{const x=i.x+i.w/2,y=i.y-i.h*.3;return x>g.x0&&x<g.x1&&y>g.y0&&y<g.y1});if(!inside.length)continue;const t=gridTable(g,inside,true);if(t.rows.length&&t.rows[0].length>=2){tabs.push(t);its=its.filter(i=>!inside.includes(i))}}}catch(e){console.warn(e)}
   // تجميع السطور
-  const L=[];for(const i of [...its].sort((p,q)=>p.y-q.y)){const h=i.h||0;let l=L.find(l=>Math.abs(l.y-i.y)<Math.max(h,l.h,4)*.45);if(!l){if(!i.s.trim())continue;L.push(l={y:i.y,h,it:[]})}l.it.push(i);if(i.s.trim()&&h>l.h)l.h=h}
+  const L=[];for(const i of [...its].sort((p,q)=>p.y-q.y)){const h=i.h||0;let l=L.find(l=>Math.abs(l.y-i.y)<Math.max(h,l.h,4)*(exact?.25:.45));if(!l){if(!i.s.trim())continue;L.push(l={y:i.y,h,it:[]})}l.it.push(i);if(i.s.trim()&&h>l.h)l.h=h}
   L.sort((p,q)=>p.y-q.y);
   const lines=[];for(const l of L){const it=l.it.sort((p,q)=>p.x-q.x),h=l.h||10;let seg=[],segs=[];const push=()=>{if(seg.some(i=>i.s.trim()))segs.push(seg);seg=[]};
     for(const [k,i] of it.entries()){const p=it[k-1];if(p){const gap=i.x-(p.x+p.w);if(gap>h*.85&&i.s.trim()&&seg.some(q=>q.s.trim()))push();else if(gap>h*.18&&p.s.trim()&&i.s.trim()&&!/\s$/.test(p.s)&&!/^\s/.test(i.s))seg.push({s:' ',x:p.x+p.w,w:gap,h:0})}seg.push(i)}push();
-    const cells=segs.map(s=>{const raw=s.map(i=>i.s).join(''),rtl=rtlOf(raw.normalize('NFKC'));let t=punct(fixText(logical(s.map(i=>i.s),rtl)));if(rtl)t=t.replace(/[()[\]{}<>«»]/g,c=>MIRROR[c]||c);return{t,rtl,weak:!(raw.normalize('NFKC').match(ARg)||raw.match(LAT)),x0:Math.min(...s.map(i=>i.x)),x1:Math.max(...s.map(i=>i.x+i.w)),b:s.filter(i=>i.s.trim()).every(i=>i.b)}}).filter(c=>c.t);
+    const cells=segs.map(s=>{const raw=s.map(i=>i.s).join(''),rtl=rtlOf(raw.normalize('NFKC'));let t=punct(fixText(logical(s.map(i=>i.s),rtl)));if(rtl)t=t.replace(/[()[\]{}<>«»]/g,c=>MIRROR[c]||c);return{t,rtl,weak:!(raw.normalize('NFKC').match(ARg)||raw.match(LAT)),x0:Math.min(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x)),x1:Math.max(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x+i.w)),b:s.filter(i=>i.s.trim()).every(i=>i.b),f:(s.find(i=>i.s.trim())||{}).fn,q:exact&&s.filter(i=>i.s.trim())}}).filter(c=>c.t);
     // رقم الصفحة اللي فوق أو تحت بيتشال، لأن الملف الجديد بيكتب أرقام صفحاته
-    const all=cells.map(c=>c.t).join(' ');if(cells.length&&(l.y>H*.9||l.y<H*.07)&&/^[\s\-–—|]*((صفحة|page)\s*)?[\d\u0660-\u0669]{1,4}(\s*(من|of|\/)\s*[\d\u0660-\u0669]{1,4})?[\s\-–—|]*$/i.test(all))continue;
+    const all=cells.map(c=>c.t).join(' ');if(cells.length&&(l.y>H*.9||l.y<H*.07)&&/^[\s\-–—|]*((صفحة|page)\s*)?[\d\u0660-\u0669]{1,4}(\s*(من|of|\/)\s*[\d\u0660-\u0669]{1,4})?[\s\-–—|]*$/i.test(all)){if(!exact)continue}
     if(cells.length)lines.push({y:l.y,h,cells})}
+  if(exact)return paperOf(pg,W,H,exact,lines);
   const out=group(lines,W);if(!tabs.length)return out;
   // الجداول بترجع مكانها بين الفقرات حسب ارتفاعها في الصفحة
   for(const t of tabs.sort((a,b)=>a.y-b.y)){const k=out.findIndex(b=>(b.y??-1)>t.y);if(k<0)out.push(t);else out.splice(k,0,t)}return out}
@@ -174,17 +244,17 @@ function group(lines,W,o={}){
         const fit=run.filter(r=>r.cells.length>=iv.length-1&&r.cells.every(c=>iv.filter(v=>c.x0<v[1]-1&&c.x1>v[0]+1).length===1)).length;
         if(iv.length>=2&&iv.length<=14&&fit>=run.length*.7){const col=(r,v)=>r.cells.filter(c=>c.x0<v[1]-1&&c.x1>v[0]+1).map(c=>c.t).join(' '),rows=[];
           all.forEach((r,k)=>{if(k&&wrap(all[k-1],r)&&rows.length){const v=iv.findIndex(v=>col(r,v));if(v>=0)rows.at(-1)[v]=(rows.at(-1)[v]+' '+col(r,iv[v])).trim();return}rows.push(iv.map(v=>col(r,v)))});
-          out.push({t:'table',rtl,rows,head:run[0].cells.every(c=>c.b)||run.length>=3,y:l.y});i=j+1;continue}}}
+          out.push({t:'table',rtl,rows,head:run[0].cells.every(c=>c.b)||run.length>=3,y:l.y,...(o.src&&{L:all,iv})});i=j+1;continue}}}
     const txt=l.cells.map(c=>c.t).join('    '),rtl=l.cells.every(c=>c.weak)&&out.length?!!out.at(-1).rtl:rtlOf(txt),bold=l.cells.every(c=>c.b),r=l.h/body;
     const mid=(l.cells[0].x0+l.cells.at(-1).x1)/2,wide=l.cells.at(-1).x1-l.cells[0].x0,center=Math.abs(mid-(left+right)/2)<cw*.06&&wide<cw*.8;
-    if(r>=1.25&&txt.length<140){out.push({t:r>=1.6?'h1':'h2',text:txt,rtl,align:center?'center':rtl?'right':'left',y:l.y});i++;continue}
-    let b={t:BUL.test(txt)?'li':'p',text:txt,rtl,bold,align:center?'center':rtl?'right':'left',lines:1,y:l.y};
+    if(r>=1.25&&txt.length<140){out.push({t:r>=1.6?'h1':'h2',text:txt,rtl,align:center?'center':rtl?'right':'left',y:l.y,...(o.src&&{L:[l]})});i++;continue}
+    let b={t:BUL.test(txt)?'li':'p',text:txt,rtl,bold,align:center?'center':rtl?'right':'left',lines:1,y:l.y,...(o.src&&{L:[l]})};
     // الفقرة بتكمّل لحد سطر قصير أو مسافة كبيرة
     // السطر «مليان» لو عرضه قريب من أعرض سطر بنفس الاتجاه (السطر القصير بيقفل الفقرة)
     const full=q=>{const w=q.cells.at(-1).x1-q.cells[0].x0,ws=lines.filter(z=>z.cells.length===1&&z.cells[0].rtl===rtl).map(z=>z.cells[0].x1-z.cells[0].x0).sort((a,b)=>a-b),m=ws[Math.floor(ws.length*.9)]||cw;return w>=Math.min(m,cw)*.8||(rtl?q.cells[0].x0-left<cw*.12:right-q.cells.at(-1).x1<cw*.12)};
     let p=l;while(i+1<lines.length){const n=lines[i+1];if(n.cells.length!==1)break;const nt=n.cells[0].t,nr=n.h/body;
       if(!full(p)||center||BUL.test(nt)||(!n.cells[0].weak&&rtlOf(nt)!==rtl)||(Math.abs(n.h-p.h)>p.h*(o.tol||.2)&&!(n.cells[0].weak&&n.h<p.h))||n.y-p.y>Math.max(n.h,p.h)*1.9||nr>=1.25||n.cells[0].b!==bold)break;
-      b.text+=(/[\u0600-\u06ffA-Za-z0-9]-$/.test(b.text)&&!rtl?'':' ')+nt;b.lines++;p=n;i++}
+      b.text+=(/[\u0600-\u06ffA-Za-z0-9]-$/.test(b.text)&&!rtl?'':' ')+nt;b.lines++;b.L?.push(n);p=n;i++}
     if(b.t==='p'&&bold&&b.lines===1&&b.text.length<90&&!/[.:،]$/.test(b.text))b.t='h3';
     if(b.t==='p'&&b.lines>1&&!center)b.align='justify';
     out.push(b);i++}
@@ -409,5 +479,5 @@ function math(rows,tabs){const out=[],put=(r,c)=>{if(!out.some(q=>q[0]===r&&q[1]
       st.forEach((q,i)=>{if(q.ok)return;const nx=st[i+1],pv=st[i-1];if(nx&&!nx.ok){put(q.r,c)}else if(pv&&!pv.ok&&!(st[i-2]&&!st[i-2].ok))return;else{put(q.r,c);for(const j of am(q.r))put(q.r,j);if(!i)put(z[0],c)}})}
     for(let c=t.c0;c<=t.c1;c++){let s=0,n=0;for(const r of R){const x=v(r,c);if(tot(r)){if(n>1&&x&&/\.\d\d$/.test(String(rows[r][c]))&&Math.abs(s-x)>.011)put(r,c);s=n=0}else if(x!=null){s+=x;n++}}}}
   return out}
-self.PdfLayout={oddNums,math,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),group,rtlOf,punct,fixText};
+self.PdfLayout={oddNums,math,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),page:pg=>fromText(pg,'page'),group,rtlOf,punct,fixText};
 })();
