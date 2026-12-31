@@ -8,7 +8,8 @@ const S={pages:[],doc:null,shots:null,fmt:'docx',busy:false,name:'مستند'};
 let stopper=null,ready=null;
 
 // اللي معروض دلوقتي: الصور لو الاختيار «صورة»، وإلا المستند
-const out=()=>S.fmt==='img'?S.shots:S.doc;
+// Word بطريقتين: كلام بيتعدّل، أو صورة الورقة نفسها (S.pic)
+const asPic=()=>S.fmt==='img'||S.fmt==='docx'&&!!S.pic,out=()=>asPic()?S.shots:S.doc;
 const say=(t,bad)=>{const m=$('msg');m.textContent=t||'';m.hidden=!t;m.classList.toggle('bad',!!bad)};
 const prog=(t,k=0,n=1,name='')=>{const h=$('dash');h.hidden=!t;if(!t){self.dash.hide();return}$('doc').hidden=true;self.dash.show(h,{text:t,page:k,pages:n,name,stop:S.busy?()=>stopper?.abort():null})};
 const script=u=>new Promise((r,j)=>document.head.append(el('script',{src:u,onload:r,onerror:j})));
@@ -51,7 +52,7 @@ async function add(files,fresh){
     }catch(e){console.error(e);say(`تعذّر فتح "${f.name||'الملف'}". استخدم PDF من غير كلمة سر، أو صورة JPG أو PNG.`,1)}
   }
   prog('');if(fresh&&!S.pages.length&&old.length){S.pages=old;S.name=nm;draw();return}
-  if(fresh&&old.length&&!$('msg').textContent.trim())say('اتشال القديم وبقى الجديد مكانه. عشان تزوّد على الموجود دوس «إضافة».');S.doc=S.shots=null;ready=null;draw()}
+  if(fresh&&old.length&&!$('msg').textContent.trim())say('اتشال القديم وبقى الجديد مكانه. عشان تزوّد على الموجود دوس «إضافة».');S.doc=S.shots=null;S.pic=false;ready=null;draw()}
 
 const {rtlOf,punct,fixText}=self.PdfLayout,group=self.PdfLayout.group,
   // الملف العادي بيتنقل بشكل صفحته؛ ولو حصلت مشكلة بيرجع للترتيب البسيط
@@ -133,8 +134,13 @@ async function fromImage(page,tell){
   const im=await new Promise(res=>{const i=new Image;i.onload=()=>res(i);i.onerror=()=>res(null);i.src=r.src||src});// src فاضي = الورقة كانت معدولة من الأول
   // تصميم ملوّن: بيحتفظ بشكله زي ملف الـPDF. الجدول الحقيقي المليان بيفضل جدول
   if(im&&D&&!r.src){const s=await self.PdfLayout.scanSheet({L:L0,WH:[W,H],img:im.src,pw:PT}).catch(()=>null),real=s?.tabs.some(t=>{const C=t.c1-t.c0+1;if(C<3||t.n<3)return false;let n=0;for(let r=t.r;r<t.r+t.n;r++)for(let c=t.c0;c<=t.c1;c++)if(s.rows[r][c])n++;return n>C*t.n*.7});
-    if(!real){await pdfjs();const g=await self.PdfLayout.picture({L:L0,WH:[W,H],img:src,clean:D.img,boxes:D.boxes,base:r.base,eye:self.DigitEye&&await self.DigitEye.load().then(()=>self.DigitEye.read,()=>null)}).catch(e=>{console.warn(e);return null});if(g){page.geo=g;return g.blocks}}}
-  const x=im&&await asPaper(L0,W,H,im.src,l=>loose(l,W,H,im),tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e);return null});return x||loose(L0,W,H,im)}
+    if(!real){await pdfjs();tell('بيتعرّف على الخط…');const o={L:L0,WH:[W,H],img:src,clean:D.img,boxes:D.boxes,base:r.base},faces=await self.PdfLayout.faceOf(o).catch(e=>{console.warn(e);return[]}),g=await self.PdfLayout.picture({...o,faces,eye:self.DigitEye&&await self.DigitEye.load().then(()=>self.DigitEye.read,()=>null)}).catch(e=>{console.warn(e);return null});if(g){page.geo=g;return g.blocks}}}
+  // جدول متصوّر: خطه لو باين بوضوح، والمقاس بيتظبط عشان الكلام مايوسعش عن خانته
+  let face=null;if(im){tell('بيتعرّف على الخط…');const f=(await self.PdfLayout.faceOf({L:L0.map(l=>({...l,b:{...l.b},w:(l.w||[]).map(w=>({...w}))})),WH:[W,H],img:im.src,clean:im.src,boxes:[],base:'white'}).catch(e=>{console.warn(e);return[]}))[0];if(f?.part>=.4)face=f.n}
+  const x=im&&await asPaper(L0,W,H,im.src,l=>loose(l,W,H,im),tell).catch(e=>{if(e?.code==='cancelled')throw e;console.warn(e);return null});
+  if(x&&face&&face!=='Arial'){const [,c]=canvas(4,4),fit=(v,s,b,w)=>{c.font=`${b?700:400} 100px "${face}"`;const n=Math.max(...plain(s).split('\n').map(q=>c.measureText(q).width))/100;let z=v||9;while(z>5&&n*z>w)z-=.5;return z};
+    for(const b of x)if(b.x){if(b.k){const M=spans(b);b.k=b.k.map((r,i)=>r.map((k,j)=>{const m=k&&M(i,j);return m?{...k,f:face,sz:/\n/.test(b.rows[i][j])?k.sz:fit(k.sz,b.rows[i][j],k.b,sum(b.w.slice(j,j+m[1]))-6)}:k}))}else b.f=face}}
+  return x||loose(L0,W,H,im)}
 function loose(L,W,H,im){
   // كل قطعة كلام بمكانها → سطور → عناوين وفقرات وجداول (نفس طريقة ملفات PDF)
   // خطوط الجدول الرأسية في الصورة هي اللي بتفصل الخانات
@@ -184,9 +190,10 @@ function draw(){
   const has=S.pages.length>0;$('start').classList.toggle('mini',has);$('files').hidden=!has;$('acts').hidden=!has;
   const fl=$('flist');fl.textContent='';
   const seen=new Map;for(const p of S.pages){const k=p.pdf?p.name:p.id;if(!seen.has(k))seen.set(k,{name:p.name,n:0,pdf:!!p.pdf,img:p.img});seen.get(k).n++}
-  for(const [k,f] of seen)fl.append(el('span',{className:'chip'+(f.img?' pic':'')},f.img?el('img',{src:f.img,alt:''}):el('span',{className:'ms',textContent:'picture_as_pdf'}),f.name+(f.n>1?` (${f.n} صفحة)`:''),el('button',{className:'x',type:'button',title:'شيل',textContent:'×',onclick(){if(S.busy)return;S.pages=S.pages.filter(p=>(p.pdf?p.name:p.id)!==k);S.doc=S.shots=null;ready=null;draw()}})));
+  for(const [k,f] of seen)fl.append(el('span',{className:'chip'+(f.img?' pic':'')},f.img?el('img',{src:f.img,alt:''}):el('span',{className:'ms',textContent:'picture_as_pdf'}),f.name+(f.n>1?` (${f.n} صفحة)`:''),el('button',{className:'x',type:'button',title:'شيل',textContent:'×',onclick(){if(S.busy)return;S.pages=S.pages.filter(p=>(p.pdf?p.name:p.id)!==k);S.doc=S.shots=null;S.pic=false;ready=null;draw()}})));
   const d=$('doc');d.textContent='';d.hidden=!out();$('bar').hidden=!out();
-  if(S.fmt==='img'){if(S.shots){S.shots.forEach((s,i)=>d.append(el('img',{src:s,className:'shot',alt:`صفحة ${i+1}`})));$('dsum').textContent=`${S.shots.length>1?S.shots.length+' صور':'صورة واحدة'} • نفس شكل الأصل`}}
+  const flip=(t,on)=>el('button',{className:'btn ghost sm flip',type:'button',textContent:t,async onclick(){if(S.busy)return;S.pic=on;ready=null;if(!out())await shoot();else draw();if(!out()){S.pic=false;draw()}}});
+  if(asPic()){if(S.shots){S.shots.forEach((s,i)=>d.append(el('img',{src:s,className:'shot',alt:`صفحة ${i+1}`})));$('dsum').textContent=`${S.shots.length>1?S.shots.length+' صور':'صورة واحدة'} • نفس شكل الأصل`;if(S.fmt==='docx'){$('dsum').textContent=`${S.shots.length} صفحة • صورة طبق الأصل جوه ملف Word، والكلام اللي فيها مابيتعدّلش `;$('dsum').append(flip('رجّع الكلام اللي بيتعدّل',false))}}}
   else if(S.doc){const G=geo(),paper=()=>{const e=el('div',{className:'paper'+(G.x?' px':'')});if(G.x){if(!G.g)e.style.padding=G.m/G.pw*100+'%';else{e.style.setProperty('padding','0','important');e.style.display='flow-root';e.style.minHeight='0';e.style.aspectRatio=`${G.pw}/${G.ph}`}if(!G.g&&G.pw>G.ph)e.style.minHeight='0'};return e},pin=()=>{if(!G.x)return null;const e=el('div',{className:'pin'});if(G.g)e.style.margin=`${G.mt/G.pw*100}% ${G.m/G.pw*100}% 0`;return e},cq=v=>`calc(${(v/G.iw*100).toFixed(3)}cqw)`;let pg=paper(),box=pin();if(box==null)box=pg;if(box!==pg)pg.append(box);d.append(pg);
     for(const b of S.doc){if(b.t==='br'){pg=paper();box=pin();if(box==null)box=pg;if(box!==pg)pg.append(box);d.append(pg);continue}
       for(const m of b.im||[]){const i=el('img',{src:m.src,alt:'',className:'bk'});i.style.cssText=`left:${cq(m.x-G.m)};top:${cq(m.y-G.mt)};width:${cq(m.w)};height:${cq(m.h)}`;box.append(i)}
@@ -195,7 +202,7 @@ function draw(){
       if(b.x){const e=editable('p',()=>b.text,v=>b.text=v,b.rtl,'x');e.style.cssText=`text-align:${b.align};font-size:${cq(b.sz*G.f)};font-weight:${b.bold?700:400}${css(b)};margin:${cq((b.gap||0)*G.f)} ${cq(b.ir||0)} 0 ${cq(b.il||0)}`+(b.lh?`;line-height:${cq(b.lh)};min-height:${cq(b.lh*b.n)}`:'');if(b.at!=null){e.style.position='absolute';e.style.top=cq(b.at-G.mt);e.style.left=e.style.right=0;e.style.marginTop=0;if(b.n===1)e.style.whiteSpace='pre'}box.append(e);continue}
       if(b.t==='table'){const t=el('table',{dir:b.rtl?'rtl':'ltr'});b.rows.forEach((r,i)=>{const tr=el('tr');r.forEach((c,j)=>tr.append(editable(b.head&&!i?'th':'td',()=>b.rows[i][j],v=>b.rows[i][j]=v,rtlOf(c)||b.rtl&&!LAT.test(c))));t.append(tr)});box.append(t);continue}
       box.append(editable(b.t==='li'?'p':b.t==='p'?'p':b.t,()=>b.text,v=>b.text=v,b.rtl,`k-${b.t} a-${b.align}${b.bold&&b.t==='p'?' b':''}`))}
-    $('dsum').textContent=`${S.pages.length} صفحة • راجع الكلام، وتقدر تعدّل أي كلمة بالضغط عليها`+(S.doc.some(b=>/[\u2047\ue000]/.test(b.text||'')||b.rows?.some(r=>r.some(c=>/[\u2047\ue000]/.test(c))))?' • الأصفر = كلمة راجعها، وبيختفي لما تعدّلها':'')}
+    $('dsum').textContent=`${S.pages.length} صفحة • راجع الكلام، وتقدر تعدّل أي كلمة بالضغط عليها`+(S.doc.some(b=>/[\u2047\ue000]/.test(b.text||'')||b.rows?.some(r=>r.some(c=>/[\u2047\ue000]/.test(c))))?' • الأصفر = كلمة راجعها، وبيختفي لما تعدّلها':'');if(S.fmt==='docx')$('dsum').append(' ',flip('خلّيها صورة طبق الأصل',true))}
   buttons()}
 function buttons(){const b=S.busy;for(const i of ['toW','toP','toI','add','paste'])$(i).disabled=b;
   for(const [i,f] of [['toW','docx'],['toP','pdf'],['toI','img']])$(i).classList.toggle('on',!!out()&&S.fmt===f);
@@ -248,7 +255,7 @@ function paperTable(b,G,brk){const D=docx,M=spans(b),tw=v=>Math.round(v*20),w=b.
   return new D.Table({visuallyRightToLeft:b.rtl,layout:D.TableLayoutType.FIXED,width:{size:p0+sum(w)+p1,type:D.WidthType.DXA},columnWidths:[...(p0?[p0]:[]),...w,...(p1?[p1]:[])],alignment:D.AlignmentType.CENTER,borders:{top:e,bottom:e,left:e,right:e,insideHorizontal:e,insideVertical:e},
     rows:b.rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:!i&&b.rows.length>8,height:{value:tw(b.h[i]*G.f*(G.g?.998:.985)),rule:D.HeightRule.ATLEAST},children:[...side(p0),...w.map((_,j)=>{const m=M(i,j);if(!m)return null;const k=b.k[i][j]||{},c=rich(r[j]);
       return new D.TableCell({width:{size:sum(w.slice(j,j+m[1])),type:D.WidthType.DXA},rowSpan:m[0],columnSpan:m[1],borders:{top:e,bottom:e,left:e,right:e},...(k.bg&&{shading:{type:D.ShadingType.CLEAR,fill:k.bg,color:'auto'}}),verticalAlign:b.nb?D.VerticalAlign.TOP:D.VerticalAlign.CENTER,margins:{top:0,bottom:0,left:50,right:50},
-        children:c.split('\n').map((c,q)=>para({t:'p',rtl:rtlOf(c)||b.rtl&&!/[A-Za-z]/.test(c)&&!NUM.test(plain(c)),text:c},{size:Math.round((k.sz||9)*G.f*2)/2,bold:k.b,x:0,lx:b.nb?c?(k.sz||9)*G.f*1.2:1:0,ly:b.nb&&c&&!q?Math.max(0,b.h[i]/2+(k.d||0)-(k.sz||9)*.6)*G.f:0,f:k.f,fg:k.fg,align:k.al||'center',brk:brk&&!i&&!j&&!q}))})}).filter(Boolean),...side(p1)]}))})}
+        children:c.split('\n').map((c,q)=>para({t:'p',rtl:rtlOf(c)||b.rtl&&!/[A-Za-z]/.test(c)&&!NUM.test(plain(c)),text:c},{size:Math.round((k.sz||9)*G.f*2)/2,bold:k.b,x:0,lx:b.nb?c?(k.sz||9)*G.f*1.2:1:self.PdfLayout.OPEN.includes(k.f)?(k.sz||9)*G.f*1.25:0,ly:b.nb&&c&&!q?Math.max(0,b.h[i]/2+(k.d||0)-(k.sz||9)*.6)*G.f:0,f:k.f,fg:k.fg,align:k.al||'center',brk:brk&&!i&&!j&&!q}))})}).filter(Boolean),...side(p1)]}))})}
 function table(b,W,brk){const D=docx,n=Math.max(...b.rows.map(r=>r.length)),w=colW(b.rows,W).map(Math.floor),e={style:D.BorderStyle.SINGLE,size:6,color:'8C9AB8'};w[0]+=W-w.reduce((a,c)=>a+c,0);
   return new D.Table({visuallyRightToLeft:b.rtl,layout:D.TableLayoutType.FIXED,width:{size:W,type:D.WidthType.DXA},columnWidths:w,borders:{top:e,bottom:e,left:e,right:e,insideHorizontal:e,insideVertical:e},
     rows:b.rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:b.head&&!i&&b.rows.length>1,children:w.map((cw,j)=>{const c=plain(r[j]),top=b.head&&!i,rt=rtlOf(c)||(b.rtl&&!/[A-Za-z]/.test(c));
@@ -360,14 +367,20 @@ async function toPdf(){const cs=await pages(),{pw:PT,ph:PH}=geo(),E=new TextEnco
 
 // ---- نزّل / إرسال / طباعة ----
 const shotBytes=u=>fetch(u).then(r=>r.arrayBuffer());
+// ملف Word كل صفحة فيه صورة الورقة نفسها، بمقاس الورقة
+async function picDocx(){await docxLib();const D=docx,sec=[];for(const [i,s] of S.shots.entries()){const im=await new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s}),p=S.pages[i];let W,H;if(p?.pdf){const v=(await p.pdf.getPage(p.pg)).getViewport({scale:1});W=v.width;H=v.height}else{const w=im.naturalWidth>im.naturalHeight*1.1;W=w?841.9:595.3;H=w?595.3:841.9}
+    let u=s;if(!/^data:image\/(jpeg|png)/.test(s)){const [c,x]=canvas(im.naturalWidth,im.naturalHeight);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);u=c.toDataURL('image/jpeg',.93)}
+    const k=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,R=D.HorizontalPositionRelativeFrom.PAGE;
+    sec.push({properties:{type:D.SectionType.NEXT_PAGE,page:{size:{width:Math.round(Math.min(W,H)*20),height:Math.round(Math.max(W,H)*20),orientation:W>H?D.PageOrientation.LANDSCAPE:D.PageOrientation.PORTRAIT},margin:{top:0,bottom:0,left:0,right:0,header:0,footer:0}}},children:[new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[new D.ImageRun({type:/^data:image\/png/.test(u)?'png':'jpg',data:await shotBytes(u),transformation:{width:w/.75,height:h/.75},floating:{allowOverlap:true,wrap:{type:D.TextWrappingType.NONE},horizontalPosition:{relative:R,offset:Math.round((W-w)/2*12700)},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0}}})]})]})}
+  return D.Packer.toBlob(new D.Document({title:S.name,creator:'برامج مبروك',sections:sec}))}
 async function file(){if(S.fmt==='img'){const n=S.name.replace(/[\\/:*?"<>|]+/g,' ').slice(0,80);if(S.shots.length===1)return new File([await shotBytes(S.shots[0])],n+'.jpg',{type:'image/jpeg'});
     await docxLib();const z=new JSZip;for(const [i,s] of S.shots.entries())z.file(`${n} ${String(i+1).padStart(2,'0')}.jpg`,await shotBytes(s));return new File([await z.generateAsync({type:'blob'})],n+' - صور.zip',{type:'application/zip'})}
-  const P=S.fmt==='pdf',b=await(P?toPdf():toDocx());return new File([b],S.name.replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)+(P?'.pdf':'.docx'),{type:b.type})}
+  const P=S.fmt==='pdf',b=await(P?toPdf():S.pic?picDocx():toDocx());return new File([b],S.name.replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)+(P?'.pdf':'.docx'),{type:b.type})}
 async function save(){busyBtn('save',true);try{const f=ready||=await file();const u=URL.createObjectURL(f);el('a',{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);say(`اتحفظ «${f.name}» في التنزيلات.`)}catch(e){console.error(e);say('تعذّر تجهيز الملف. جرّب تاني.',1)}busyBtn('save',false)}
-async function send(){busyBtn('send',true);try{const f=ready||=await file();let pdf=null;if(S.fmt==='docx')try{pdf=new File([await toPdf()],f.name.replace(/\.docx$/,'.pdf'),{type:'application/pdf'})}catch(e){console.warn(e)}
+async function send(){busyBtn('send',true);try{const f=ready||=await file();let pdf=null;if(S.fmt==='docx'&&!S.pic)try{pdf=new File([await toPdf()],f.name.replace(/\.docx$/,'.pdf'),{type:'application/pdf'})}catch(e){console.warn(e)}
     self.sendBox({file:f,pdf})}
   catch(e){console.error(e);say('الملف ما اتجهزش للإرسال. جرّب تاني.',1)}busyBtn('send',false)}
-async function print(){busyBtn('print',true);try{const im=S.fmt==='img',cs=im?S.shots:(await pages()).map(c=>c.toDataURL('image/jpeg',.92)),wide=im?await new Promise(r=>{const i=new Image;i.onload=()=>r(i.width>i.height);i.onerror=()=>r(false);i.src=cs[0]}):geo().pw>geo().ph,fr=el('iframe',{title:'طباعة'});fr.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.append(fr);
+async function print(){busyBtn('print',true);try{const im=asPic(),cs=im?S.shots:(await pages()).map(c=>c.toDataURL('image/jpeg',.92)),wide=im?await new Promise(r=>{const i=new Image;i.onload=()=>r(i.width>i.height);i.onerror=()=>r(false);i.src=cs[0]}):geo().pw>geo().ph,fr=el('iframe',{title:'طباعة'});fr.style.cssText='position:fixed;width:0;height:0;border:0;left:-9999px';document.body.append(fr);
     const d=fr.contentDocument;d.open();d.write(`<!doctype html><html><head><title>${S.name.replace(/[<&]/g,'')}</title><style>@page{size:${wide?'A4 landscape':'A4'};margin:0}html,body{margin:0}img{display:block;object-fit:contain;width:${wide?'297mm;height:209.5mm':'210mm;height:297mm'};page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>${cs.map(c=>`<img src="${c}">`).join('')}</body></html>`);d.close();
     await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),60000)}
   catch(e){console.error(e);say('تعذّرت الطباعة. نزّل الملف واطبعه من الجهاز.',1)}busyBtn('print',false)}
@@ -386,10 +399,10 @@ async function shoot(){if(S.busy)return;S.busy=true;stopper=new AbortController(
   try{for(const [k,p] of S.pages.entries()){prog('بيحوّل الصفحة لصورة…',k,S.pages.length,p.name);if(!k)$('dash').scrollIntoView({behavior:'smooth',block:'center'});r.push(await render(p,2400,'image/jpeg'));if(stopper.signal.aborted)throw{code:'cancelled'}}S.shots=r;ready=null}
   catch(e){console.error(e);say(e?.code==='cancelled'?'اتوقف التحويل.':'حصل خطأ في التحويل. جرّب تاني.',1)}
   prog('');S.busy=false;stopper=null;draw();if(S.shots)$('doc').scrollIntoView({behavior:'smooth',block:'start'})}
-const go=f=>async()=>{S.fmt=f;ready=null;if(!S.pages.length){$('pick').click();return}if(!out())await(f==='img'?shoot():convert());else{draw();$('doc').scrollIntoView({behavior:'smooth',block:'start'})}buttons()};
+const go=f=>async()=>{S.fmt=f;S.pic=false;ready=null;if(!S.pages.length){$('pick').click();return}if(!out())await(f==='img'?shoot():convert());else{draw();$('doc').scrollIntoView({behavior:'smooth',block:'start'})}buttons()};
 $('toW').onclick=go('docx');$('toP').onclick=go('pdf');$('toI').onclick=go('img');
 $('save').onclick=save;$('send').onclick=send;$('print').onclick=print;
-$('again').onclick=()=>{if(S.busy)return;S.pages=[];S.doc=S.shots=null;ready=null;say('');draw();scrollTo({top:0,behavior:'smooth'})};
+$('again').onclick=()=>{if(S.busy)return;S.pages=[];S.doc=S.shots=null;S.pic=false;ready=null;say('');draw();scrollTo({top:0,behavior:'smooth'})};
 self.__w={S};
 draw();
 }
