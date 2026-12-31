@@ -29,8 +29,10 @@ const ocr=once(async()=>{
 const canvas=(w,h)=>{const c=el('canvas',{width:Math.round(w),height:Math.round(h)}),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]};
 // المحرك بيجهز أول ما الورقة المتصوّرة تترفع، مش لما تدوس «حوّل»
 const warm=()=>ocr().then(()=>localOCR.warm()).catch(()=>{});
-async function add(files){
+// fresh: ملف جديد مكان القديم. القديم بيتشال بعد ما الجديد يتفتح فعلًا
+async function add(files,fresh){
   if(S.busy)return;say('');files=[...files].filter(Boolean);if(!files.length)return;
+  const old=S.pages,nm=S.name;if(fresh)S.pages=[];
   if(!S.pages.length){const f=files[0];S.name=(f.name||'').replace(/\.[^.]+$/,'').trim()||'مستند'}
   for(const f of files){
     if(S.pages.length>=MAX){say(`الحد الأقصى ${MAX} صفحة في المرة.`);break}
@@ -42,13 +44,14 @@ async function add(files){
         if(d.numPages>MAX)say(`الملف فيه ${d.numPages} صفحة، واتحمّل منه أول ${MAX}.`);
       }else if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'')){
         const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2600/Math.max(b.width,b.height)),[c,x]=canvas(b.width*k,b.height*k);
-        x.drawImage(b,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.92),again=S.pages.some(p=>p.img===img);
+        x.drawImage(b,0,0,c.width,c.height);const img=c.toDataURL('image/jpeg',.92),again=(S.pages.length?S.pages:old).some(p=>p.img===img);
         if(again){say('الصورة دي متضافة فعلًا. عشان تضيف صورة تانية، انسخها الأول وبعدين الصق.');continue}
         S.pages.push({id:Math.random().toString(36).slice(2),name:/^(ملصوق|image)\.\w+$/.test(f.name||'image.png')?`صورة ${S.shot=(S.pages.length?S.shot||0:0)+1}`:f.name,img});warm();
       }else say(`"${f.name}" مش PDF ولا صورة.`,1);
     }catch(e){console.error(e);say(`تعذّر فتح "${f.name||'الملف'}". استخدم PDF من غير كلمة سر، أو صورة JPG أو PNG.`,1)}
   }
-  prog('');S.doc=S.shots=null;ready=null;draw()}
+  prog('');if(fresh&&!S.pages.length&&old.length){S.pages=old;S.name=nm;draw();return}
+  if(fresh&&old.length&&!$('msg').textContent.trim())say('اتشال القديم وبقى الجديد مكانه. عشان تزوّد على الموجود دوس «إضافة».');S.doc=S.shots=null;ready=null;draw()}
 
 const {rtlOf,punct,fixText}=self.PdfLayout,group=self.PdfLayout.group,
   // الملف العادي بيتنقل بشكل صفحته؛ ولو حصلت مشكلة بيرجع للترتيب البسيط
@@ -339,11 +342,13 @@ async function print(){busyBtn('print',true);try{const im=S.fmt==='img',cs=im?S.
 function busyBtn(i,on){const b=$(i);b.disabled=on;b.classList.toggle('wait',on)}
 
 // ---- الأزرار ----
-$('pick').onchange=e=>{add(e.target.files);e.target.value=''};
-$('add').onclick=()=>$('pick').click();$('choose').onclick=()=>$('pick').click();
-$('paste').onclick=()=>self.pasteFiles({ok:add,pick:()=>$('pick').click()});
-addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs)}});
-const dz=$('start');for(const t of ['dragover','dragleave','drop'])addEventListener(t,e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();dz.classList.toggle('over',t==='dragover');if(t==='drop')add(e.dataTransfer.files)});
+// «اختار» و«الصق» بيبدأوا من جديد، و«إضافة» بتزوّد على الموجود
+let more=false;const pick=m=>{more=m;$('pick').click()};
+$('pick').onchange=e=>{const f=[...e.target.files];e.target.value='';add(f,!more);more=false};
+$('add').onclick=()=>pick(true);$('choose').onclick=()=>pick(false);
+$('paste').onclick=()=>self.pasteFiles({ok:f=>add(f,true),pick:()=>pick(false)});
+addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();add(fs,!!out())}});// Ctrl+V قبل التحويل بيزوّد، وبعده بيبدأ من جديد
+const dz=$('start');for(const t of ['dragover','dragleave','drop'])addEventListener(t,e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();dz.classList.toggle('over',t==='dragover');if(t==='drop')add(e.dataTransfer.files,!!out())});
 // حوّل لصورة: كل صفحة بشكلها الأصلي بالظبط، من غير قراية ولا ترتيب
 async function shoot(){if(S.busy)return;S.busy=true;stopper=new AbortController();say('');buttons();const r=[];
   try{for(const [k,p] of S.pages.entries()){prog('بيحوّل الصفحة لصورة…',k,S.pages.length,p.name);if(!k)$('dash').scrollIntoView({behavior:'smooth',block:'center'});r.push(await render(p,2400,'image/jpeg'));if(stopper.signal.aborted)throw{code:'cancelled'}}S.shots=r;ready=null}
