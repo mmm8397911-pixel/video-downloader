@@ -282,6 +282,13 @@ async function toDocx(){await docxLib();const D=docx,tw=v=>Math.round(v/25.4*144
       children:ch.length?ch:[new D.Paragraph({children:[]})]}]});
   // إعادة ضغط الملف من غير مداخل المجلدات، لأن بعض الخدمات بترفضها
   const a=await JSZip.loadAsync(await D.Packer.toBlob(d)),z=new JSZip;
+  // الخط نفسه جوه الملف، عشان يظهر حتى لو مش متسطب على الجهاز (الصيغة بتطلب أول 32 حرف يتشفروا بالمفتاح)
+  const used=[...new Set(S.doc.flatMap(b=>b.rows?(b.k||[]).flat().map(k=>k?.f):[b.f]))].filter(f=>self.PdfLayout.OPEN.includes(f));
+  if(used.length){let q='',rel='';for(const [i,f] of used.entries()){q+=`<w:font w:name="${f}"><w:altName w:val="Arial"/><w:charset w:val="B2"/><w:family w:val="auto"/><w:pitch w:val="variable"/>`;
+      for(const bold of [false,true]){const u=new Uint8Array((await self.PdfLayout.fontFile(f,bold)).slice(0)),k=crypto.getRandomValues(new Uint8Array(16)),h=[...k].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),id=`f${i}${bold?'b':'r'}`;for(let j=0;j<32;j++)u[j]^=k[15-j%16];
+        a.file(`word/fonts/${id}.odttf`,u);q+=`<w:embed${bold?'Bold':'Regular'} r:id="${id}" w:fontKey="{${h.replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')}}"/>`;rel+=`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/${id}.odttf"/>`}q+='</w:font>'}
+    const W='http://schemas.openxmlformats.org/';a.file('word/fontTable.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="${W}wordprocessingml/2006/main" xmlns:r="${W}officeDocument/2006/relationships">${q}</w:fonts>`);a.file('word/_rels/fontTable.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${W}package/2006/relationships">${rel}</Relationships>`);
+    a.file('word/settings.xml',(await a.file('word/settings.xml').async('string')).replace('<w:evenAndOddHeaders','<w:embedTrueTypeFonts/><w:evenAndOddHeaders'))}
   if(S.doc.some(b=>b.at!=null)){// كل صندوق بيتنقل جوه فقرة صور صفحته
     const X=(await a.file('word/document.xml').async('string')).split('\ue0f3');let id=5000;
     // كل صفحة: فقرة صورها فيها العلامة ue0f3، والصناديق اللي بعدها بتتنقل مكانها

@@ -68,13 +68,17 @@ function gridTable(g,items,rtlDoc){const R=g.ys.length-1,C=g.xs.length-1,box=Arr
   const keepR=rows.map((r,i)=>r.some(Boolean)||m.some(q=>q[0]<=i&&q[2]>=i&&rows[q[0]][q[1]]));
   return{t:'table',rtl,rows:rows.filter((_,i)=>keepR[i]),merges:m.filter(q=>keepR[q[0]]).map(q=>{const f=k=>keepR.slice(0,k).filter(Boolean).length;return[f(q[0]),q[1],f(q[2]+1)-1,q[3]]}),head:true,y:g.y0}}
 // مكان العلامة جوه النص حسب عرض الحروف الحقيقي (مش عددها)
+// خطوط مفتوحة بتيجي كتير في ملفات الـPDF: بنستخدم الخط نفسه بدل Arial. المقاسات الرأسية زي Arial عشان السطر مايتحركش من مكانه
+const OPEN=['Noto Kufi Arabic','Noto Sans Arabic','Noto Naskh Arabic','Cairo','Tajawal','Almarai','Amiri','IBM Plex Sans Arabic','Readex Pro','Changa','El Messiri','Lateef','Scheherazade New','Markazi Text','Vazirmatn','Alexandria','Rubik','Mada'],FDIR=new URL('f/',document.currentScript?.src||location.href).href;
+const flat=s=>s.toLowerCase().replace(/[^a-z]/g,''),openFont=s=>{const q=flat(s);return OPEN.find(n=>q.startsWith(flat(n)))||(/^(ibmplexarabic|plexsansarabic)/.test(q)?'IBM Plex Sans Arabic':/^scheherazade/.test(q)?'Scheherazade New':/^vazir/.test(q)?'Vazirmatn':/^notosansar/.test(q)?'Noto Sans Arabic':null)};
+const got={},fontFile=(n,b)=>got[n+b]||=(async()=>{const r=await fetch(FDIR+n.replace(/ /g,'')+(b?'-Bold':'-Regular')+'.ttf');if(!r.ok)throw Error('font '+n);const d=await r.arrayBuffer(),f=new FontFace(n,d.slice(0),{weight:b?'700':'400',ascentOverride:'90.5%',descentOverride:'21.2%',lineGapOverride:'3.3%'});await f.load();document.fonts.add(f);return d})().catch(e=>{delete got[n+b];throw e});
 let mc=null;const spot=(s,f)=>{mc||=document.createElement('canvas').getContext('2d');mc.font='100px Arial';const ch=[...s],W=ch.map(c=>mc.measureText(c).width),T=W.reduce((a,b)=>a+b,0)||1;let acc=0,best=0,bd=1e9;for(let k=0;k<=ch.length;k++){const d=Math.abs(acc/T-f);if(d<bd){bd=d;best=k}acc+=W[k]||0}return ch.slice(0,best).join('').length};
 
 // ---- شيت إكسل بنفس شكل الورقة: نفس عرض الأعمدة وارتفاع الصفوف والخط والمحاذاة ----
 function lineText(it){const s=[...it].sort((p,q)=>p.x-q.x),ss=[];s.forEach((i,k)=>{const p=s[k-1];if(p&&i.x-(p.x+p.w)>i.h*.18&&p.s.trim()&&i.s.trim()&&!/\s$/.test(p.s)&&!/^\s/.test(i.s))ss.push(' ');ss.push(i.s)});const raw=ss.join(''),rtl=rtlOf(raw.normalize('NFKC'));let x=punct(fixText(logical(ss,rtl)));if(rtl)x=x.replace(/[()[\]{}<>«»]/g,ch=>MIRROR[ch]||ch);return x}
 const lineGroups=it=>{const ls=[];for(const i of [...it].sort((p,q)=>p.y-q.y)){let l=ls.find(l=>Math.abs(l.y-i.y)<Math.max(i.h,l.h,4)*.45);if(!l)ls.push(l={y:i.y,h:i.h,it:[]});l.it.push(i);if(i.s.trim()&&i.h>l.h)l.h=i.h}return ls.sort((p,q)=>p.y-q.y)};
 const lookOf=(it,x0,x1)=>{const v=it.filter(i=>i.s.trim());if(!v.length)return null;const hs=v.map(i=>i.h).sort((a,b)=>a-b),sz=Math.round(hs[hs.length>>1]*2)/2,l=Math.min(...v.map(i=>i.x)),r=Math.max(...v.map(i=>i.x+i.w));
-  const f={};for(const i of v)f[i.fn]=(f[i.fn]||0)+1;return{b:v.every(i=>i.b),sz:Math.max(6,Math.min(40,sz)),f:Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0],al:alignIn(l,r,x0,x1)}};
+  const f={};for(const i of v)f[i.fn]=(f[i.fn]||0)+i.s.trim().length;return{b:v.every(i=>i.b),sz:Math.max(6,Math.min(40,sz)),f:Object.entries(f).sort((a,b)=>b[1]-a[1])[0][0],al:alignIn(l,r,x0,x1)}};
 // تركيب الشيت: كام جدول تحت بعض + السطور اللي برّاهم، على أعمدة مشتركة. القياسات بالنقطة (pt)
 // bands: {xs,y0,y1,hs:[ارتفاع الصفوف],cells:[{r,c0,r2,c1,t,k,u,q}]}  —  lines: {y,h,segs:[{t,x0,x1,k,u}]}
 function compose(bands,lines,tol){
@@ -139,7 +143,7 @@ async function paperOf(pg,W,H,{z,all},lines){
       const M=ws.map(w=>{const t0=thick(w,w[0].h);return{w,t0,t:t0,k:w.filter(i=>i.t3).length/w.length,ar:w.some(i=>AR.test(i.s))}}),ref=M.filter(q=>q.k<.2&&q.ar&&q.t&&!q.w[0].b).map(q=>q.t).sort((a,b)=>a-b),low=M.filter(q=>q.ar&&q.t).map(q=>q.t).sort((a,b)=>a-b),R=ref.length>2?ref[ref.length>>1]*1.15:Math.max(.1,(low[low.length>>2]||0)*1.15);
       // الكلام المتجاور بنفس طريقة الرسم بيتقاس مع بعضه: كلمة رفيعة زي «في» لوحدها بتخدع
       if(ref.length>2)for(let i=0;i<M.length;){let j=i+1;const on=q=>q.k>=.2;while(j<M.length&&on(M[j])===on(M[i])&&M[j].w.l===M[i].w.l&&Math.abs(M[j].w[0].h-M[i].w[0].h)<.5)j++;const g=M.slice(i,j).filter(q=>q.t),W=q=>q.w.reduce((s,i)=>s+i.w,0),s=g.reduce((a,q)=>a+W(q),0);if(s)for(const q of M.slice(i,j))q.t=g.reduce((a,q)=>a+q.t0*W(q),0)/s;i=j}
-      for(const q of M)if(q.k>=.2&&q.ar){const h=q.w[0].h,s=M.filter(o=>o.k<.2&&o.ar&&o.t0&&!o.w[0].b&&Math.abs(o.w[0].h-h)<1).map(o=>o.t0).sort((a,b)=>a-b),r=s.length>1&&ref.length>2?s[s.length>>1]*1.12:R;q.w.forEach(i=>i.b=q.t>r)}}
+      for(const q of M)if(q.k>=.2&&q.ar){const h=q.w[0].h,s=M.filter(o=>o.k<.2&&o.ar&&o.t0&&!o.w[0].b&&Math.abs(o.w[0].h-h)<1).map(o=>o.t0).sort((a,b)=>a-b),r=s.length>1&&ref.length>2?s[s.length>>1]*1.12:R;q.w.forEach(i=>i.b=i.wb||q.t>r)}}
     for(const l of lines)for(const c of l.cells)if(c.q?.length)c.b=c.q.every(i=>i.b)}
   // تقيل في نص الكلام: علامة قبله وبعده. الحروف والأرقام بنفس ترتيبها في النص، فبتتعد معاها
   const TR=/^[.:!?؟…%]*/,LN=/[\p{L}\p{N}]/u,flags=(q,rtl)=>{const a=[...q].sort((p,r)=>p.x-r.x).flatMap(i=>[...i.s].map(ch=>ch+(i.b?'\ue002':'\ue003'))),o=[];let w=[];for(const ch of logical(a,rtl,1)){if(ch==='\ue002'||ch==='\ue003'){w.forEach(()=>o.push(ch==='\ue002'));w=[]}else if(LN.test(ch))w.push(ch)}return o};
@@ -227,11 +231,17 @@ async function fromText(pg,mode){
   const vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const tc=await pg.getTextContent({disableNormalization:true});await pg.getOperatorList().catch(()=>{});
   const boldOf=n=>{try{const f=pg.commonObjs.get(n);return /bold|black|heavy|semibold|demi/i.test((f?.name||'')+(f?.fallbackName||''))||(f?.bold)}catch{return false}};
-  const t3=n=>{try{return!!pg.commonObjs.get(n)?.isType3Font}catch{return false}};const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');return mode==='page'&&/times|serif|georgia|garamond|cambria|naskh|amiri|scheherazade/i.test(s)&&!/sans/i.test(s)||/times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
+  const t3=n=>{try{return!!pg.commonObjs.get(n)?.isType3Font}catch{return false}};const bc={},fn={};const nameOf=n=>{try{const f=pg.commonObjs.get(n),s=(f?.name||'').replace(/^[A-Z]{6}\+/,'');const op=mode==='page'&&openFont(s);if(op)return op;return mode==='page'&&/sakkal/i.test(s)?'Sakkal Majalla':mode==='page'&&/segoe/i.test(s)?'Segoe UI':mode==='page'&&/arabictypesetting/i.test(s.replace(/\s/g,''))?'Arabic Typesetting':mode==='page'&&/times|serif|georgia|garamond|cambria|naskh|amiri|scheherazade/i.test(s)&&!/sans/i.test(s)||/times/i.test(s)?'Times New Roman':/tahoma/i.test(s)?'Tahoma':/calibri/i.test(s)?'Calibri':/simplified/i.test(s)?'Simplified Arabic':/traditional/i.test(s)?'Traditional Arabic':/courier/i.test(s)?'Courier New':/verdana/i.test(s)?'Verdana':'Arial'}catch{return 'Arial'}};
   // كل جزء: مكانه على الصفحة (بنقلب المحور الرأسي عشان فوق = صفر)
   let its=[];for(const i of tc.items){if(!('str' in i)||!i.str)continue;const [a,b,c,d,e,f]=pdfjsLib.Util.transform(vp.transform,i.transform);
     if(Math.abs(b)>Math.abs(a)*.2&&Math.abs(a)>0)continue;// كلام مايل أو بالطول
     const h=Math.hypot(c,d)||i.height||0;its.push({s:i.str,x:e,y:f,w:i.width,h,t3:mode==='page'&&t3(i.fontName),fk:i.fontName,b:bc[i.fontName]??=boldOf(i.fontName),fn:fn[i.fontName]??=nameOf(i.fontName)})}
+  // الخط اللي مانزلش (النت فاصل مثلا) بيرجع Arial
+  for(const n of new Set(its.map(i=>i.fn)))if(OPEN.includes(n))await Promise.all([fontFile(n,false),fontFile(n,true)]).catch(()=>{for(const i of its)if(i.fn===n)i.fn='Arial'});
+  // بعض الملفات بتسمّي التقيل والعادي بنفس الاسم: عرض الحروف في الخط نفسه بيقول أنهي فيهم
+  {const by={};for(const i of its)if(OPEN.includes(i.fn)&&i.s.trim()&&i.w>0)(by[i.fk]||=[]).push(i);mc||=document.createElement('canvas').getContext('2d');
+    for(const v of Object.values(by)){if(v.every(i=>i.b))continue;const g=[];for(const i of [...v].sort((p,q)=>Math.abs(p.y-q.y)>.5?q.y-p.y:p.x-q.x)){const p=g.at(-1)?.at(-1);if(p&&Math.abs(p.y-i.y)<=.5&&i.x-p.x-p.w<i.h*.12&&i.x-p.x-p.w>-i.h*.3)g.at(-1).push(i);else g.push([i])}
+      const ws=g.map(w=>{const s=w.map(i=>i.s);return{t:logical(s,rtlOf(s.join('').normalize('NFKC'))).normalize('NFKC'),v:(w.at(-1).x+w.at(-1).w-w[0].x)/w[0].h*100}}).filter(q=>q.t.length>1&&q.v>0);if(!ws.length)continue;const [r,b]=[400,700].map(w=>{mc.font=`${w} 100px "${v[0].fn}"`;let e=0,s=0;for(const q of ws){e+=Math.abs(mc.measureText(q.t).width-q.v);s+=q.v}return e/s});if(self.PICDBG)console.log('ref w',v[0].fk,v[0].fn,v.length,r.toFixed(3),b.toFixed(3));if(b<.03&&b<r*.5)v.forEach(i=>i.b=i.wb=true)}}
   // مسافة مالهاش عرض بين حرفين لازقين (لام ألف في بعض الخطوط) مش مسافة: كانت بتقسم «كلام» نصين
   its=its.filter(i=>i.s.trim()||i.w>i.h*.02||!(its.some(q=>q!==i&&q.s.trim()&&Math.abs(q.y-i.y)<1&&Math.abs(q.x+q.w-i.x)<q.h*.03)&&its.some(q=>q!==i&&q.s.trim()&&q.w>0&&Math.abs(q.y-i.y)<1&&Math.abs(q.x-i.x)<q.h*.03)));
   const chars=its.map(i=>i.s).join(''),bad=(chars.match(/[\ufffd\ue000-\uf8ff\u0000-\u0008]/g)||[]).length,letters=(chars.match(/[\p{L}\p{N}]/gu)||[]).length;
@@ -253,7 +263,7 @@ async function fromText(pg,mode){
   L.sort((p,q)=>p.y-q.y);
   const lines=[];for(const l of L){const it=l.it.sort((p,q)=>p.x-q.x),h=l.h||10;let seg=[],segs=[];const push=()=>{if(seg.some(i=>i.s.trim()))segs.push(seg);seg=[]};
     for(const [k,i] of it.entries()){const p=it[k-1];if(p){const gap=i.x-(p.x+p.w);if(gap>h*.85&&i.s.trim()&&seg.some(q=>q.s.trim()))push();else if(gap>h*.18&&p.s.trim()&&i.s.trim()&&!/\s$/.test(p.s)&&!/^\s/.test(i.s))seg.push({s:' ',x:p.x+p.w,w:gap,h:0})}seg.push(i)}push();
-    const cells=segs.map(s=>{const raw=s.map(i=>i.s).join(''),rtl=rtlOf(raw.normalize('NFKC'));let t=punct(fixText(logical(s.map(i=>i.s),rtl)));if(rtl)t=t.replace(/[()[\]{}<>«»]/g,c=>MIRROR[c]||c);return{t,rtl,weak:!(raw.normalize('NFKC').match(ARg)||raw.match(LAT)),x0:Math.min(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x)),x1:Math.max(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x+i.w)),b:s.filter(i=>i.s.trim()).every(i=>i.b),f:(s.find(i=>i.s.trim())||{}).fn,q:exact&&s.filter(i=>i.s.trim())}}).filter(c=>c.t);
+    const cells=segs.map(s=>{const raw=s.map(i=>i.s).join(''),rtl=rtlOf(raw.normalize('NFKC'));let t=punct(fixText(logical(s.map(i=>i.s),rtl)));if(rtl)t=t.replace(/[()[\]{}<>«»]/g,c=>MIRROR[c]||c);return{t,rtl,weak:!(raw.normalize('NFKC').match(ARg)||raw.match(LAT)),x0:Math.min(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x)),x1:Math.max(...(exact?s.filter(i=>i.s.trim()):s).map(i=>i.x+i.w)),b:s.filter(i=>i.s.trim()).every(i=>i.b),f:(()=>{const n={};for(const i of s)if(i.s.trim())n[i.fn]=(n[i.fn]||0)+i.s.trim().length;return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]})(),q:exact&&s.filter(i=>i.s.trim())}}).filter(c=>c.t);
     // رقم الصفحة اللي فوق أو تحت بيتشال، لأن الملف الجديد بيكتب أرقام صفحاته
     const all=cells.map(c=>c.t).join(' ');if(cells.length&&(l.y>H*.9||l.y<H*.07)&&/^[\s\-–—|]*((صفحة|page)\s*)?[\d\u0660-\u0669]{1,4}(\s*(من|of|\/)\s*[\d\u0660-\u0669]{1,4})?[\s\-–—|]*$/i.test(all)){if(!exact)continue}
     if(cells.length)lines.push({y:l.y,h,cells})}
@@ -584,5 +594,5 @@ async function picture({L,WH:[W,H],img,clean,boxes,base,eye}){
     if(b.t!=='table'){b.text=mark(b.text,core)??(/\ue000/.test(b.text)?b.text:'\ue000'+b.text+'\ue001');continue}
     let y=b.top,i=0;while(i<b.h.length-1&&u.y>y+b.h[i])y+=b.h[i++];const w=b.rtl?[...b.w].reverse():b.w;let x=b.X0,j=0;while(j<w.length-1&&u.x>x+w[j])x+=w[j++];if(b.rtl)j=w.length-1-j;const c=b.rows[i]?.[j];if(c)b.rows[i][j]=mark(c,core)??(/\ue000/.test(c)?c:'\ue000'+c+'\ue001')}
   return r}
-self.PdfLayout={picture,design,oddNums,math,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),page:pg=>fromText(pg,'page'),group,rtlOf,punct,fixText};
+self.PdfLayout={OPEN,fontFile,picture,design,oddNums,math,tidy,known:x=>{const w=String(x).match(/[\u0621-\u064a]{3,}/g);return!!w&&w.every(q=>HK.has(HZ(q)))},scanSheet,read:fromText,sheet:pg=>fromText(pg,'sheet'),page:pg=>fromText(pg,'page'),group,rtlOf,punct,fixText};
 })();
