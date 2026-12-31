@@ -158,7 +158,9 @@ async function paperOf(pg,W,H,{z,all},lines){
         const gap=e?a[0].x-Math.max(...o.map(i=>i.x+i.w)):o[0].x-Math.max(...a.map(i=>i.x+i.w));if(gap<H1*.3)continue;const mk=v=>{const x0=Math.min(...v.map(i=>i.x)),x1=Math.max(...v.map(i=>i.x+i.w)),qq=c.q.filter(i=>v.includes(i)||!i.s.trim()&&i.x>=x0-.1&&i.x+i.w<=x1+.1),t=lineText(qq);return{...c,t,q:qq,x0,x1,rtl:rtlOf(t),b:v.every(i=>i.b)}};return e?[mk(o),mk(a)]:[mk(a),mk(o)]}return[c]});
       for(const c of l.cells){const q=(c.q||[]).filter(i=>i.s.trim());c.y=q.length?mid(q.map(i=>i.y)):l.y;c.h=q.length?mid(q.map(i=>i.h)):l.h}
       const H1=Math.max(...l.cells.map(c=>c.h)),sm=l.cells.filter(c=>c.h<H1*.75&&c.t.length<=3);if(sm.length&&sm.length<l.cells.length){const o=l.cells.filter(c=>!sm.includes(c));Z.push({...l,cells:o,y:mid(o.map(c=>c.y)),h:H1},...sm.map(c=>({...l,cells:[c],y:c.y,h:c.h})))}else Z.push(l)}
-    Z.sort((p,q)=>p.y-q.y);lines=[];for(const l of Z){const p=lines.findLast(p=>l.y-p.y<Math.min(p.h,l.h)*.75&&Math.min(p.h,l.h)>Math.max(p.h,l.h)*.75&&p.cells.every(a=>l.cells.every(b=>b.x0>a.x1+a.h*.85||b.x1<a.x0-a.h*.85)));if(p){p.cells=[...p.cells,...l.cells].sort((a,b)=>a.x0-b.x0);p.h=Math.max(p.h,l.h)}else lines.push({...l})}}
+    Z.sort((p,q)=>p.y-q.y);lines=[];for(const l of Z){// في الصورة: أي سطرين جنب بعض وارتفاعهم متداخل صف واحد، عشان مايزقوش اللي تحتهم
+      const beside=p=>{const S=c=>[c.y-c.h*.8,c.y+c.h*.2];return[p,l].every(q=>q.cells.every(c=>c.t.length>3||c.h>Math.max(p.h,l.h)*.75))&&p.cells.some(a=>l.cells.some(b=>{const[s,e]=S(a),[u,v]=S(b);return Math.min(e,v)-Math.max(s,u)>Math.min(a.h,b.h)*.12}))};
+      const p=lines.findLast(p=>(l.y-p.y<Math.min(p.h,l.h)*.75&&Math.min(p.h,l.h)>Math.max(p.h,l.h)*.75||pg.bare&&beside(p))&&p.cells.every(a=>l.cells.every(b=>b.x0>a.x1+a.h*.85||b.x1<a.x0-a.h*.85)));if(p){p.cells=[...p.cells,...l.cells].sort((a,b)=>a.x0-b.x0);p.h=Math.max(p.h,l.h)}else lines.push({...l})}}
   const parts=[];for(const b of group(lines,W,{src:1})){if(b.t!=='table'){parts.push(b);continue}
     let cols=null,seg=null;for(const l of b.L){if(l.cells.length<2){parts.push({...b,t:'p',text:l.cells[0].t,rtl:l.cells[0].rtl,align:l.cells[0].rtl?'right':'left',L:[l]});seg=null;continue}
       const p=seg?.L.at(-1),at=seg&&l.y-p.y<Math.max(l.h,p.h)*4?l.cells.map(c=>{const h=cols.map((v,k)=>c.x0<v.x1-1&&c.x1>v.x0+1?k:-1).filter(k=>k>=0);if(h.length!==1)return-1;const v=cols[h[0]];return Math.min(Math.abs(c.x0-v.l),Math.abs(c.x1-v.r),Math.abs((c.x0+c.x1)/2-v.m))<3?h[0]:-1}):[-1];
@@ -188,6 +190,8 @@ async function paperOf(pg,W,H,{z,all},lines){
     // محاذاة الفقرة من أطراف سطورها نفسها
     const sd=f=>{const a=L.map(f);return Math.max(...a)-Math.min(...a)},a0=sd(l=>l.cells[0].x0),a1=sd(l=>l.cells.at(-1).x1),am=sd(l=>(l.cells[0].x0+l.cells.at(-1).x1)/2),al=n>1?am<Math.min(a0,a1)-1?'center':b.align==='center'?b.rtl?'right':'left':b.align:Math.abs((x0+x1)/2-W/2)<4&&x1-x0<W*.8?'center':b.rtl?'right':'left';
     out.push({t:'p',x:1,text:heavy(b.text,L.flatMap(l=>l.cells.flatMap(c=>flags(c.q,c.rtl)))),rtl:b.rtl,align:al,bold:L.every(l=>l.cells.every(c=>c.b)),sz:K1.sz,f:K1.f,fg:K1.fg,lh,n,ln:n>1?count(b.text,K1,x1-x0+1.5):1,top:L[0].y-lh*.8,bot:L[n-1].y+lh*.2,X0:x0,X1:x1,q:L.flatMap(l=>l.cells.flatMap(c=>c.q||[]))})}
+  // سطر على قد المكان الفاضل بالظبط: بيصغر نص نقطة عشان مايكسرش في Word
+  if(pg.bare)for(const b of out)if(b.t==='p'&&b.n===1&&b.align!=='center'){mc.font=`${b.bold?700:400} 100px "${b.f}",Arial`;const need=mc.measureText(b.text).width/100,room=(b.align==='left'?W-10-b.X0:b.X1-10)-2;while(b.sz>5&&need*b.sz*1.02>room)b.sz-=.5}
   if(!out.length)return null;out.sort((a,b)=>a.top-b.top);
   // كلمة صغيرة جنب كلام تاني على نفس الارتفاع (رقم جوه دايرة مثلًا): بتفضل في صورتها مكانها، بدل ما تزق اللي تحتها
   const stay=new Set;let cur=-1e9,pv=null;for(let i=0;i<out.length;i++){const b=out[i];if(b.t==='p'&&pv&&b.top<cur-3&&b.text.length<=12&&(b.X0>=pv.X1||b.X1<=pv.X0)){b.q.forEach(q=>stay.add(q));out.splice(i--,1);continue}
@@ -218,7 +222,7 @@ async function paperOf(pg,W,H,{z,all},lines){
     const o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.drawImage(cv,a*Q,b*Q,w,h,0,0,w,h);const I=q.getImageData(0,0,w,h);for(let n=0;n<I.data.length;n+=4){const v=I.data,m=Math.min(v[n],v[n+1],v[n+2]),a=(255-m)/255;if(m>250)v[n+3]=0;else{for(let j=0;j<3;j++)v[n+j]=Math.round((v[n+j]-255*(1-a))/a);v[n+3]=Math.round(a*255)}}q.putImageData(I,0,0);im.push({src:o.toDataURL('image/png'),x:a*Q/K,y:b*Q/K,w:w/K,h:h/K})}
   // صورة: خلفية واحدة للصفحة كلها، عشان مفيش حتة تقع
   if(pg.bare){const o=document.createElement('canvas');o.width=CW;o.height=CH;o.getContext('2d').putImageData(px,0,0);const q=o.getContext('2d'),I=q.getImageData(0,0,CW,CH),v=I.data;for(let n=0;n<v.length;n+=4){const m=Math.min(v[n],v[n+1],v[n+2]),a=(255-m)/255;if(m>250)v[n+3]=0;else{for(let j=0;j<3;j++)v[n+j]=Math.round((v[n+j]-255*(1-a))/a);v[n+3]=Math.round(a*255)}}q.putImageData(I,0,0);im.length=0;im.push({src:o.toDataURL('image/png'),x:0,y:0,w:CW/K,h:CH/K})}
-  return{W,H,m:Math.max(10,Math.min(...out.map(b=>Math.min(b.X0,W-b.X1)))),t:Math.max(8,Math.min(...out.map(b=>b.top))),b:Math.max(...out.map(b=>b.bot)),im:im.slice(0,40),blocks:out}}
+  return{pic:!!pg.bare,W,H,m:Math.max(10,Math.min(...out.map(b=>Math.min(b.X0,W-b.X1)))),t:Math.max(8,Math.min(...out.map(b=>b.top))),b:Math.max(...out.map(b=>b.bot)),im:im.slice(0,40),blocks:out}}
 async function fromText(pg,mode){
   const vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const tc=await pg.getTextContent({disableNormalization:true});await pg.getOperatorList().catch(()=>{});
